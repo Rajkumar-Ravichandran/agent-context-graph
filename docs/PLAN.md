@@ -2,7 +2,7 @@
 
 **Authoritative roadmap:** [docs/ROADMAP.md](ROADMAP.md) — phases A–AO, execution log, maintenance table (AD–AM).
 
-## Current (v0.3.17+)
+## Current (v0.3.18+)
 
 - **Seven default** bench fixtures + **scale tier** (`acg bench --include-scale`); FTS-only fast path: `--fts-only`.
 - Published recall: FTS + hybrid embedding JSON gated in CI via [`check_bench_report.py`](../eval/check_bench_report.py) + [`published_metrics.json`](../data/benchmarks/published_metrics.json).

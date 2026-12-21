@@ -15,6 +15,20 @@
       ]
     },
     {
+      "id": "auth-middleware-props-supplied",
+      "path": "examples/benchmark/auth-middleware-props-supplied.jsonl",
+      "namespace": "demo",
+      "task": "payments auth middleware",
+      "max_depth": 2,
+      "embedding_provider": "props-supplied-v1",
+      "tier": "props_embedding",
+      "gold_ids": [
+        "function:auth-middleware",
+        "service:checkout-api",
+        "team:payments"
+      ]
+    },
+    {
       "id": "decision-chain",
       "path": "examples/benchmark/decision-chain.jsonl",
       "namespace": "bench",

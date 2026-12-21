@@ -30,6 +30,8 @@ ACG does not call third-party APIs in core. Compute embeddings offline, then ing
 
 Set `ACG_EMBEDDING_PROVIDER=props-supplied-v1` before ingest/context. Fusion weights remain visible in API output (`weights.embedding`, per-node `scores.embedding`).
 
+Optional bench tier (`tier: props_embedding` in manifest): fixture `auth-middleware-props-supplied` with `props._acg_embedding` vectors — run `acg bench --include-props-embedding` (not in default CI). Regenerate JSONL: `python scripts/emit_props_supplied_sketch_fixture.py`.
+
 ## Bench & published metrics
 
 For a faster local FTS-only pass (no hybrid rows, not CI-complete):

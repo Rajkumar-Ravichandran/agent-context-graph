@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-- ROADMAP current snapshot table; README version parity test; EVAL_SPINE refresh script link.
+## [0.3.18] — 2026-12-21
+
+Optional **`props-supplied-v1`** bench tier: `auth-middleware-props-supplied` fixture; `acg bench --include-props-embedding`; `scripts/emit_props_supplied_sketch_fixture.py`.
 
 ## [0.3.17] — 2026-12-21
 

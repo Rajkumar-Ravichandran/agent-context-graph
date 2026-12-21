@@ -4,14 +4,14 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.17**)
+## Current snapshot (**v0.3.18**)
 
 | Area | Evidence |
 |------|----------|
 | Bench recall | 7 default fixtures (+ scale tier); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`eval/check_bench_report.py`](../eval/check_bench_report.py) in CI |
-| Optional hybrid BYO | `props-supplied-v1` provider ([EMBEDDINGS.md](EMBEDDINGS.md)); default bench uses `acg-hash-v1` |
+| Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); optional bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default CI uses `acg-hash-v1` |
 | Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **54+** pytest ([CI.md](CI.md)) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **56+** pytest ([CI.md](CI.md)) |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase AV below.
@@ -188,6 +188,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AT | openapi smoke test; eval_spine_checks.sh |
 | 2026-12-21 | AU | v0.3.17 eval spine release tag |
 | 2026-12-21 | AV | ROADMAP current snapshot + README version test |
+| 2026-12-21 | AW | props-supplied bench tier + manifest fixture |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -370,6 +371,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] ROADMAP **Current snapshot (v0.3.17)** table; README ↔ `__version__` test
 
-## Phase AW — Continuous improvement `[ongoing]`
+## Phase AW — props-supplied bench tier `[x]`
 
-- [ ] Next feature tranche: new bench fixture or discover profile (only when eval story expands)
+- [x] `auth-middleware-props-supplied` fixture (`tier: props_embedding`); `acg bench --include-props-embedding`; emit script
+
+## Phase AX — Continuous improvement `[ongoing]`
+
+- [ ] Published metrics row for props_embedding tier (optional JSON) after stability window

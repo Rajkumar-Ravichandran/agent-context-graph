@@ -76,6 +76,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="skip hybrid embedding fixture pass (faster; not valid for full CI parity)",
     )
+    bench_p.add_argument(
+        "--include-props-embedding",
+        action="store_true",
+        help="include tier=props_embedding fixtures (props-supplied-v1 BYO vectors)",
+    )
 
     prov_p = sub.add_parser("providers", help="list embedding providers")
     prov_p.add_argument("--json", action="store_true")
@@ -158,16 +163,21 @@ def main(argv: list[str] | None = None) -> int:
 
             if args.db is None:
                 include_scale = args.include_scale
+                include_props = args.include_props_embedding
                 sketch = run_sketch_bench()
                 if args.fts_only:
                     sketch = {"fts_graph": sketch["fts_graph"]}
                 result = {
                     **sketch,
-                    "all_fixtures": run_all_fixtures_bench(include_scale=include_scale),
+                    "all_fixtures": run_all_fixtures_bench(
+                        include_scale=include_scale,
+                        include_props_embedding=include_props,
+                    ),
                 }
                 if not args.fts_only:
                     result["all_fixtures_hybrid_embedding"] = run_all_fixtures_embedding_bench(
                         include_scale=include_scale,
+                        include_props_embedding=include_props,
                     )
             else:
                 result = run_sketch_bench(args.db)

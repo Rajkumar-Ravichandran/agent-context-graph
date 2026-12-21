@@ -45,16 +45,24 @@ def iter_manifest_fixtures(
     manifest: dict[str, Any] | None = None,
     *,
     include_scale: bool = False,
+    include_props_embedding: bool = False,
 ) -> Iterator[dict[str, Any]]:
     data = manifest or load_manifest()
     for fixture in data["fixtures"]:
-        if fixture.get("tier") == "scale" and not include_scale:
+        tier = fixture.get("tier")
+        if tier == "scale" and not include_scale:
+            continue
+        if tier == "props_embedding" and not include_props_embedding:
             continue
         yield fixture
 
 
 def include_scale_from_env() -> bool:
     return os.environ.get("ACG_BENCH_INCLUDE_SCALE") == "1"
+
+
+def include_props_embedding_from_env() -> bool:
+    return os.environ.get("ACG_BENCH_INCLUDE_PROPS_EMBEDDING") == "1"
 
 
 def sketch_recall_metrics(
@@ -98,34 +106,55 @@ def run_fixture(
     use_embedding: bool = False,
 ) -> dict[str, Any]:
     root = Path(__file__).resolve().parents[2]
+    provider_id = fixture.get("embedding_provider") if use_embedding else None
+    old_provider = os.environ.get("ACG_EMBEDDING_PROVIDER")
+    if provider_id:
+        os.environ["ACG_EMBEDDING_PROVIDER"] = str(provider_id)
     store = GraphStore(db)
     store.init_schema()
-    ingest_jsonl(
-        store,
-        root / fixture["path"],
-        namespace=fixture["namespace"],
-        strict_edges=True,
-        per_line_namespace=bool(fixture.get("multi_namespace")),
-    )
-    return sketch_recall_metrics(
-        store,
-        namespace=fixture["namespace"],
-        task=fixture["task"],
-        max_depth=int(fixture.get("max_depth", 2)),
-        use_embedding=use_embedding,
-        gold_ids=frozenset(fixture["gold_ids"]),
-    )
+    try:
+        ingest_jsonl(
+            store,
+            root / fixture["path"],
+            namespace=fixture["namespace"],
+            strict_edges=True,
+            per_line_namespace=bool(fixture.get("multi_namespace")),
+        )
+        return sketch_recall_metrics(
+            store,
+            namespace=fixture["namespace"],
+            task=fixture["task"],
+            max_depth=int(fixture.get("max_depth", 2)),
+            use_embedding=use_embedding,
+            gold_ids=frozenset(fixture["gold_ids"]),
+        )
+    finally:
+        if provider_id:
+            if old_provider is None:
+                os.environ.pop("ACG_EMBEDDING_PROVIDER", None)
+            else:
+                os.environ["ACG_EMBEDDING_PROVIDER"] = old_provider
 
 
-def run_all_fixtures_bench(*, include_scale: bool | None = None) -> dict[str, Any]:
+def run_all_fixtures_bench(
+    *,
+    include_scale: bool | None = None,
+    include_props_embedding: bool | None = None,
+) -> dict[str, Any]:
     import tempfile
 
     manifest = load_manifest()
     if include_scale is None:
         include_scale = include_scale_from_env()
+    if include_props_embedding is None:
+        include_props_embedding = include_props_embedding_from_env()
     min_recall = float(manifest["min_recall_at_gold"])
     results: dict[str, Any] = {}
-    for fixture in iter_manifest_fixtures(manifest, include_scale=include_scale):
+    for fixture in iter_manifest_fixtures(
+        manifest,
+        include_scale=include_scale,
+        include_props_embedding=include_props_embedding,
+    ):
         db = Path(tempfile.mkdtemp()) / f"{fixture['id']}.db"
         metrics = run_fixture(fixture, db=db, use_embedding=False)
         if metrics["recall_at_gold"] < min_recall:
@@ -136,15 +165,25 @@ def run_all_fixtures_bench(*, include_scale: bool | None = None) -> dict[str, An
     return {"min_recall_at_gold": min_recall, "fixtures": results}
 
 
-def run_all_fixtures_embedding_bench(*, include_scale: bool | None = None) -> dict[str, Any]:
+def run_all_fixtures_embedding_bench(
+    *,
+    include_scale: bool | None = None,
+    include_props_embedding: bool | None = None,
+) -> dict[str, Any]:
     import tempfile
 
     manifest = load_manifest()
     if include_scale is None:
         include_scale = include_scale_from_env()
+    if include_props_embedding is None:
+        include_props_embedding = include_props_embedding_from_env()
     min_recall = float(manifest["min_recall_at_gold"])
     results: dict[str, Any] = {}
-    for fixture in iter_manifest_fixtures(manifest, include_scale=include_scale):
+    for fixture in iter_manifest_fixtures(
+        manifest,
+        include_scale=include_scale,
+        include_props_embedding=include_props_embedding,
+    ):
         db = Path(tempfile.mkdtemp()) / f"{fixture['id']}-emb.db"
         metrics = run_fixture(fixture, db=db, use_embedding=True)
         if metrics["recall_at_gold"] < min_recall:
