@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+import tempfile
+from pathlib import Path
+
+from acg.bench import iter_manifest_fixtures, load_manifest, run_all_fixtures_bench, run_fixture
+from acg.synthetic_bench import PRESETS, generate_rows, render_jsonl
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_scale_tier_excluded_from_default_bench() -> None:
+    manifest = load_manifest()
+    default_ids = {f["id"] for f in iter_manifest_fixtures(manifest, include_scale=False)}
+    scale_ids = {f["id"] for f in iter_manifest_fixtures(manifest, include_scale=True)} - default_ids
+    assert scale_ids == {"synthetic-hub-60", "synthetic-hub-100"}
+    payload = run_all_fixtures_bench(include_scale=False)
+    assert "synthetic-hub-60" not in payload["fixtures"]
+
+
+def test_scale_presets_recall() -> None:
+    manifest = load_manifest()
+    by_id = {f["id"]: f for f in manifest["fixtures"]}
+    for preset_name in ("hub-60", "hub-100"):
+        spec = PRESETS[preset_name]
+        expected = render_jsonl(generate_rows(spec))
+        path = ROOT / by_id[spec.fixture_id]["path"]
+        assert path.read_text(encoding="utf-8") == expected
+        metrics = run_fixture(by_id[spec.fixture_id], db=Path(tempfile.mkdtemp()) / "s.db")
+        assert metrics["recall_at_gold"] >= 0.66

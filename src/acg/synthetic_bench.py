@@ -153,8 +153,8 @@ def render_jsonl(rows: list[dict[str, Any]]) -> str:
     return "\n".join(json.dumps(row, sort_keys=True) for row in rows) + "\n"
 
 
-def manifest_snippet(spec: SyntheticBenchSpec, *, path: str) -> dict[str, Any]:
-    return {
+def manifest_snippet(spec: SyntheticBenchSpec, *, path: str, tier: str = "default") -> dict[str, Any]:
+    out: dict[str, Any] = {
         "id": spec.fixture_id,
         "path": path,
         "namespace": spec.namespace,
@@ -164,3 +164,31 @@ def manifest_snippet(spec: SyntheticBenchSpec, *, path: str) -> dict[str, Any]:
         "synthetic": True,
         "seed": spec.seed,
     }
+    if tier != "default":
+        out["tier"] = tier
+    return out
+
+
+PRESETS: dict[str, SyntheticBenchSpec] = {
+    "hub-40": SyntheticBenchSpec(
+        fixture_id="synthetic-hub-40",
+        namespace="synth",
+        seed=40,
+        distractor_entities=30,
+        distractor_knowledge=5,
+    ),
+    "hub-60": SyntheticBenchSpec(
+        fixture_id="synthetic-hub-60",
+        namespace="synth",
+        seed=60,
+        distractor_entities=50,
+        distractor_knowledge=5,
+    ),
+    "hub-100": SyntheticBenchSpec(
+        fixture_id="synthetic-hub-100",
+        namespace="synth",
+        seed=100,
+        distractor_entities=90,
+        distractor_knowledge=5,
+    ),
+}

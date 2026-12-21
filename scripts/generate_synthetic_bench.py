@@ -11,27 +11,38 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from acg.synthetic_bench import SyntheticBenchSpec, generate_rows, manifest_snippet, render_jsonl  # noqa: E402
+from acg.synthetic_bench import (  # noqa: E402
+    PRESETS,
+    SyntheticBenchSpec,
+    generate_rows,
+    manifest_snippet,
+    render_jsonl,
+)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--preset", choices=sorted(PRESETS.keys()), default=None)
     parser.add_argument("--fixture-id", default="synthetic-hub-40")
     parser.add_argument("--namespace", default="synth")
     parser.add_argument("--seed", type=int, default=40)
     parser.add_argument("--distractor-entities", type=int, default=30)
     parser.add_argument("--distractor-knowledge", type=int, default=5)
+    parser.add_argument("--tier", default="default", choices=("default", "scale"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--print-manifest", action="store_true")
     args = parser.parse_args()
 
-    spec = SyntheticBenchSpec(
-        fixture_id=args.fixture_id,
-        namespace=args.namespace,
-        seed=args.seed,
-        distractor_entities=args.distractor_entities,
-        distractor_knowledge=args.distractor_knowledge,
-    )
+    if args.preset:
+        spec = PRESETS[args.preset]
+    else:
+        spec = SyntheticBenchSpec(
+            fixture_id=args.fixture_id,
+            namespace=args.namespace,
+            seed=args.seed,
+            distractor_entities=args.distractor_entities,
+            distractor_knowledge=args.distractor_knowledge,
+        )
     rel = args.out
     if not rel.is_absolute():
         rel = ROOT / rel
@@ -45,7 +56,11 @@ def main() -> int:
         "edge_count": sum(1 for r in rows if r.get("record_type") == "edge"),
     }
     if args.print_manifest:
-        snippet = manifest_snippet(spec, path=str(rel.relative_to(ROOT)))
+        snippet = manifest_snippet(
+            spec,
+            path=str(rel.relative_to(ROOT)),
+            tier=args.tier,
+        )
         payload["manifest_fixture"] = snippet
         print(json.dumps(snippet, indent=2, sort_keys=True))
     print(json.dumps(payload, sort_keys=True))

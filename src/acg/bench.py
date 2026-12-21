@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from .context import build_context
 from .ingest import ingest_jsonl
@@ -38,6 +39,22 @@ def load_manifest() -> dict[str, Any]:
     if data.get("schema_version") != 1:
         raise ValueError("benchmark manifest schema_version must be 1")
     return data
+
+
+def iter_manifest_fixtures(
+    manifest: dict[str, Any] | None = None,
+    *,
+    include_scale: bool = False,
+) -> Iterator[dict[str, Any]]:
+    data = manifest or load_manifest()
+    for fixture in data["fixtures"]:
+        if fixture.get("tier") == "scale" and not include_scale:
+            continue
+        yield fixture
+
+
+def include_scale_from_env() -> bool:
+    return os.environ.get("ACG_BENCH_INCLUDE_SCALE") == "1"
 
 
 def sketch_recall_metrics(
@@ -100,13 +117,15 @@ def run_fixture(
     )
 
 
-def run_all_fixtures_bench() -> dict[str, Any]:
+def run_all_fixtures_bench(*, include_scale: bool | None = None) -> dict[str, Any]:
     import tempfile
 
     manifest = load_manifest()
+    if include_scale is None:
+        include_scale = include_scale_from_env()
     min_recall = float(manifest["min_recall_at_gold"])
     results: dict[str, Any] = {}
-    for fixture in manifest["fixtures"]:
+    for fixture in iter_manifest_fixtures(manifest, include_scale=include_scale):
         db = Path(tempfile.mkdtemp()) / f"{fixture['id']}.db"
         metrics = run_fixture(fixture, db=db, use_embedding=False)
         if metrics["recall_at_gold"] < min_recall:
@@ -117,13 +136,15 @@ def run_all_fixtures_bench() -> dict[str, Any]:
     return {"min_recall_at_gold": min_recall, "fixtures": results}
 
 
-def run_all_fixtures_embedding_bench() -> dict[str, Any]:
+def run_all_fixtures_embedding_bench(*, include_scale: bool | None = None) -> dict[str, Any]:
     import tempfile
 
     manifest = load_manifest()
+    if include_scale is None:
+        include_scale = include_scale_from_env()
     min_recall = float(manifest["min_recall_at_gold"])
     results: dict[str, Any] = {}
-    for fixture in manifest["fixtures"]:
+    for fixture in iter_manifest_fixtures(manifest, include_scale=include_scale):
         db = Path(tempfile.mkdtemp()) / f"{fixture['id']}-emb.db"
         metrics = run_fixture(fixture, db=db, use_embedding=True)
         if metrics["recall_at_gold"] < min_recall:

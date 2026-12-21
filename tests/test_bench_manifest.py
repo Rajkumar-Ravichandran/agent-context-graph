@@ -4,8 +4,11 @@ from acg.bench import load_manifest, run_all_fixtures_bench
 
 
 def test_manifest_loads() -> None:
+    from acg.bench import iter_manifest_fixtures
+
     manifest = load_manifest()
-    assert len(manifest["fixtures"]) >= 7
+    default = list(iter_manifest_fixtures(manifest, include_scale=False))
+    assert len(default) >= 7
 
 
 def test_all_manifest_fixtures_meet_gate() -> None:

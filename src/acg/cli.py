@@ -66,6 +66,11 @@ def main(argv: list[str] | None = None) -> int:
 
     bench_p = sub.add_parser("bench", help="run local sketch recall benchmarks")
     bench_p.add_argument("--db", type=Path, default=None)
+    bench_p.add_argument(
+        "--include-scale",
+        action="store_true",
+        help="include manifest tier=scale synthetic fixtures (hub-60, hub-100)",
+    )
 
     prov_p = sub.add_parser("providers", help="list embedding providers")
     prov_p.add_argument("--json", action="store_true")
@@ -147,7 +152,12 @@ def main(argv: list[str] | None = None) -> int:
             from .bench import run_all_fixtures_bench
 
             if args.db is None:
-                result = {**run_sketch_bench(), "all_fixtures": run_all_fixtures_bench()}
+                result = {
+                    **run_sketch_bench(),
+                    "all_fixtures": run_all_fixtures_bench(
+                        include_scale=args.include_scale,
+                    ),
+                }
             else:
                 result = run_sketch_bench(args.db)
             print(json.dumps(result, indent=2, sort_keys=True))

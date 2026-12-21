@@ -69,6 +69,15 @@ python eval/refresh_published_metrics.py
 
 `tests/test_synthetic_bench.py` asserts the checked-in JSONL matches the generator output.
 
+**Scale tier (opt-in):** `synthetic-hub-60` / `synthetic-hub-100` (`tier: scale` in manifest). Run:
+
+```bash
+acg bench --include-scale
+# or: ACG_BENCH_INCLUDE_SCALE=1 pytest tests/test_scale_fixtures.py -q
+```
+
+Presets: `python scripts/generate_synthetic_bench.py --preset hub-60 --out examples/benchmark/synthetic-hub-60.jsonl --tier scale`
+
 ## Discover portfolio
 
-Multi-fixture portable summary (6 bench profiles, **18** tasks): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio` — see [TRACE_BENCH.md](TRACE_BENCH.md).
+Multi-fixture portable summary (7 default bench profiles, **21** tasks; scale synthetics opt-in for `acg bench` only): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio` — see [TRACE_BENCH.md](TRACE_BENCH.md).

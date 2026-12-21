@@ -93,6 +93,40 @@
       ],
       "synthetic": true,
       "seed": 40
+    },
+    {
+      "id": "synthetic-hub-60",
+      "path": "examples/benchmark/synthetic-hub-60.jsonl",
+      "namespace": "synth",
+      "task": "oncall service hub runbook policy trace",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:service-hub",
+        "decision:policy",
+        "trace:run-log",
+        "doc:runbook",
+        "memory:oncall"
+      ],
+      "synthetic": true,
+      "seed": 60,
+      "tier": "scale"
+    },
+    {
+      "id": "synthetic-hub-100",
+      "path": "examples/benchmark/synthetic-hub-100.jsonl",
+      "namespace": "synth",
+      "task": "oncall service hub runbook policy trace",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:service-hub",
+        "decision:policy",
+        "trace:run-log",
+        "doc:runbook",
+        "memory:oncall"
+      ],
+      "synthetic": true,
+      "seed": 100,
+      "tier": "scale"
     }
   ]
 }
