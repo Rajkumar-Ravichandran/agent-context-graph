@@ -23,6 +23,7 @@
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
+# or from a release tag: see docs/PUBLISHING.md
 acg init ./acg-demo.db
 acg ingest --db ./acg-demo.db --namespace demo --strict-edges examples/sketch/nodes.jsonl
 acg context --db ./acg-demo.db --namespace demo --task "payments auth" --depth 2

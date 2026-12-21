@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.12] — 2026-12-21
+
+Ship `discover_profiles.json` in wheels; optional PyPI `publish` workflow + [docs/PUBLISHING.md](docs/PUBLISHING.md).
+
 ## [0.3.11] — 2026-12-21
 
 Hub sync docs, forbidden naming CI gate, portfolio golden drift check (phases R–S). See [docs/RELEASE_v0.3.11.md](docs/RELEASE_v0.3.11.md).
