@@ -1,0 +1,153 @@
+{"id": "entity:service-hub", "kind": "entity", "label": "service hub API", "namespace": "synth", "props": {"seed": 80}, "record_type": "node"}
+{"id": "memory:oncall", "kind": "memory", "label": "platform oncall rotation", "namespace": "synth", "props": {}, "record_type": "node"}
+{"id": "decision:policy", "kind": "decision", "label": "Hub error budget under 1%", "namespace": "synth", "props": {"status": "active"}, "record_type": "node", "valid_from": "2025-06-01T00:00:00Z"}
+{"id": "trace:run-log", "kind": "trace", "label": "hub deploy trace log", "namespace": "synth", "props": {}, "record_type": "node"}
+{"id": "doc:runbook", "kind": "doc", "label": "service hub oncall runbook", "namespace": "synth", "props": {"path": "runbooks/hub.md"}, "record_type": "node"}
+{"id": "entity:distractor-000", "kind": "entity", "label": "aux worker 0", "namespace": "synth", "props": {"tag": "1ead884d"}, "record_type": "node"}
+{"id": "entity:distractor-001", "kind": "entity", "label": "aux worker 1", "namespace": "synth", "props": {"tag": "ab88a2be"}, "record_type": "node"}
+{"id": "entity:distractor-002", "kind": "entity", "label": "aux worker 2", "namespace": "synth", "props": {"tag": "34ec1412"}, "record_type": "node"}
+{"id": "entity:distractor-003", "kind": "entity", "label": "aux worker 3", "namespace": "synth", "props": {"tag": "dea4e4ab"}, "record_type": "node"}
+{"id": "entity:distractor-004", "kind": "entity", "label": "aux worker 4", "namespace": "synth", "props": {"tag": "7a38a259"}, "record_type": "node"}
+{"id": "entity:distractor-005", "kind": "entity", "label": "aux worker 5", "namespace": "synth", "props": {"tag": "fcd41fa6"}, "record_type": "node"}
+{"id": "entity:distractor-006", "kind": "entity", "label": "aux worker 6", "namespace": "synth", "props": {"tag": "ecf3e49c"}, "record_type": "node"}
+{"id": "entity:distractor-007", "kind": "entity", "label": "aux worker 7", "namespace": "synth", "props": {"tag": "c74b7ffb"}, "record_type": "node"}
+{"id": "entity:distractor-008", "kind": "entity", "label": "aux worker 8", "namespace": "synth", "props": {"tag": "386fbaed"}, "record_type": "node"}
+{"id": "entity:distractor-009", "kind": "entity", "label": "aux worker 9", "namespace": "synth", "props": {"tag": "0ea96091"}, "record_type": "node"}
+{"id": "entity:distractor-010", "kind": "entity", "label": "aux worker 10", "namespace": "synth", "props": {"tag": "5f6c7f7d"}, "record_type": "node"}
+{"id": "entity:distractor-011", "kind": "entity", "label": "aux worker 11", "namespace": "synth", "props": {"tag": "41351ae1"}, "record_type": "node"}
+{"id": "entity:distractor-012", "kind": "entity", "label": "aux worker 12", "namespace": "synth", "props": {"tag": "cb0753d4"}, "record_type": "node"}
+{"id": "entity:distractor-013", "kind": "entity", "label": "aux worker 13", "namespace": "synth", "props": {"tag": "fd9d079f"}, "record_type": "node"}
+{"id": "entity:distractor-014", "kind": "entity", "label": "aux worker 14", "namespace": "synth", "props": {"tag": "5e8a582e"}, "record_type": "node"}
+{"id": "entity:distractor-015", "kind": "entity", "label": "aux worker 15", "namespace": "synth", "props": {"tag": "cb51f4cc"}, "record_type": "node"}
+{"id": "entity:distractor-016", "kind": "entity", "label": "aux worker 16", "namespace": "synth", "props": {"tag": "e665e623"}, "record_type": "node"}
+{"id": "entity:distractor-017", "kind": "entity", "label": "aux worker 17", "namespace": "synth", "props": {"tag": "0eda82db"}, "record_type": "node"}
+{"id": "entity:distractor-018", "kind": "entity", "label": "aux worker 18", "namespace": "synth", "props": {"tag": "b29bbd5a"}, "record_type": "node"}
+{"id": "entity:distractor-019", "kind": "entity", "label": "aux worker 19", "namespace": "synth", "props": {"tag": "069eebe0"}, "record_type": "node"}
+{"id": "entity:distractor-020", "kind": "entity", "label": "aux worker 20", "namespace": "synth", "props": {"tag": "444951e6"}, "record_type": "node"}
+{"id": "entity:distractor-021", "kind": "entity", "label": "aux worker 21", "namespace": "synth", "props": {"tag": "46c48386"}, "record_type": "node"}
+{"id": "entity:distractor-022", "kind": "entity", "label": "aux worker 22", "namespace": "synth", "props": {"tag": "fd050582"}, "record_type": "node"}
+{"id": "entity:distractor-023", "kind": "entity", "label": "aux worker 23", "namespace": "synth", "props": {"tag": "ce70f17a"}, "record_type": "node"}
+{"id": "entity:distractor-024", "kind": "entity", "label": "aux worker 24", "namespace": "synth", "props": {"tag": "9f2289ff"}, "record_type": "node"}
+{"id": "entity:distractor-025", "kind": "entity", "label": "aux worker 25", "namespace": "synth", "props": {"tag": "552d2806"}, "record_type": "node"}
+{"id": "entity:distractor-026", "kind": "entity", "label": "aux worker 26", "namespace": "synth", "props": {"tag": "2933a3bc"}, "record_type": "node"}
+{"id": "entity:distractor-027", "kind": "entity", "label": "aux worker 27", "namespace": "synth", "props": {"tag": "f4c6a976"}, "record_type": "node"}
+{"id": "entity:distractor-028", "kind": "entity", "label": "aux worker 28", "namespace": "synth", "props": {"tag": "dfe56887"}, "record_type": "node"}
+{"id": "entity:distractor-029", "kind": "entity", "label": "aux worker 29", "namespace": "synth", "props": {"tag": "a722eff3"}, "record_type": "node"}
+{"id": "entity:distractor-030", "kind": "entity", "label": "aux worker 30", "namespace": "synth", "props": {"tag": "17191d50"}, "record_type": "node"}
+{"id": "entity:distractor-031", "kind": "entity", "label": "aux worker 31", "namespace": "synth", "props": {"tag": "d8067f5d"}, "record_type": "node"}
+{"id": "entity:distractor-032", "kind": "entity", "label": "aux worker 32", "namespace": "synth", "props": {"tag": "ec928f18"}, "record_type": "node"}
+{"id": "entity:distractor-033", "kind": "entity", "label": "aux worker 33", "namespace": "synth", "props": {"tag": "393baa68"}, "record_type": "node"}
+{"id": "entity:distractor-034", "kind": "entity", "label": "aux worker 34", "namespace": "synth", "props": {"tag": "0ce3297e"}, "record_type": "node"}
+{"id": "entity:distractor-035", "kind": "entity", "label": "aux worker 35", "namespace": "synth", "props": {"tag": "5cd7ff85"}, "record_type": "node"}
+{"id": "entity:distractor-036", "kind": "entity", "label": "aux worker 36", "namespace": "synth", "props": {"tag": "c795f1c4"}, "record_type": "node"}
+{"id": "entity:distractor-037", "kind": "entity", "label": "aux worker 37", "namespace": "synth", "props": {"tag": "e10b6a92"}, "record_type": "node"}
+{"id": "entity:distractor-038", "kind": "entity", "label": "aux worker 38", "namespace": "synth", "props": {"tag": "3eace645"}, "record_type": "node"}
+{"id": "entity:distractor-039", "kind": "entity", "label": "aux worker 39", "namespace": "synth", "props": {"tag": "e7cc2f80"}, "record_type": "node"}
+{"id": "entity:distractor-040", "kind": "entity", "label": "aux worker 40", "namespace": "synth", "props": {"tag": "5b088d52"}, "record_type": "node"}
+{"id": "entity:distractor-041", "kind": "entity", "label": "aux worker 41", "namespace": "synth", "props": {"tag": "2618bf99"}, "record_type": "node"}
+{"id": "entity:distractor-042", "kind": "entity", "label": "aux worker 42", "namespace": "synth", "props": {"tag": "266f3139"}, "record_type": "node"}
+{"id": "entity:distractor-043", "kind": "entity", "label": "aux worker 43", "namespace": "synth", "props": {"tag": "8019ea36"}, "record_type": "node"}
+{"id": "entity:distractor-044", "kind": "entity", "label": "aux worker 44", "namespace": "synth", "props": {"tag": "bf153a78"}, "record_type": "node"}
+{"id": "entity:distractor-045", "kind": "entity", "label": "aux worker 45", "namespace": "synth", "props": {"tag": "9910d334"}, "record_type": "node"}
+{"id": "entity:distractor-046", "kind": "entity", "label": "aux worker 46", "namespace": "synth", "props": {"tag": "381b444f"}, "record_type": "node"}
+{"id": "entity:distractor-047", "kind": "entity", "label": "aux worker 47", "namespace": "synth", "props": {"tag": "394c49b2"}, "record_type": "node"}
+{"id": "entity:distractor-048", "kind": "entity", "label": "aux worker 48", "namespace": "synth", "props": {"tag": "ee5f2449"}, "record_type": "node"}
+{"id": "entity:distractor-049", "kind": "entity", "label": "aux worker 49", "namespace": "synth", "props": {"tag": "2fb76556"}, "record_type": "node"}
+{"id": "entity:distractor-050", "kind": "entity", "label": "aux worker 50", "namespace": "synth", "props": {"tag": "e7d49b33"}, "record_type": "node"}
+{"id": "entity:distractor-051", "kind": "entity", "label": "aux worker 51", "namespace": "synth", "props": {"tag": "e5cb2797"}, "record_type": "node"}
+{"id": "entity:distractor-052", "kind": "entity", "label": "aux worker 52", "namespace": "synth", "props": {"tag": "6eb20d91"}, "record_type": "node"}
+{"id": "entity:distractor-053", "kind": "entity", "label": "aux worker 53", "namespace": "synth", "props": {"tag": "a19e63a2"}, "record_type": "node"}
+{"id": "entity:distractor-054", "kind": "entity", "label": "aux worker 54", "namespace": "synth", "props": {"tag": "9e8a19af"}, "record_type": "node"}
+{"id": "entity:distractor-055", "kind": "entity", "label": "aux worker 55", "namespace": "synth", "props": {"tag": "3dedc918"}, "record_type": "node"}
+{"id": "entity:distractor-056", "kind": "entity", "label": "aux worker 56", "namespace": "synth", "props": {"tag": "5f0ffb6d"}, "record_type": "node"}
+{"id": "entity:distractor-057", "kind": "entity", "label": "aux worker 57", "namespace": "synth", "props": {"tag": "4ea9763c"}, "record_type": "node"}
+{"id": "entity:distractor-058", "kind": "entity", "label": "aux worker 58", "namespace": "synth", "props": {"tag": "e404ca01"}, "record_type": "node"}
+{"id": "entity:distractor-059", "kind": "entity", "label": "aux worker 59", "namespace": "synth", "props": {"tag": "c53d3e78"}, "record_type": "node"}
+{"id": "entity:distractor-060", "kind": "entity", "label": "aux worker 60", "namespace": "synth", "props": {"tag": "f5fcce4b"}, "record_type": "node"}
+{"id": "entity:distractor-061", "kind": "entity", "label": "aux worker 61", "namespace": "synth", "props": {"tag": "d2f5b72e"}, "record_type": "node"}
+{"id": "entity:distractor-062", "kind": "entity", "label": "aux worker 62", "namespace": "synth", "props": {"tag": "2ad633df"}, "record_type": "node"}
+{"id": "entity:distractor-063", "kind": "entity", "label": "aux worker 63", "namespace": "synth", "props": {"tag": "c59ab0ed"}, "record_type": "node"}
+{"id": "entity:distractor-064", "kind": "entity", "label": "aux worker 64", "namespace": "synth", "props": {"tag": "67fac896"}, "record_type": "node"}
+{"id": "entity:distractor-065", "kind": "entity", "label": "aux worker 65", "namespace": "synth", "props": {"tag": "086cb9ed"}, "record_type": "node"}
+{"id": "entity:distractor-066", "kind": "entity", "label": "aux worker 66", "namespace": "synth", "props": {"tag": "64fe78b8"}, "record_type": "node"}
+{"id": "entity:distractor-067", "kind": "entity", "label": "aux worker 67", "namespace": "synth", "props": {"tag": "39af2e1e"}, "record_type": "node"}
+{"id": "entity:distractor-068", "kind": "entity", "label": "aux worker 68", "namespace": "synth", "props": {"tag": "8319f7df"}, "record_type": "node"}
+{"id": "entity:distractor-069", "kind": "entity", "label": "aux worker 69", "namespace": "synth", "props": {"tag": "6687c7a1"}, "record_type": "node"}
+{"id": "knowledge:noise-000", "kind": "knowledge", "label": "policy note 0", "namespace": "synth", "props": {}, "record_type": "node"}
+{"id": "knowledge:noise-001", "kind": "knowledge", "label": "policy note 1", "namespace": "synth", "props": {}, "record_type": "node"}
+{"id": "knowledge:noise-002", "kind": "knowledge", "label": "policy note 2", "namespace": "synth", "props": {}, "record_type": "node"}
+{"id": "knowledge:noise-003", "kind": "knowledge", "label": "policy note 3", "namespace": "synth", "props": {}, "record_type": "node"}
+{"id": "knowledge:noise-004", "kind": "knowledge", "label": "policy note 4", "namespace": "synth", "props": {}, "record_type": "node"}
+{"dst_id": "entity:service-hub", "id": "owns:hub", "namespace": "synth", "record_type": "edge", "rel_type": "OWNS", "src_id": "memory:oncall"}
+{"dst_id": "decision:policy", "id": "doc:policy", "namespace": "synth", "record_type": "edge", "rel_type": "DOCUMENTS", "src_id": "doc:runbook"}
+{"dst_id": "trace:run-log", "id": "informed:policy", "namespace": "synth", "record_type": "edge", "rel_type": "INFORMED_BY", "src_id": "decision:policy"}
+{"dst_id": "entity:distractor-000", "id": "calls:hub-first", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:service-hub"}
+{"dst_id": "entity:distractor-001", "id": "calls:chain-1", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-000"}
+{"dst_id": "entity:distractor-002", "id": "calls:chain-2", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-001"}
+{"dst_id": "entity:distractor-003", "id": "calls:chain-3", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-002"}
+{"dst_id": "entity:distractor-004", "id": "calls:chain-4", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-003"}
+{"dst_id": "entity:distractor-005", "id": "calls:chain-5", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-004"}
+{"dst_id": "entity:distractor-006", "id": "calls:chain-6", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-005"}
+{"dst_id": "entity:distractor-007", "id": "calls:chain-7", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-006"}
+{"dst_id": "entity:distractor-008", "id": "calls:chain-8", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-007"}
+{"dst_id": "entity:distractor-009", "id": "calls:chain-9", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-008"}
+{"dst_id": "entity:distractor-010", "id": "calls:chain-10", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-009"}
+{"dst_id": "entity:distractor-011", "id": "calls:chain-11", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-010"}
+{"dst_id": "entity:distractor-012", "id": "calls:chain-12", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-011"}
+{"dst_id": "entity:distractor-013", "id": "calls:chain-13", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-012"}
+{"dst_id": "entity:distractor-014", "id": "calls:chain-14", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-013"}
+{"dst_id": "entity:distractor-015", "id": "calls:chain-15", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-014"}
+{"dst_id": "entity:distractor-016", "id": "calls:chain-16", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-015"}
+{"dst_id": "entity:distractor-017", "id": "calls:chain-17", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-016"}
+{"dst_id": "entity:distractor-018", "id": "calls:chain-18", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-017"}
+{"dst_id": "entity:distractor-019", "id": "calls:chain-19", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-018"}
+{"dst_id": "entity:distractor-020", "id": "calls:chain-20", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-019"}
+{"dst_id": "entity:distractor-021", "id": "calls:chain-21", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-020"}
+{"dst_id": "entity:distractor-022", "id": "calls:chain-22", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-021"}
+{"dst_id": "entity:distractor-023", "id": "calls:chain-23", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-022"}
+{"dst_id": "entity:distractor-024", "id": "calls:chain-24", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-023"}
+{"dst_id": "entity:distractor-025", "id": "calls:chain-25", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-024"}
+{"dst_id": "entity:distractor-026", "id": "calls:chain-26", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-025"}
+{"dst_id": "entity:distractor-027", "id": "calls:chain-27", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-026"}
+{"dst_id": "entity:distractor-028", "id": "calls:chain-28", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-027"}
+{"dst_id": "entity:distractor-029", "id": "calls:chain-29", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-028"}
+{"dst_id": "entity:distractor-030", "id": "calls:chain-30", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-029"}
+{"dst_id": "entity:distractor-031", "id": "calls:chain-31", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-030"}
+{"dst_id": "entity:distractor-032", "id": "calls:chain-32", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-031"}
+{"dst_id": "entity:distractor-033", "id": "calls:chain-33", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-032"}
+{"dst_id": "entity:distractor-034", "id": "calls:chain-34", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-033"}
+{"dst_id": "entity:distractor-035", "id": "calls:chain-35", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-034"}
+{"dst_id": "entity:distractor-036", "id": "calls:chain-36", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-035"}
+{"dst_id": "entity:distractor-037", "id": "calls:chain-37", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-036"}
+{"dst_id": "entity:distractor-038", "id": "calls:chain-38", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-037"}
+{"dst_id": "entity:distractor-039", "id": "calls:chain-39", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-038"}
+{"dst_id": "entity:distractor-040", "id": "calls:chain-40", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-039"}
+{"dst_id": "entity:distractor-041", "id": "calls:chain-41", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-040"}
+{"dst_id": "entity:distractor-042", "id": "calls:chain-42", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-041"}
+{"dst_id": "entity:distractor-043", "id": "calls:chain-43", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-042"}
+{"dst_id": "entity:distractor-044", "id": "calls:chain-44", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-043"}
+{"dst_id": "entity:distractor-045", "id": "calls:chain-45", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-044"}
+{"dst_id": "entity:distractor-046", "id": "calls:chain-46", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-045"}
+{"dst_id": "entity:distractor-047", "id": "calls:chain-47", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-046"}
+{"dst_id": "entity:distractor-048", "id": "calls:chain-48", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-047"}
+{"dst_id": "entity:distractor-049", "id": "calls:chain-49", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-048"}
+{"dst_id": "entity:distractor-050", "id": "calls:chain-50", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-049"}
+{"dst_id": "entity:distractor-051", "id": "calls:chain-51", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-050"}
+{"dst_id": "entity:distractor-052", "id": "calls:chain-52", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-051"}
+{"dst_id": "entity:distractor-053", "id": "calls:chain-53", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-052"}
+{"dst_id": "entity:distractor-054", "id": "calls:chain-54", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-053"}
+{"dst_id": "entity:distractor-055", "id": "calls:chain-55", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-054"}
+{"dst_id": "entity:distractor-056", "id": "calls:chain-56", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-055"}
+{"dst_id": "entity:distractor-057", "id": "calls:chain-57", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-056"}
+{"dst_id": "entity:distractor-058", "id": "calls:chain-58", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-057"}
+{"dst_id": "entity:distractor-059", "id": "calls:chain-59", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-058"}
+{"dst_id": "entity:distractor-060", "id": "calls:chain-60", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-059"}
+{"dst_id": "entity:distractor-061", "id": "calls:chain-61", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-060"}
+{"dst_id": "entity:distractor-062", "id": "calls:chain-62", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-061"}
+{"dst_id": "entity:distractor-063", "id": "calls:chain-63", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-062"}
+{"dst_id": "entity:distractor-064", "id": "calls:chain-64", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-063"}
+{"dst_id": "entity:distractor-065", "id": "calls:chain-65", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-064"}
+{"dst_id": "entity:distractor-066", "id": "calls:chain-66", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-065"}
+{"dst_id": "entity:distractor-067", "id": "calls:chain-67", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-066"}
+{"dst_id": "entity:distractor-068", "id": "calls:chain-68", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-067"}
+{"dst_id": "entity:distractor-069", "id": "calls:chain-69", "namespace": "synth", "record_type": "edge", "rel_type": "CALLS", "src_id": "entity:distractor-068"}

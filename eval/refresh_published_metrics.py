@@ -93,7 +93,7 @@ def main() -> int:
     if args.include_scale:
         scale_ft = run_all_fixtures_bench(include_scale=True)
         scale_emb = run_all_fixtures_embedding_bench(include_scale=True)
-        scale_ids = {"synthetic-hub-60", "synthetic-hub-100"}
+        scale_ids = {"synthetic-hub-60", "synthetic-hub-80", "synthetic-hub-100"}
         scale_payload = {
             "schema_version": 1,
             "published_at": date.today().isoformat(),

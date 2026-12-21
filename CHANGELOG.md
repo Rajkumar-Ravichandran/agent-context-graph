@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.37] — 2026-12-21
+
+Eleventh fixture `synthetic-hub-80`; 33-task discover portfolio + scale published metrics — [RELEASE_v0.3.37.md](docs/RELEASE_v0.3.37.md).
+
 ## [0.3.36] — 2026-12-21
 
 HTTP search/traverse parity, OpenAPI/README version gates, golden verify flags — [RELEASE_v0.3.36.md](docs/RELEASE_v0.3.36.md).

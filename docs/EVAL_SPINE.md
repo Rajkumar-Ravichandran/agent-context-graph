@@ -20,7 +20,7 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 
 | Artifact | Gate |
 |----------|------|
-| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **30** tasks (10 profiles; scale tier via `portfolio_namespace`) |
+| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **33** tasks (11 profiles; 1:1 manifest) |
 | `acg export-discover` / `--portfolio` | discover validators; profiles checker = **1:1** manifest fixtures ↔ profiles + `published_metrics` FTS/hybrid tiers |
 | TraceBench + KGA siblings | [`check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) — TraceBench file must **byte-match** ACG golden · **`portfolio-upstream`** workflow |
 

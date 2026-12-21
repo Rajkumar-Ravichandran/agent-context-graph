@@ -90,15 +90,15 @@ python eval/refresh_published_metrics.py
 
 `tests/test_synthetic_bench.py` asserts the checked-in JSONL matches the generator output.
 
-**Scale tier (opt-in):** `synthetic-hub-60` / `synthetic-hub-100` (`tier: scale` in manifest). Run:
+**Scale tier (opt-in):** `synthetic-hub-60` / `synthetic-hub-80` / `synthetic-hub-100` (`tier: scale` in manifest). Run:
 
 ```bash
 acg bench --include-scale
 # or: ACG_BENCH_INCLUDE_SCALE=1 pytest tests/test_scale_fixtures.py -q
 ```
 
-Presets: `python scripts/generate_synthetic_bench.py --preset hub-60 --out examples/benchmark/synthetic-hub-60.jsonl --tier scale`
+Presets: `hub-60`, `hub-80`, `hub-100` — e.g. `python scripts/generate_synthetic_bench.py --preset hub-80 --out examples/benchmark/synthetic-hub-80.jsonl --tier scale`
 
 ## Discover portfolio
 
-Multi-fixture portable summary (**10** discover profiles / **30** tasks: seven default benches + `auth-middleware-props-supplied` (`portfolio_namespace: demo-props-supplied`) + scale `synthetic-hub-60` / `synthetic-hub-100` with `portfolio_namespace`): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio`. CI gates: `check_discover_portfolio_golden.py`, `check_discover_portfolio_profiles.py` — see [TRACE_BENCH.md](TRACE_BENCH.md) and [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).
+Multi-fixture portable summary (**11** discover profiles / **33** tasks: full bench manifest; props + scale tiers use `portfolio_namespace`): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio`. CI gates: `check_discover_portfolio_golden.py`, `check_discover_portfolio_profiles.py` — see [TRACE_BENCH.md](TRACE_BENCH.md) and [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).
