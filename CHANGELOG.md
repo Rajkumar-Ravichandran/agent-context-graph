@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.35] — 2026-12-21
+
+TraceBench portfolio golden full JSON parity gate + HTTP `/v1/node` tests — [RELEASE_v0.3.35.md](docs/RELEASE_v0.3.35.md).
+
 ## [0.3.34] — 2026-12-21
 
 Props discover profile `portfolio_namespace` isolation — [RELEASE_v0.3.34.md](docs/RELEASE_v0.3.34.md).

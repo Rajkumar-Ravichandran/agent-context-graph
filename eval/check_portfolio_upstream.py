@@ -124,6 +124,17 @@ def main() -> int:
         tb_checked = True
         if tb_tasks != expected:
             errors.append(f"TraceBench {tb_path}: total_tasks {tb_tasks} != {expected}")
+        if GOLDEN.is_file():
+            try:
+                golden_doc = json.loads(GOLDEN.read_text(encoding="utf-8"))
+                tb_doc = json.loads(tb_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                errors.append(f"TraceBench/golden JSON parse failed: {exc}")
+            else:
+                if tb_doc != golden_doc:
+                    errors.append(
+                        f"TraceBench {tb_path} must match ACG golden {GOLDEN} (full JSON parity)"
+                    )
     kga_root = args.kga_root or _default_kga_root()
     kga_checked = False
     if args.require_kga and (kga_root is None or not kga_root.is_dir()):

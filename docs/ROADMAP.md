@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.34**)
+## Current snapshot (**v0.3.35**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **30** tasks; discover profiles **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP + MCP `hybrid_embedding`) — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **93+** pytest ([CI.md](CI.md)); manifest ↔ discover bijection + published_metrics spine |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **96+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -222,6 +222,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | CB | **v0.3.33** portfolio-manifest closure release |
 | 2026-12-21 | CC | Props discover `portfolio_namespace` (`demo-props-supplied`) isolation gate |
 | 2026-12-21 | CD | **v0.3.34** props namespace release |
+| 2026-12-21 | CE | TraceBench full JSON parity gate; HTTP `/v1/node` primitive test |
+| 2026-12-21 | CF | **v0.3.35** upstream byte parity release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -533,6 +535,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase CD — Release v0.3.34 `[x]`
 
 - [x] Ship CC under **v0.3.34** tag
+
+## Phase CE — Upstream golden parity `[x]`
+
+- [x] `check_portfolio_upstream.py` requires TraceBench summary == ACG golden JSON; `test_http_node.py`
+
+## Phase CF — Release v0.3.35 `[x]`
+
+- [x] Ship CE under **v0.3.35** tag
 
 ## Phase AY+ — Continuous improvement `[ongoing]`
 

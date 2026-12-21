@@ -41,6 +41,27 @@ def test_tracebench_sibling_summary_task_count_when_present() -> None:
     assert json.loads(proc.stdout)["tracebench_checked"] is True
 
 
+def test_tracebench_byte_mismatch_fails(tmp_path: Path) -> None:
+    golden = ROOT / "examples" / "discover" / "summary-portfolio.json"
+    bad = tmp_path / "bad-summary.json"
+    doc = json.loads(golden.read_text(encoding="utf-8"))
+    doc["summary"]["total_tasks"] = int(doc["summary"]["total_tasks"]) + 1
+    bad.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "eval" / "check_portfolio_upstream.py"),
+            "--tracebench-summary",
+            str(bad),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 1
+    assert "JSON parity" in proc.stderr or "total_tasks" in proc.stderr
+
+
 def test_require_tracebench_fails_when_summary_missing(tmp_path: Path) -> None:
     missing = tmp_path / "no-summary.json"
     proc = subprocess.run(
