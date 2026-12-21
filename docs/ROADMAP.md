@@ -4,16 +4,16 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.28**)
+## Current snapshot (**v0.3.29**)
 
 | Area | Evidence |
 |------|----------|
 | Bench recall | 7 default fixtures (+ scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **27** tasks (9 profiles); scale tier `synthetic-hub-60` via `portfolio_namespace`; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **30** tasks (10 profiles); scale hub-60/100 via `portfolio_namespace`; [`check_discover_portfolio_profiles.py`](../eval/check_discover_portfolio_profiles.py); golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP `/v1/context`) — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **81+** pytest ([CI.md](CI.md)); published_metrics tier metadata (scale/props/default sketch) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **82+** pytest ([CI.md](CI.md)); published_metrics tier metadata (scale/props/default sketch) |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -210,6 +210,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BP | **v0.3.27** 24-task portfolio release |
 | 2026-12-21 | BQ | **27-task** scale discover profile + `portfolio_namespace` ingest isolation |
 | 2026-12-21 | BR | **v0.3.28** scale portfolio release |
+| 2026-12-21 | BS | **30-task** portfolio (hub-100) + `check_discover_portfolio_profiles.py` |
+| 2026-12-21 | BT | **v0.3.29** full scale tier discover release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -474,7 +476,16 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship BQ scale portfolio under **v0.3.28** tag
 
+## Phase BS — Scale tier complete + profile gate `[x]`
+
+- [x] Tenth profile `synthetic-hub-100`; **30-task** golden; `eval/check_discover_portfolio_profiles.py` in CI + `ci_smoke`
+
+## Phase BT — Release v0.3.29 `[x]`
+
+- [x] Ship BS under **v0.3.29** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
-- [ ] Next intentional eval expansion when product needs it (e.g. `synthetic-hub-100`, additional bench tiers)
+- [x] Bench scale tier represented in discover portfolio (`synthetic-hub-60` + `synthetic-hub-100`)
+- [ ] Next intentional eval expansion when product needs it (new bench fixture/profile or primitive depth)

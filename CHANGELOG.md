@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.29] — 2026-12-21
+
+30-task discover portfolio (scale hub-100); `check_discover_portfolio_profiles.py` manifest parity gate — [RELEASE_v0.3.29.md](docs/RELEASE_v0.3.29.md).
+
 ## [0.3.28] — 2026-12-21
 
 27-task discover portfolio (scale `synthetic-hub-60`); `portfolio_namespace` for portfolio ingest isolation — [RELEASE_v0.3.28.md](docs/RELEASE_v0.3.28.md).

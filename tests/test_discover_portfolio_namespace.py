@@ -14,6 +14,8 @@ def test_synthetic_hub_40_and_60_coexist_in_portfolio_db() -> None:
     assert "synthetic-hub-60" in graphs
     assert graphs["synthetic-hub-40"]["case_id"] == "synthetic-hub-policy"
     assert graphs["synthetic-hub-60"]["case_id"] == "synthetic-hub-60-policy"
+    assert "synthetic-hub-100" in graphs
+    assert graphs["synthetic-hub-100"]["case_id"] == "synthetic-hub-100-policy"
 
 
 def test_portfolio_namespace_isolates_synth_graphs() -> None:
@@ -22,7 +24,10 @@ def test_portfolio_namespace_isolates_synth_graphs() -> None:
     store = GraphStore(db)
     n40 = store.get_node("synth", "entity:service-hub")
     n60 = store.get_node("synth-hub-60", "entity:service-hub")
+    n100 = store.get_node("synth-hub-100", "entity:service-hub")
     assert n40 is not None
     assert n60 is not None
+    assert n100 is not None
     assert n40["props"].get("seed") == 40
     assert n60["props"].get("seed") == 60
+    assert n100["props"].get("seed") == 100

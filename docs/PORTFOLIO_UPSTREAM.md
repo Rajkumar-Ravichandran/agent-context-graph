@@ -1,6 +1,6 @@
 # Portfolio upstream parity
 
-When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **27** from nine profiles × three tasks each: seven default benches + `auth-middleware-props-supplied` + scale `synthetic-hub-60`). Scale fixtures that share bench `namespace` with smaller siblings use optional **`portfolio_namespace`** on the profile so ingest does not clobber the portfolio DB ([`discover_export.py`](../src/acg/discover_export.py)).
+When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **30** from ten profiles × three tasks each: seven default benches + `auth-middleware-props-supplied` + scale `synthetic-hub-60` + `synthetic-hub-100`). Scale fixtures that share bench `namespace` with smaller siblings use optional **`portfolio_namespace`** on the profile so ingest does not clobber the portfolio DB ([`discover_export.py`](../src/acg/discover_export.py)).
 
 ## Checklist
 
@@ -8,6 +8,7 @@ When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), k
    ```bash
    pytest -q tests/test_discover_portfolio.py
    python eval/check_discover_portfolio_golden.py
+   python eval/check_discover_portfolio_profiles.py
    ```
 2. **TraceBench** — copy or regenerate `examples/acg/summary-portfolio.json` in [TraceBench](https://github.com/Rajkumar-Ravichandran/TraceBench) (merged via PR; sketch import smoke must pass).
 3. **KGA** — `python eval/build_acg_discover_summary.py --portfolio` with `ACG_REPO` pointing at this repo; `tests/test_build_acg_discover_summary.py` expects `total_tasks >= 21`.
@@ -32,6 +33,7 @@ Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portf
 
 ## Tests
 
-- `tests/test_discover_portfolio.py` — golden byte parity, **27** tasks, `failed_tasks == 0`.
+- `tests/test_discover_portfolio.py` — golden byte parity, **30** tasks, `failed_tasks == 0`.
+- `tests/test_check_discover_portfolio_profiles.py` — manifest ↔ golden structure gate.
 - `tests/test_discover_portfolio_namespace.py` — `portfolio_namespace` isolation for co-located synthetic hubs.
 - `tests/test_portfolio_upstream_parity.py` — runs upstream check when TraceBench summary is present on disk.

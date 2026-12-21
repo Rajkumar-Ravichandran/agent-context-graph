@@ -7,5 +7,6 @@ export PATH="${ROOT}/.venv/bin:${PATH}"
 python eval/check_published_metrics_files.py
 python eval/check_forbidden_naming.py
 python eval/check_discover_portfolio_golden.py
+python eval/check_discover_portfolio_profiles.py
 python eval/check_portfolio_upstream.py
 echo "eval_spine_checks: ok"

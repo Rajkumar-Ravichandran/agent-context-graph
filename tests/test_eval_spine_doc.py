@@ -18,6 +18,7 @@ def test_eval_spine_referenced_paths_exist() -> None:
         "data/benchmarks/published_metrics.json",
         "eval/check_bench_report.py",
         "eval/check_discover_portfolio_golden.py",
+        "eval/check_discover_portfolio_profiles.py",
         "eval/check_portfolio_upstream.py",
         "eval/check_forbidden_naming.py",
         "eval/refresh_published_metrics.py",
