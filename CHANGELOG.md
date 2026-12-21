@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.40] — 2026-12-21
+
+Bundle import restores events and revisions for temporal DR — [RELEASE_v0.3.40.md](docs/RELEASE_v0.3.40.md).
+
 ## [0.3.39] — 2026-12-21
 
 Twelfth bench `release-train`; 36-task discover portfolio; MCP `contextgraph_history` — [RELEASE_v0.3.39.md](docs/RELEASE_v0.3.39.md).

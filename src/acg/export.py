@@ -44,7 +44,7 @@ def import_bundle(store: GraphStore, in_dir: Path, *, namespace: str | None = No
     ns = namespace or manifest.get("namespace")
     if not isinstance(ns, str) or not ns.strip():
         raise ValueError("namespace required")
-    counts = {"nodes": 0, "edges": 0}
+    counts = {"nodes": 0, "edges": 0, "events": 0, "revisions": 0}
     nodes_path = in_dir / "nodes.jsonl"
     if nodes_path.exists():
         for line in nodes_path.read_text(encoding="utf-8").splitlines():
@@ -52,7 +52,7 @@ def import_bundle(store: GraphStore, in_dir: Path, *, namespace: str | None = No
                 continue
             row = json.loads(line)
             row["namespace"] = ns
-            store.upsert_node(row, why="import-bundle", record_revision=False)
+            store.restore_node_snapshot(row)
             counts["nodes"] += 1
     edges_path = in_dir / "edges.jsonl"
     if edges_path.exists():
@@ -61,8 +61,26 @@ def import_bundle(store: GraphStore, in_dir: Path, *, namespace: str | None = No
                 continue
             row = json.loads(line)
             row["namespace"] = ns
-            store.upsert_edge(row, why="import-bundle")
+            store.restore_edge_snapshot(row)
             counts["edges"] += 1
+    events_path = in_dir / "events.jsonl"
+    if events_path.exists():
+        for line in events_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            row["namespace"] = ns
+            store.restore_event_snapshot(row)
+            counts["events"] += 1
+    revisions_path = in_dir / "revisions.jsonl"
+    if revisions_path.exists():
+        for line in revisions_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            row["namespace"] = ns
+            store.restore_revision_snapshot(row)
+            counts["revisions"] += 1
     return {"status": "ok", "namespace": ns, "format": manifest.get("format"), **counts}
 
 

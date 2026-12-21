@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.39**)
+## Current snapshot (**v0.3.40**)
 
 | Area | Evidence |
 |------|----------|
@@ -232,6 +232,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | CM | **v0.3.38** temporal HTTP release |
 | 2026-12-21 | CN | Bench `release-train` + MCP `contextgraph_history` → **36-task** portfolio |
 | 2026-12-21 | CO | **v0.3.39** twelfth fixture release |
+| 2026-12-21 | CP | Bundle import restores events + revisions (temporal DR) |
+| 2026-12-21 | CQ | **v0.3.40** bundle fidelity release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -584,6 +586,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship CN under **v0.3.39** tag
 
+## Phase CP — Bundle temporal restore `[x]`
+
+- [x] `import-bundle` restores `events.jsonl` + `revisions.jsonl` via snapshot APIs; `test_bundle_preserves_temporal_ledger`
+
+## Phase CQ — Release v0.3.40 `[x]`
+
+- [x] Ship CP under **v0.3.40** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -592,4 +602,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Scale ladder extended (`synthetic-hub-80`) in bench + discover
 - [x] Temporal reads exposed on HTTP (review-grade primitive depth)
 - [x] Default-tier `release-train` bench + portfolio eval expansion
+- [x] Portable bundle restores temporal ledger (events + revisions)
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

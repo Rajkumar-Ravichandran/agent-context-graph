@@ -404,6 +404,121 @@ class GraphStore:
                     out.append((edge, _node_row(nrow)))
         return out
 
+    def restore_node_snapshot(self, node: dict[str, Any]) -> None:
+        """Insert/update a node from a portable bundle row (no new events/revisions)."""
+        props = node.get("props", {})
+        props_json = json.dumps(props, sort_keys=True)
+        if len(props_json.encode("utf-8")) > _MAX_PROPS_BYTES:
+            raise ValueError(f"node props exceed {_MAX_PROPS_BYTES} bytes")
+        embedding = node.get("embedding")
+        if embedding is not None:
+            embedding_json = json.dumps(embedding, sort_keys=True)
+        else:
+            provider = get_provider()
+            embedding_json = json.dumps({
+                "model": provider.provider_id,
+                "vector": provider.embed_node(node),
+            })
+        created = node.get("created_at") or _utc_now()
+        with self._conn() as conn:
+            conn.execute(
+                """
+                INSERT INTO nodes (id, namespace, kind, label, props_json,
+                    embedding_json, valid_from, valid_to, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(namespace, id) DO UPDATE SET
+                    kind = excluded.kind,
+                    label = excluded.label,
+                    props_json = excluded.props_json,
+                    embedding_json = excluded.embedding_json,
+                    valid_from = excluded.valid_from,
+                    valid_to = excluded.valid_to,
+                    created_at = excluded.created_at
+                """,
+                (
+                    node["id"],
+                    node["namespace"],
+                    node["kind"],
+                    node["label"],
+                    props_json,
+                    embedding_json,
+                    node.get("valid_from"),
+                    node.get("valid_to"),
+                    created,
+                ),
+            )
+            self._sync_fts_conn(conn, node["namespace"], node["id"], node["label"], props_json)
+
+    def restore_edge_snapshot(self, edge: dict[str, Any]) -> None:
+        props = edge.get("props", {})
+        props_json = json.dumps(props, sort_keys=True)
+        created = edge.get("created_at") or _utc_now()
+        with self._conn() as conn:
+            conn.execute(
+                """
+                INSERT INTO edges (id, namespace, src_id, dst_id, rel_type,
+                    props_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(namespace, id) DO UPDATE SET
+                    src_id = excluded.src_id,
+                    dst_id = excluded.dst_id,
+                    rel_type = excluded.rel_type,
+                    props_json = excluded.props_json,
+                    created_at = excluded.created_at
+                """,
+                (
+                    edge["id"],
+                    edge["namespace"],
+                    edge["src_id"],
+                    edge["dst_id"],
+                    edge["rel_type"],
+                    props_json,
+                    created,
+                ),
+            )
+
+    def restore_event_snapshot(self, event: dict[str, Any]) -> None:
+        detail = event.get("detail")
+        with self._conn() as conn:
+            conn.execute(
+                """
+                INSERT INTO events (namespace, entity_id, change_type,
+                    what_changed, when_ts, why_text, detail_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    event["namespace"],
+                    event["entity_id"],
+                    event["change_type"],
+                    event["what_changed"],
+                    event["when_ts"],
+                    event["why_text"],
+                    json.dumps(detail, sort_keys=True) if detail else None,
+                ),
+            )
+
+    def restore_revision_snapshot(self, revision: dict[str, Any]) -> None:
+        props_json = json.dumps(revision.get("props", {}), sort_keys=True)
+        with self._conn() as conn:
+            conn.execute(
+                """
+                INSERT INTO node_revisions (
+                    namespace, node_id, kind, label, props_json,
+                    valid_from, valid_to, revision_ts
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    revision["namespace"],
+                    revision["node_id"],
+                    revision["kind"],
+                    revision["label"],
+                    props_json,
+                    revision.get("valid_from"),
+                    revision.get("valid_to"),
+                    revision["revision_ts"],
+                ),
+            )
+
     def dump_namespace(self, namespace: str) -> dict[str, list[dict[str, Any]]]:
         with self._conn() as conn:
             nodes = [_node_row(r) for r in conn.execute(

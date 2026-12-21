@@ -10,7 +10,7 @@ ACG enables **WAL** mode and **30s busy timeout** on every connection to reduce 
 
 ## Backup
 
-Preferred: portable bundle (includes revisions in v2):
+Preferred: portable bundle v2 (nodes, edges, events, revisions):
 
 ```bash
 acg export-bundle --db ./acg.db --namespace demo --out ./backup/demo-v2/
@@ -19,7 +19,7 @@ acg export-bundle --db ./acg.db --namespace demo --out ./backup/demo-v2/
 Restore:
 
 ```bash
-acg import-bundle --db ./restored.db --in ./backup/demo-v2/
+acg import-bundle --db ./restored.db --in ./backup/demo-v2/   # restores events + revisions for as-of/history
 ```
 
 ## S3 sync (your bucket)
