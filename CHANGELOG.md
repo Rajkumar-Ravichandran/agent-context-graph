@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.53] — 2026-12-21
+
+Eval spine `check_baselines_tiers.py` for all baseline manifests — [RELEASE_v0.3.53.md](docs/RELEASE_v0.3.53.md).
+
 ## [0.3.52] — 2026-12-21
 
 Fifteenth fixture `supply-chain-ladder`; 45-task discover portfolio — [RELEASE_v0.3.52.md](docs/RELEASE_v0.3.52.md).

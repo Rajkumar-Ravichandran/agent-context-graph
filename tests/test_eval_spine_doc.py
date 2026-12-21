@@ -24,6 +24,7 @@ def test_eval_spine_referenced_paths_exist() -> None:
         "eval/refresh_published_metrics.py",
         "eval/check_published_metrics_files.py",
         "eval/check_manifest_fixtures_validate.py",
+        "eval/check_baselines_tiers.py",
     }
     paths |= required
     missing: list[str] = []

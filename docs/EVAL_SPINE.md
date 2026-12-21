@@ -14,6 +14,7 @@ One-page map of **eval-gated** artifacts and gates. Apache-2.0 · local-first ·
 | [`eval/check_published_metrics_files.py`](../eval/check_published_metrics_files.py) | CI + `eval_spine_checks.sh` — hybrid parity; manifest ids/tasks/gold; scale + props tier metadata |
 | [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py) | Compare bench JSON across releases |
 | [`eval/check_manifest_fixtures_validate.py`](../eval/check_manifest_fixtures_validate.py) | All **15** manifest JSONL: `validate --strict-edges` + **`gold_ids` present as nodes** (CI + `ci_smoke`) |
+| [`eval/check_baselines_tiers.py`](../eval/check_baselines_tiers.py) | All `baselines*.json` **1:1** with manifest tiers (`eval_spine_checks.sh` + pytest) |
 | [`baselines.json`](../data/benchmarks/baselines.json) | Default-tier recall floors; **1:1** with manifest default fixtures (`tests/test_baselines_manifest.py`, `tests/test_bench_baselines.py`) |
 | [`baselines_scale.json`](../data/benchmarks/baselines_scale.json) | Scale-tier recall floors; **1:1** with `tier: scale` fixtures (`tests/test_baselines_scale_manifest.py`, `tests/test_bench_baselines_scale.py`) |
 | [`baselines_props.json`](../data/benchmarks/baselines_props.json) | Props-tier recall floors; **1:1** with `tier: props_embedding` fixtures (`tests/test_baselines_props_manifest.py`, `tests/test_bench_baselines_props.py`) |
