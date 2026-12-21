@@ -153,6 +153,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | W | check_bench_report.py ties CI artifacts to published_metrics |
 | 2026-12-21 | X | v0.3.13 release + __version__ parity |
 | 2026-12-21 | X | bench-scale CI job + --include-scale report checker |
+| 2026-12-21 | Y | RELEASE_v0.3.13, GitHub release, hub index refresh, version pytest |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -251,7 +252,18 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] `eval/check_bench_report.py` on `bench-ci-report.json` in CI + `ci_smoke.sh`
 
-## Phase X — Release hygiene `[ongoing]`
+## Phase X — Release hygiene `[x]`
 
 - [x] v0.3.13 tag after Phase W CI gate; `__version__` aligned with package version
 - [x] `bench-scale` CI job on main/tags (`check_bench_report.py --include-scale`)
+
+## Phase Y — Hub & GitHub release `[x]`
+
+- [x] `docs/RELEASE_v0.3.13.md` + GitHub Release for tag `v0.3.13`
+- [x] Portfolio hub `PORTFOLIO_INDEX.md` / `EVAL_STACK.md` → v0.3.13; trend ledger row
+- [x] `test_version_parity.py` guards `acg.__version__` vs `pyproject.toml`
+
+## Phase Z — Continuous improvement `[ongoing]`
+
+- [ ] PyPI publish dry-run on release tags (optional; needs repository secrets)
+- [ ] Cross-release bench artifact diff script (compare uploaded CI artifacts between tags)
