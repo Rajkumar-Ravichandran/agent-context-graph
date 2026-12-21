@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CI_DOC = ROOT / "docs" / "CI.md"
-DOCUMENTED_FLOOR = 50
+DOCUMENTED_FLOOR = 51
 
 
 def test_pytest_collection_meets_ci_doc_floor() -> None:
