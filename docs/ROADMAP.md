@@ -4,19 +4,19 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.26**)
+## Current snapshot (**v0.3.27**)
 
 | Area | Evidence |
 |------|----------|
 | Bench recall | 7 default fixtures (+ scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **24** tasks (8 profiles); golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP `/v1/context`) — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
 | Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **79+** pytest ([CI.md](CI.md)); published_metrics tier metadata (scale/props/default sketch) |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
-Next intentional eval expansion (new fixture/profile): Phase AY below.
+Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
 
 ---
 
@@ -206,6 +206,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BL | refresh_published_metrics self-check; **v0.3.25** tag |
 | 2026-12-21 | BM | scale tier metadata + sketch_with_embedding manifest parity |
 | 2026-12-21 | BN | **v0.3.26** tier snapshot metadata release |
+| 2026-12-21 | BO | **24-task** discover portfolio + props `embedding_provider` in export |
+| 2026-12-21 | BP | **v0.3.27** 24-task portfolio release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -454,6 +456,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship BM checker gates under **v0.3.26** tag
 
-## Phase AY — Continuous improvement `[ongoing]`
+## Phase AY — Props discover profile `[x]`
 
-- [ ] Next intentional eval expansion (new fixture / discover profile) when product needs it
+- [x] Eighth profile `auth-middleware-props-supplied` → **24-task** portfolio golden; `embedding_provider` in discover export
+
+## Phase BP — Release v0.3.27 `[x]`
+
+- [x] Ship AY discover expansion under **v0.3.27** tag
+
+## Phase AY+ — Continuous improvement `[ongoing]`
+
+- [ ] Next intentional eval expansion when product needs it; sync TraceBench `summary-portfolio.json` on GitHub for CI `portfolio-upstream`

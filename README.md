@@ -14,7 +14,7 @@
 | Namespaces | All rows isolated by `namespace` |
 | Agents | MCP (7 tools), read-only **HTTP** on `:8791` |
 | Durability | Bundle v2 export/import, Docker demo |
-| Portfolio | **21-task** `export-discover --portfolio`; TraceBench `acg-discover-import` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150)); upstream checklist [PORTFOLIO_UPSTREAM.md](docs/PORTFOLIO_UPSTREAM.md) |
+| Portfolio | **24-task** `export-discover --portfolio` (8 profiles incl. props-supplied); TraceBench `acg-discover-import` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150)); upstream checklist [PORTFOLIO_UPSTREAM.md](docs/PORTFOLIO_UPSTREAM.md) |
 
 **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Eval spine:** [docs/EVAL_SPINE.md](docs/EVAL_SPINE.md) · **CI:** [docs/CI.md](docs/CI.md) · **Queries:** [docs/QUERY.md](docs/QUERY.md)
 
@@ -53,4 +53,4 @@ Seven default bench fixtures (+ scale + props tiers): published recalls in [`dat
 
 ## Status
 
-**v0.3.26** — [CHANGELOG](CHANGELOG.md) · [EVAL_SPINE](docs/EVAL_SPINE.md) · [ROADMAP](docs/ROADMAP.md). Release notes: [RELEASE_v0.3.26.md](docs/RELEASE_v0.3.26.md), [v0.3.25](docs/RELEASE_v0.3.25.md).
+**v0.3.27** — [CHANGELOG](CHANGELOG.md) · [EVAL_SPINE](docs/EVAL_SPINE.md) · [ROADMAP](docs/ROADMAP.md). Release notes: [RELEASE_v0.3.27.md](docs/RELEASE_v0.3.27.md), [v0.3.26](docs/RELEASE_v0.3.26.md).

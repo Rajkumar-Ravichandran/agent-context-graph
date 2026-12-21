@@ -93,6 +93,19 @@
         ],
         "max_depth": 3
       }
+    },
+    {
+      "fixture_id": "auth-middleware-props-supplied",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "auth-middleware-props-blast",
+        "start_id": "function:auth-middleware",
+        "required_evidence": [
+          "service:checkout-api",
+          "team:payments"
+        ],
+        "max_depth": 3
+      }
     }
   ]
 }

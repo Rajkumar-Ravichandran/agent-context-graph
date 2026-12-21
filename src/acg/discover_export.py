@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from .bench import load_manifest, sketch_recall_metrics
 from .discover_profiles import fixture_for_profile, load_discover_profiles
@@ -14,6 +16,22 @@ from .store import GraphStore
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
+
+
+@contextmanager
+def _embedding_provider(provider_id: str | None) -> Iterator[None]:
+    if not provider_id:
+        yield
+        return
+    old = os.environ.get("ACG_EMBEDDING_PROVIDER")
+    os.environ["ACG_EMBEDDING_PROVIDER"] = provider_id
+    try:
+        yield
+    finally:
+        if old is None:
+            os.environ.pop("ACG_EMBEDDING_PROVIDER", None)
+        else:
+            os.environ["ACG_EMBEDDING_PROVIDER"] = old
 
 
 def seed_portfolio_fixtures(store: GraphStore) -> None:
@@ -57,14 +75,16 @@ def _tasks_for_profile(
         use_embedding=False,
         gold_ids=frozenset(fixture["gold_ids"]),
     )
-    emb = sketch_recall_metrics(
-        store,
-        namespace=fixture["namespace"],
-        task=fixture["task"],
-        max_depth=int(fixture.get("max_depth", 2)),
-        use_embedding=True,
-        gold_ids=frozenset(fixture["gold_ids"]),
-    )
+    provider_id = fixture.get("embedding_provider")
+    with _embedding_provider(str(provider_id) if provider_id else None):
+        emb = sketch_recall_metrics(
+            store,
+            namespace=fixture["namespace"],
+            task=fixture["task"],
+            max_depth=int(fixture.get("max_depth", 2)),
+            use_embedding=True,
+            gold_ids=frozenset(fixture["gold_ids"]),
+        )
     tasks: list[dict[str, Any]] = [
         {
             "task_name": fts_name,

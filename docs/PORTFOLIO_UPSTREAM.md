@@ -1,6 +1,6 @@
 # Portfolio upstream parity
 
-When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **21** from seven fixtures × three tasks each).
+When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **24** from eight profiles × three tasks each: seven default benches + `auth-middleware-props-supplied`).
 
 ## Checklist
 
@@ -32,5 +32,5 @@ Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portf
 
 ## Tests
 
-- `tests/test_discover_portfolio.py` — golden byte parity, **21** tasks, `failed_tasks == 0`.
+- `tests/test_discover_portfolio.py` — golden byte parity, **24** tasks, `failed_tasks == 0`.
 - `tests/test_portfolio_upstream_parity.py` — runs upstream check when TraceBench summary is present on disk.

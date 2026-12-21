@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.27] — 2026-12-21
+
+24-task discover portfolio (+ props-supplied profile); `embedding_provider` in discover export — [RELEASE_v0.3.27.md](docs/RELEASE_v0.3.27.md).
+
 ## [0.3.26] — 2026-12-21
 
 Published metrics scale tier metadata + sketch hybrid row manifest parity — [RELEASE_v0.3.26.md](docs/RELEASE_v0.3.26.md).
