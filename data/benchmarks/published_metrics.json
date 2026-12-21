@@ -35,6 +35,13 @@
       "task": "rollback oncall api gateway",
       "use_embedding": false
     },
+    "dr-drill-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "disaster recovery failover drill oncall runbook",
+      "use_embedding": false
+    },
     "incident-ladder": {
       "gold_count": 4,
       "node_count": 10,
@@ -119,6 +126,13 @@
       "node_count": 5,
       "recall_at_gold": 1.0,
       "task": "rollback oncall api gateway",
+      "use_embedding": true
+    },
+    "dr-drill-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "disaster recovery failover drill oncall runbook",
       "use_embedding": true
     },
     "incident-ladder": {

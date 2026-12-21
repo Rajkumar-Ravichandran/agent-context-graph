@@ -13,6 +13,7 @@
     "access-audit-ladder": 1.0,
     "config-drift-ladder": 1.0,
     "supply-chain-ladder": 1.0,
-    "privacy-audit-ladder": 1.0
+    "privacy-audit-ladder": 1.0,
+    "dr-drill-ladder": 1.0
   }
 }

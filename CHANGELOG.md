@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.57] — 2026-12-21
+
+Thirteenth default fixture `dr-drill-ladder`; 54-task discover portfolio — [RELEASE_v0.3.57.md](docs/RELEASE_v0.3.57.md).
+
 ## [0.3.56] — 2026-12-21
 
 Hub-120 portfolio namespace tests + README portfolio count parity — [RELEASE_v0.3.56.md](docs/RELEASE_v0.3.56.md).

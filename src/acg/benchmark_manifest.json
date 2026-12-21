@@ -132,6 +132,19 @@
       ]
     },
     {
+      "id": "dr-drill-ladder",
+      "path": "examples/benchmark/dr-drill-ladder.jsonl",
+      "namespace": "dr",
+      "task": "disaster recovery failover drill oncall runbook",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:primary-api",
+        "trace:failover-drill-2025-12",
+        "decision:rto-policy",
+        "doc:dr-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

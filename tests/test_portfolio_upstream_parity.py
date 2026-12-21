@@ -20,7 +20,7 @@ def test_check_portfolio_upstream_script_ok() -> None:
     assert proc.returncode == 0, proc.stderr
     payload = json.loads(proc.stdout)
     assert payload["status"] == "ok"
-    assert payload["expected_tasks"] == 51
+    assert payload["expected_tasks"] == 54
 
 
 def test_tracebench_sibling_summary_task_count_when_present() -> None:
@@ -99,7 +99,7 @@ def test_kga_sibling_builder_task_count_when_present() -> None:
     assert proc.returncode == 0, proc.stderr
     payload = json.loads(proc.stdout)
     assert payload["kga_checked"] is True
-    assert payload["expected_tasks"] == 51
+    assert payload["expected_tasks"] == 54
 
 
 def test_require_kga_fails_when_root_missing(tmp_path: Path) -> None:

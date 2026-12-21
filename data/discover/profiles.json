@@ -121,6 +121,19 @@
       }
     },
     {
+      "fixture_id": "dr-drill-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "dr-drill-ladder",
+        "start_id": "decision:rto-policy",
+        "required_evidence": [
+          "trace:failover-drill-2025-12",
+          "doc:dr-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

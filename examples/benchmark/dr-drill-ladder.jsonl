@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:primary-api", "kind": "entity", "label": "Primary API", "props": {"tier": "critical"}, "namespace": "dr"}
+{"record_type": "node", "id": "entity:analytics-batch", "kind": "entity", "label": "Analytics batch", "props": {}, "namespace": "dr"}
+{"record_type": "node", "id": "entity:internal-wiki", "kind": "entity", "label": "Internal wiki", "props": {}, "namespace": "dr"}
+{"record_type": "node", "id": "trace:failover-drill-2025-12", "kind": "trace", "label": "region failover drill December", "props": {"scope": "production"}, "namespace": "dr"}
+{"record_type": "node", "id": "trace:wiki-migration", "kind": "trace", "label": "wiki migration trace", "props": {}, "namespace": "dr"}
+{"record_type": "node", "id": "decision:rto-policy", "kind": "decision", "label": "Failover if regional API unavailable more than 5 minutes", "props": {"status": "active"}, "namespace": "dr", "valid_from": "2025-03-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:wiki-theme", "kind": "decision", "label": "Enable dark theme on internal wiki", "props": {"status": "active"}, "namespace": "dr"}
+{"record_type": "node", "id": "doc:dr-runbook", "kind": "doc", "label": "Disaster recovery oncall runbook", "props": {"path": "docs/dr-runbook.md"}, "namespace": "dr"}
+{"record_type": "node", "id": "doc:style-guide", "kind": "doc", "label": "Engineering style guide", "props": {}, "namespace": "dr"}
+{"record_type": "node", "id": "memory:dr-oncall", "kind": "memory", "label": "DR oncall rotation", "props": {}, "namespace": "dr"}
+{"record_type": "node", "id": "knowledge:resilience-standards", "kind": "knowledge", "label": "Resilience standards handbook", "props": {}, "namespace": "dr"}
+{"record_type": "edge", "id": "informed:failover", "src_id": "decision:rto-policy", "dst_id": "trace:failover-drill-2025-12", "rel_type": "INFORMED_BY", "namespace": "dr"}
+{"record_type": "edge", "id": "doc:rto", "src_id": "doc:dr-runbook", "dst_id": "decision:rto-policy", "rel_type": "DOCUMENTS", "namespace": "dr"}
+{"record_type": "edge", "id": "owns:primary", "src_id": "memory:dr-oncall", "dst_id": "entity:primary-api", "rel_type": "OWNS", "namespace": "dr"}
+{"record_type": "edge", "id": "doc:wiki", "src_id": "doc:style-guide", "dst_id": "decision:wiki-theme", "rel_type": "DOCUMENTS", "namespace": "dr"}
+{"record_type": "edge", "id": "calls:analytics", "src_id": "entity:analytics-batch", "dst_id": "entity:primary-api", "rel_type": "CALLS", "namespace": "dr"}
