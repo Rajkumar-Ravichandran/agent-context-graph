@@ -26,5 +26,13 @@ def test_openapi_info_version_matches_package() -> None:
 
 def test_openapi_lists_all_serve_routes() -> None:
     text = OPENAPI.read_text(encoding="utf-8")
-    for path in ("/health", "/v1/search", "/v1/traverse", "/v1/context", "/v1/node"):
+    for path in (
+        "/health",
+        "/v1/search",
+        "/v1/traverse",
+        "/v1/context",
+        "/v1/node",
+        "/v1/history",
+        "/v1/as-of",
+    ):
         assert path in text

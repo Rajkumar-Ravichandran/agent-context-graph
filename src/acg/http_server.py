@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlparse
 from .context import build_context
 from .query import traverse
 from .store import GraphStore
+from .temporal import as_of_payload, history_payload
 
 
 def _query_flag(values: list[str] | None) -> bool:
@@ -104,6 +105,26 @@ def run_http(
                         return
                     node = store.get_node(ns, node_id)
                     self._json(200, {"node": node})
+                    return
+                if parsed.path == "/v1/history":
+                    entity_id = (qs.get("id") or [None])[0]
+                    if not entity_id:
+                        self._json(400, {"error": "id required"})
+                        return
+                    payload = history_payload(store, ns, entity_id)
+                    self._json(200, payload)
+                    return
+                if parsed.path == "/v1/as-of":
+                    entity_id = (qs.get("id") or [None])[0]
+                    at_ts = (qs.get("at_ts") or qs.get("ts") or [None])[0]
+                    if not entity_id:
+                        self._json(400, {"error": "id required"})
+                        return
+                    if not at_ts:
+                        self._json(400, {"error": "at_ts required"})
+                        return
+                    payload = as_of_payload(store, ns, entity_id, at_ts)
+                    self._json(200, payload)
                     return
                 self._json(404, {"error": "not found"})
             except ValueError as exc:

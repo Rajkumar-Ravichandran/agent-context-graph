@@ -18,6 +18,7 @@ JSONL ingest: set `record_type` to `node` or `edge`. All rows share one `namespa
 
 - **Validate before ingest:** `acg validate --strict-edges` against `schemas/node_kinds.json` and `edge_rules.json`.
 - **Namespace isolation:** FTS and traverse never return nodes outside the requested namespace (see `tests/test_namespace_isolation.py`); HTTP `GET /v1/search`, `/v1/traverse`, `/v1/node` mirror store helpers (`tests/test_http_search_traverse.py`, `tests/test_http_node.py`).
+- **Temporal HTTP parity:** `GET /v1/history` and `GET /v1/as-of` wrap the same payloads as CLI/MCP temporal tools (`tests/test_http_temporal.py`, `tests/test_temporal.py`).
 - **Explicit fusion:** `acg context`, HTTP `GET /v1/context`, and MCP `contextgraph_context` (incl. `hybrid_embedding`) share `build_context` fusion (`tests/test_context_fusion_contract.py`, `tests/test_cli_context_fusion.py`, `tests/test_http_context_fusion.py`, `tests/test_mcp_context_fusion.py`, `tests/test_query_md_parity.py`).
 - **Temporal reads:** `as-of` uses revision history, not silent overwrites (`tests/test_temporal.py`).
 - **Eval artifacts:** `acg bench`, `export-discover`, and TraceBench `acg-discover-import` share the same gold-path semantics documented in [BENCH.md](BENCH.md) and [TRACE_BENCH.md](TRACE_BENCH.md). Portfolio export may remap bench `namespace` per profile via `portfolio_namespace` when multiple fixtures share node ids (scale tier).

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Agent Context Graph read API
-  version: 0.3.37
+  version: 0.3.38
   description: Read-only HTTP surface from `acg serve` (stdlib server).
 servers:
   - url: http://127.0.0.1:8791
@@ -96,3 +96,37 @@ paths:
       responses:
         "200":
           description: node or null
+  /v1/history:
+    get:
+      summary: Entity revision and event history
+      parameters:
+        - name: namespace
+          in: query
+          required: true
+          schema: { type: string }
+        - name: id
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: current node, revisions[], events[]
+  /v1/as-of:
+    get:
+      summary: Node view at timestamp
+      parameters:
+        - name: namespace
+          in: query
+          required: true
+          schema: { type: string }
+        - name: id
+          in: query
+          required: true
+          schema: { type: string }
+        - name: at_ts
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: node at revision boundary or null

@@ -41,3 +41,12 @@ Uses deterministic **`acg-hash-v1`** vectors stored on each node (`embedding_jso
 HTTP (`acg serve`): `GET /v1/context?...&hybrid_embedding=true` — same fusion fields as the CLI flag.
 
 MCP (`contextgraph_context`): pass `hybrid_embedding=true` on the tool — same `build_context` payload shape as CLI/HTTP.
+
+## Temporal reads (`acg history`, `acg as-of`)
+
+Revision-backed views: `acg history` lists `events` + `node_revisions` for an entity; `acg as-of --ts` returns the node label/props valid at that timestamp (not the live row if it was updated later).
+
+HTTP (`acg serve`):
+
+- `GET /v1/history?namespace=…&id=…` — same JSON as CLI `acg history`.
+- `GET /v1/as-of?namespace=…&id=…&at_ts=…` — same JSON as CLI `acg as-of` (`ts` accepted as alias for `at_ts`).

@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.37**)
+## Current snapshot (**v0.3.38**)
 
 | Area | Evidence |
 |------|----------|
@@ -12,7 +12,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
 | Discover portfolio | **33** tasks (11 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP + MCP `hybrid_embedding`) — [PRIMITIVES.md](PRIMITIVES.md) |
-| Access | HTTP `/v1/{search,traverse,context,node}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
+| Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
 | Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **100+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
@@ -228,6 +228,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | CH | **v0.3.36** HTTP + doc parity release |
 | 2026-12-21 | CJ | Scale `synthetic-hub-80` bench + discover profile → **33-task** portfolio |
 | 2026-12-21 | CK | **v0.3.37** eleventh fixture release |
+| 2026-12-21 | CL | HTTP `/v1/history` + `/v1/as-of` temporal parity |
+| 2026-12-21 | CM | **v0.3.38** temporal HTTP release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -564,10 +566,19 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship CJ under **v0.3.37** tag
 
+## Phase CL — Temporal HTTP parity `[x]`
+
+- [x] `GET /v1/history` + `GET /v1/as-of` match CLI `history_payload` / `as_of_payload`; OpenAPI + QUERY.md
+
+## Phase CM — Release v0.3.38 `[x]`
+
+- [x] Ship CL under **v0.3.38** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
 - [x] Bench scale tier represented in discover portfolio (`synthetic-hub-60` + `synthetic-hub-100`)
-- [x] Discover profiles bijection with full bench manifest (10/10 fixtures)
+- [x] Discover profiles bijection with full bench manifest (11/11 fixtures)
 - [x] Scale ladder extended (`synthetic-hub-80`) in bench + discover
-- [ ] Next intentional eval expansion when product needs it (new non-scale fixture or primitive depth)
+- [x] Temporal reads exposed on HTTP (review-grade primitive depth)
+- [ ] Next intentional eval expansion when product needs it (new non-scale fixture or further primitive depth)

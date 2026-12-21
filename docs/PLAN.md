@@ -2,7 +2,7 @@
 
 **Authoritative roadmap:** [docs/ROADMAP.md](ROADMAP.md) — phases A–AO, execution log, maintenance table (AD–AM).
 
-## Current (v0.3.37+)
+## Current (v0.3.38+)
 
 - **Seven default** bench fixtures + **scale** + **props_embedding** tiers; FTS-only fast path: `--fts-only`.
 - Published recall: default + scale + props JSON gated in CI via [`check_bench_report.py`](../eval/check_bench_report.py) (`bench-scale`, `bench-props` jobs).
