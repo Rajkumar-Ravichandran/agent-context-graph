@@ -227,6 +227,10 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] `docs/HUB_SYNC.md` + `scripts/print_hub_trend_row.py`; portfolio index/ledger updated (v0.3.10+)
 - [x] `eval/check_forbidden_naming.py` + `data/policy/forbidden_terms.txt` in CI
 
-## Phase T — Continuous improvement `[ongoing]`
+## Phase T — Release packaging `[x]`
 
-- [ ] Release notes / tagged GitHub release summarizing phases A–S
+- [x] `docs/RELEASE_v0.3.11.md` + root `CHANGELOG.md` + git tag `v0.3.11`
+
+## Phase U — Continuous improvement `[ongoing]`
+
+- [ ] Post-release: confirm GitHub Actions green on `v0.3.11` tag pipeline (if added)

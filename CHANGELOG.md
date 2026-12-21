@@ -1,0 +1,15 @@
+# Changelog
+
+## [0.3.11] — 2026-12-21
+
+Hub sync docs, forbidden naming CI gate, portfolio golden drift check (phases R–S). See [docs/RELEASE_v0.3.11.md](docs/RELEASE_v0.3.11.md).
+
+## [0.3.8] — 2026-12-21
+
+Scale tier benches, 21-task discover portfolio, seven default manifest fixtures.
+
+## [0.3.0] — 2026-12-21
+
+Initial public bench + TraceBench discover import (`acg-hash-v1` hybrid embeddings).
+
+[Unreleased]: see [docs/ROADMAP.md](docs/ROADMAP.md) Phase T+.

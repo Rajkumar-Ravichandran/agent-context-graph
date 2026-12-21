@@ -52,4 +52,4 @@ All four bench fixtures: **recall@gold = 1.0** (FTS+graph) as of 2026-12-21 — 
 
 ## Status
 
-**0.3.8** — Phases **A–P** on [ROADMAP](docs/ROADMAP.md): seven default benches + scale synthetics (`--include-scale`), **21-task** portfolio discover, hybrid embedding metrics.
+**0.3.11** — [Release notes](docs/RELEASE_v0.3.11.md) · [CHANGELOG](CHANGELOG.md) · Phases **A–S** on [ROADMAP](docs/ROADMAP.md): seven default benches + scale synthetics, **21-task** portfolio discover, hybrid metrics, CI golden drift + naming policy.
