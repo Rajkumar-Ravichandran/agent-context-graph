@@ -4,6 +4,18 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
+## Current snapshot (**v0.3.17**)
+
+| Area | Evidence |
+|------|----------|
+| Bench recall | 7 default fixtures (+ scale tier); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`eval/check_bench_report.py`](../eval/check_bench_report.py) in CI |
+| Optional hybrid BYO | `props-supplied-v1` provider ([EMBEDDINGS.md](EMBEDDINGS.md)); default bench uses `acg-hash-v1` |
+| Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **53+** pytest ([CI.md](CI.md)) |
+| Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
+
+Next intentional eval expansion (new fixture/profile): Phase AV below.
+
 ---
 
 ## Design principles (non-negotiable)
@@ -175,6 +187,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AS | eval spine doc path test + discover validator in index |
 | 2026-12-21 | AT | openapi smoke test; eval_spine_checks.sh |
 | 2026-12-21 | AU | v0.3.17 eval spine release tag |
+| 2026-12-21 | AV | ROADMAP current snapshot + README version test |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -353,6 +366,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] **v0.3.17** — eval spine consolidation; triple tag workflows green
 
-## Phase AV — Continuous improvement `[ongoing]`
+## Phase AV — Roadmap snapshot `[x]`
+
+- [x] ROADMAP **Current snapshot (v0.3.17)** table; README ↔ `__version__` test
+
+## Phase AW — Continuous improvement `[ongoing]`
 
 - [ ] Next feature tranche: new bench fixture or discover profile (only when eval story expands)

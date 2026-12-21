@@ -53,4 +53,4 @@ Seven default bench fixtures (+ scale tier): published recalls in [`data/benchma
 
 ## Status
 
-**v0.3.17** — [CHANGELOG](CHANGELOG.md) · [EVAL_SPINE](docs/EVAL_SPINE.md) · [ROADMAP](docs/ROADMAP.md). Release notes: [v0.3.16](docs/RELEASE_v0.3.16.md), [v0.3.15](docs/RELEASE_v0.3.15.md).
+**v0.3.17** — [CHANGELOG](CHANGELOG.md) · [EVAL_SPINE](docs/EVAL_SPINE.md) · [ROADMAP](docs/ROADMAP.md). Release notes: [RELEASE_v0.3.17.md](docs/RELEASE_v0.3.17.md), [v0.3.16](docs/RELEASE_v0.3.16.md).

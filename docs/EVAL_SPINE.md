@@ -9,6 +9,7 @@ One-page map of **eval-gated** artifacts and gates. Apache-2.0 · local-first ·
 | [`data/benchmarks/published_metrics.json`](../data/benchmarks/published_metrics.json) | FTS + `fixtures_hybrid_embedding` recalls |
 | [`published_metrics_scale.json`](../data/benchmarks/published_metrics_scale.json) | Scale-tier optional snapshot |
 | `acg bench` → [`eval/check_bench_report.py`](../eval/check_bench_report.py) | CI + `ci_smoke.sh` |
+| [`eval/refresh_published_metrics.py`](../eval/refresh_published_metrics.py) | Maintainer refresh after intentional recall changes |
 | [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py) | Compare bench JSON across releases |
 
 Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
