@@ -119,6 +119,19 @@
       ]
     },
     {
+      "id": "privacy-audit-ladder",
+      "path": "examples/benchmark/privacy-audit-ladder.jsonl",
+      "namespace": "privacy",
+      "task": "data subject access request oncall privacy audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:user-data-api",
+        "trace:dsar-audit-2025-12",
+        "decision:retention-policy",
+        "doc:privacy-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

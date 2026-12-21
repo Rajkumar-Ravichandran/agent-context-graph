@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:user-data-api", "kind": "entity", "label": "User data API", "props": {"tier": "critical"}, "namespace": "privacy"}
+{"record_type": "node", "id": "entity:marketing-crm", "kind": "entity", "label": "Marketing CRM", "props": {}, "namespace": "privacy"}
+{"record_type": "node", "id": "entity:status-page", "kind": "entity", "label": "Status page", "props": {}, "namespace": "privacy"}
+{"record_type": "node", "id": "trace:dsar-audit-2025-12", "kind": "trace", "label": "data subject access request audit December", "props": {"scope": "eu"}, "namespace": "privacy"}
+{"record_type": "node", "id": "trace:status-incident", "kind": "trace", "label": "status page incident trace", "props": {}, "namespace": "privacy"}
+{"record_type": "node", "id": "decision:retention-policy", "kind": "decision", "label": "Delete user PII within 30 days of DSAR approval", "props": {"status": "active"}, "namespace": "privacy", "valid_from": "2025-04-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:newsletter-optin", "kind": "decision", "label": "Double opt-in for marketing emails", "props": {"status": "active"}, "namespace": "privacy"}
+{"record_type": "node", "id": "doc:privacy-runbook", "kind": "doc", "label": "Privacy oncall runbook", "props": {"path": "docs/privacy-dsar.md"}, "namespace": "privacy"}
+{"record_type": "node", "id": "doc:brand-guidelines", "kind": "doc", "label": "Brand guidelines", "props": {}, "namespace": "privacy"}
+{"record_type": "node", "id": "memory:privacy-oncall", "kind": "memory", "label": "Privacy oncall rotation", "props": {}, "namespace": "privacy"}
+{"record_type": "node", "id": "knowledge:gdpr-handbook", "kind": "knowledge", "label": "GDPR compliance handbook", "props": {}, "namespace": "privacy"}
+{"record_type": "edge", "id": "informed:dsar", "src_id": "decision:retention-policy", "dst_id": "trace:dsar-audit-2025-12", "rel_type": "INFORMED_BY", "namespace": "privacy"}
+{"record_type": "edge", "id": "doc:retention", "src_id": "doc:privacy-runbook", "dst_id": "decision:retention-policy", "rel_type": "DOCUMENTS", "namespace": "privacy"}
+{"record_type": "edge", "id": "owns:user-data", "src_id": "memory:privacy-oncall", "dst_id": "entity:user-data-api", "rel_type": "OWNS", "namespace": "privacy"}
+{"record_type": "edge", "id": "doc:newsletter", "src_id": "doc:brand-guidelines", "dst_id": "decision:newsletter-optin", "rel_type": "DOCUMENTS", "namespace": "privacy"}
+{"record_type": "edge", "id": "calls:crm", "src_id": "entity:marketing-crm", "dst_id": "entity:user-data-api", "rel_type": "CALLS", "namespace": "privacy"}

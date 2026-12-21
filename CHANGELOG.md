@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.54] — 2026-12-21
+
+Sixteenth fixture `privacy-audit-ladder`; 48-task portfolio; CI baselines tier checker — [RELEASE_v0.3.54.md](docs/RELEASE_v0.3.54.md).
+
 ## [0.3.53] — 2026-12-21
 
 Eval spine `check_baselines_tiers.py` for all baseline manifests — [RELEASE_v0.3.53.md](docs/RELEASE_v0.3.53.md).

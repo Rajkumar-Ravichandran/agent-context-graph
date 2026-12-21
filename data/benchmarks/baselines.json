@@ -12,6 +12,7 @@
     "release-train": 1.0,
     "access-audit-ladder": 1.0,
     "config-drift-ladder": 1.0,
-    "supply-chain-ladder": 1.0
+    "supply-chain-ladder": 1.0,
+    "privacy-audit-ladder": 1.0
   }
 }

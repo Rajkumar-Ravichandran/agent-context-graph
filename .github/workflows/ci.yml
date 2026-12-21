@@ -18,6 +18,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
       - run: python eval/check_published_metrics_files.py
+      - run: python eval/check_baselines_tiers.py
       - run: python eval/check_forbidden_naming.py
       - run: acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
       - run: python eval/check_manifest_fixtures_validate.py

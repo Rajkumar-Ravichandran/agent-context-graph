@@ -108,6 +108,19 @@
       }
     },
     {
+      "fixture_id": "privacy-audit-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "privacy-audit-ladder",
+        "start_id": "decision:retention-policy",
+        "required_evidence": [
+          "trace:dsar-audit-2025-12",
+          "doc:privacy-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",
