@@ -8,8 +8,8 @@ acg mcp --db ./acg.db --namespace demo
 
 | Tool | Purpose |
 |------|---------|
-| `contextgraph_search` | FTS search (scores in payload) |
-| `contextgraph_traverse` | BFS from a node |
+| `contextgraph_search` | FTS search (`schema_version` + `hits`; parity with `/v1/search`) |
+| `contextgraph_traverse` | BFS from a node (same payload as `/v1/traverse`) |
 | `contextgraph_context` | Hybrid task context; set `hybrid_embedding=true` for `acg-hash-v1` fusion |
 | `contextgraph_get_node` | Node + incident edges |
 | `contextgraph_temporal_summary` | Recent what/when/why text |
