@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from .diff_util import prop_diff
+from .embeddings import MODEL_ID, embed_node
 from .migrations import ensure_schema
 from .temporal_util import node_valid_at, parse_ts
 
@@ -58,6 +59,10 @@ class GraphStore:
             raise ValueError(f"node props exceed {_MAX_PROPS_BYTES} bytes")
         created = _utc_now()
         props_json = json.dumps(props, sort_keys=True)
+        embedding_json = json.dumps({
+            "model": MODEL_ID,
+            "vector": embed_node(node),
+        })
         with self._conn() as conn:
             old = conn.execute(
                 "SELECT * FROM nodes WHERE namespace = ? AND id = ?",
@@ -104,12 +109,13 @@ class GraphStore:
             conn.execute(
                 """
                 INSERT INTO nodes (id, namespace, kind, label, props_json,
-                    valid_from, valid_to, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    embedding_json, valid_from, valid_to, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(namespace, id) DO UPDATE SET
                     kind = excluded.kind,
                     label = excluded.label,
                     props_json = excluded.props_json,
+                    embedding_json = excluded.embedding_json,
                     valid_from = excluded.valid_from,
                     valid_to = excluded.valid_to
                 """,
@@ -119,6 +125,7 @@ class GraphStore:
                     node["kind"],
                     node["label"],
                     props_json,
+                    embedding_json,
                     node.get("valid_from"),
                     node.get("valid_to"),
                     created if not old else old["created_at"],
@@ -426,7 +433,8 @@ def _fts_query(user: str) -> str:
 
 
 def _node_row(row: sqlite3.Row) -> dict[str, Any]:
-    return {
+    emb = row["embedding_json"] if "embedding_json" in row.keys() else None
+    out: dict[str, Any] = {
         "id": row["id"],
         "namespace": row["namespace"],
         "kind": row["kind"],
@@ -436,6 +444,9 @@ def _node_row(row: sqlite3.Row) -> dict[str, Any]:
         "valid_to": row["valid_to"],
         "created_at": row["created_at"],
     }
+    if emb:
+        out["embedding"] = json.loads(emb)
+    return out
 
 
 def _revision_row(row: sqlite3.Row) -> dict[str, Any]:

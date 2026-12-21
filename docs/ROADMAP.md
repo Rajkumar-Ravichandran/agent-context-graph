@@ -114,12 +114,12 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 ---
 
-## Phase F — v0.3 visibility `[ ]`
+## Phase F — v0.3 visibility `[x]`
 
-- [ ] Published recall numbers in README (from bench)
-- [ ] Optional embedding column + `--hybrid-embedding` (explicit weight)
-- [ ] User-owned S3 sync script (manifest only; no ACG-hosted bucket)
-- [ ] Hub `TREND_LEDGER.jsonl` row (optional manual)
+- [x] Published recall numbers in README + [BENCH.md](BENCH.md) (`acg bench`)
+- [x] Optional embedding column + `--hybrid-embedding` (`acg-hash-v1`, explicit weights)
+- [x] User-owned S3 sync script `scripts/sync_bundle_to_s3.py`
+- [x] Hub `TREND_LEDGER.jsonl` row (github-portfolio)
 
 ---
 
@@ -129,3 +129,4 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 |------|-------|-------|
 | 2026-12-21 | v0.1 | Initial ship (SQLite, traverse, LIKE search, MCP, TraceBench export sketch) |
 | 2026-12-21 | A–E | v0.2.0: FTS, context, temporal revisions, validate, fixture, HTTP, Docker, bundle import |
+| 2026-12-21 | F | v0.3.0: `acg bench`, hybrid embedding, S3 bundle sync, portfolio ledger |

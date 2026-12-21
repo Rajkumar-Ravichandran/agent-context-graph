@@ -29,3 +29,11 @@ combined = w_fts * fts_score + w_graph * graph_proximity
 Defaults: `w_fts=0.55`, `w_graph=0.45` (see `src/acg/context.py`).
 
 Response `nodes[]` items include `scores: { fts, graph_proximity, combined }`.
+
+## Hybrid embedding (optional)
+
+```bash
+acg context --hybrid-embedding --w-embedding 0.15 ...
+```
+
+Uses deterministic **`acg-hash-v1`** vectors stored on each node (`embedding_json` in DB schema v3). Scores add an `embedding` term; weights are returned in the payload. Not a hosted model — swap vectors later while keeping the same fusion shape.

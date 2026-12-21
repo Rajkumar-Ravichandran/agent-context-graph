@@ -5,12 +5,14 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .embeddings import MODEL_ID, cosine, embed_text
 from .models import SCHEMA_VERSION
 from .query import traverse
 from .store import GraphStore
 
-DEFAULT_W_FTS = 0.55
-DEFAULT_W_GRAPH = 0.45
+DEFAULT_W_FTS = 0.50
+DEFAULT_W_GRAPH = 0.35
+DEFAULT_W_EMB = 0.15
 
 
 def build_context(
@@ -22,12 +24,24 @@ def build_context(
     max_depth: int = 2,
     rel_types: list[str] | None = None,
     kind: str | None = None,
-    w_fts: float = DEFAULT_W_FTS,
-    w_graph: float = DEFAULT_W_GRAPH,
+    w_fts: float | None = None,
+    w_graph: float | None = None,
+    w_embedding: float | None = None,
+    use_embedding: bool = False,
     limit: int = 32,
 ) -> dict[str, Any]:
     if not task.strip() and not start_id:
         raise ValueError("task or start_id is required")
+    if use_embedding:
+        w_emb = w_embedding if w_embedding is not None else DEFAULT_W_EMB
+        w_fts_eff = w_fts if w_fts is not None else DEFAULT_W_FTS
+        w_graph_eff = w_graph if w_graph is not None else DEFAULT_W_GRAPH
+    else:
+        w_emb = 0.0
+        w_fts_eff = w_fts if w_fts is not None else 0.55
+        w_graph_eff = w_graph if w_graph is not None else 0.45
+    task_vec = embed_text(task) if use_embedding and task.strip() else None
+
     seed_scores: dict[str, float] = {}
     if task.strip():
         fts_hits = store.search_fts(namespace, task, kind=kind, limit=16)
@@ -67,17 +81,27 @@ def build_context(
             depth = _min_depth_from_paths(walked["paths"], seed_id, nid)
             graph_prox = 1.0 / (1.0 + depth)
             local_fts = fts_score if nid == seed_id else seed_scores.get(nid, 0.0)
-            combined = w_fts * local_fts + w_graph * graph_prox
+            emb_score = 0.0
+            if task_vec is not None:
+                stored = node.get("embedding", {}).get("vector")
+                if stored:
+                    raw = cosine(task_vec, stored)
+                    emb_score = (raw + 1.0) / 2.0
+            combined = (
+                w_fts_eff * local_fts
+                + w_graph_eff * graph_prox
+                + w_emb * emb_score
+            )
             existing = merged_nodes.get(nid)
+            scores = {
+                "fts": round(local_fts, 6),
+                "graph_proximity": round(graph_prox, 6),
+                "combined": round(combined, 6),
+            }
+            if use_embedding:
+                scores["embedding"] = round(emb_score, 6)
             if existing is None or existing["scores"]["combined"] < combined:
-                merged_nodes[nid] = {
-                    "node": node,
-                    "scores": {
-                        "fts": round(local_fts, 6),
-                        "graph_proximity": round(graph_prox, 6),
-                        "combined": round(combined, 6),
-                    },
-                }
+                merged_nodes[nid] = {"node": node, "scores": scores}
 
     ranked = sorted(
         merged_nodes.values(),
@@ -85,15 +109,23 @@ def build_context(
         reverse=True,
     )[:limit]
 
-    return {
+    weights: dict[str, float] = {"fts": w_fts_eff, "graph_proximity": w_graph_eff}
+    if use_embedding:
+        weights["embedding"] = w_emb
+
+    out: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "namespace": namespace,
         "task": task,
-        "weights": {"fts": w_fts, "graph_proximity": w_graph},
+        "weights": weights,
+        "use_embedding": use_embedding,
         "seeds": list(seed_scores.keys()),
         "nodes": ranked,
         "edges": list(all_edges.values()),
     }
+    if use_embedding:
+        out["embedding_model"] = MODEL_ID
+    return out
 
 
 def _min_depth_from_paths(

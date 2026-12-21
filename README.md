@@ -42,6 +42,14 @@ See [docs/MCP.md](docs/MCP.md).
 
 Apache-2.0.
 
+## Benchmarks (local, reproducible)
+
+```bash
+acg bench   # sketch graph recall@gold — see docs/BENCH.md
+```
+
+On the auth-middleware sketch (2026-12-21): **recall@gold = 1.0** (3/3) for FTS+graph and for optional hybrid embedding (`--hybrid-embedding`).
+
 ## Status
 
-**0.2.x** — phases A–E of the comprehensive roadmap are implemented; Phase F (embeddings, published bench numbers in README, S3 sync) remains open.
+**0.3.x** — [ROADMAP](docs/ROADMAP.md) phases A–F shipped (bench metrics, `acg-hash-v1` hybrid vectors, `scripts/sync_bundle_to_s3.py`, portfolio ledger). Further work: richer suites, external embedding providers with explicit fusion weights.

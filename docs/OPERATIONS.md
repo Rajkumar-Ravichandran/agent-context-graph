@@ -22,6 +22,15 @@ Restore:
 acg import-bundle --db ./restored.db --in ./backup/demo-v2/
 ```
 
+## S3 sync (your bucket)
+
+```bash
+acg export-bundle --db ./acg.db --namespace demo --out ./backup/demo-v2/
+python scripts/sync_bundle_to_s3.py --bundle-dir ./backup/demo-v2/ --s3-uri s3://YOUR-BUCKET/acg/demo/v2/
+```
+
+Requires AWS CLI credentials; ACG does not host storage.
+
 ## Docker
 
 ```bash

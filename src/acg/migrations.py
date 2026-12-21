@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-DB_SCHEMA_VERSION = 2
+DB_SCHEMA_VERSION = 3
 
 
 def _get_version(conn: sqlite3.Connection) -> int | None:
@@ -35,9 +35,13 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     if version is None:
         _create_v2(conn)
         return
-    if version < DB_SCHEMA_VERSION:
+    while version is not None and version < DB_SCHEMA_VERSION:
         if version == 1:
             _upgrade_1_to_2(conn)
+            version = 2
+        elif version == 2:
+            _upgrade_2_to_3(conn)
+            version = 3
         else:
             raise RuntimeError(f"unsupported acg schema version {version}")
     _ensure_fts(conn)
@@ -49,7 +53,7 @@ def _create_v2(conn: sqlite3.Connection) -> None:
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
         );
-        INSERT INTO acg_meta (key, value) VALUES ('schema_version', '2');
+        INSERT INTO acg_meta (key, value) VALUES ('schema_version', '3');
 
         CREATE TABLE nodes (
             id TEXT NOT NULL,
@@ -57,6 +61,7 @@ def _create_v2(conn: sqlite3.Connection) -> None:
             kind TEXT NOT NULL,
             label TEXT NOT NULL,
             props_json TEXT NOT NULL DEFAULT '{}',
+            embedding_json TEXT,
             valid_from TEXT,
             valid_to TEXT,
             created_at TEXT NOT NULL,
@@ -137,6 +142,16 @@ def _upgrade_1_to_2(conn: sqlite3.Connection) -> None:
     )
     _ensure_fts(conn)
     _rebuild_fts_from_nodes(conn)
+
+
+def _upgrade_2_to_3(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(nodes)").fetchall()}
+    if "embedding_json" not in cols:
+        conn.execute("ALTER TABLE nodes ADD COLUMN embedding_json TEXT")
+    conn.execute(
+        "INSERT INTO acg_meta (key, value) VALUES ('schema_version', '3') "
+        "ON CONFLICT(key) DO UPDATE SET value = '3'"
+    )
 
 
 def _ensure_fts(conn: sqlite3.Connection) -> None:

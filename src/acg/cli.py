@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from .bench import run_sketch_bench
 from .context import build_context
 from .export import export_tracebench_need_graph, import_bundle, write_bundle
 from .ingest import ingest_jsonl
@@ -59,6 +60,11 @@ def main(argv: list[str] | None = None) -> int:
     ctx_p.add_argument("--depth", type=int, default=2)
     ctx_p.add_argument("--rel-type", action="append", dest="rel_types")
     ctx_p.add_argument("--kind", default=None)
+    ctx_p.add_argument("--hybrid-embedding", action="store_true")
+    ctx_p.add_argument("--w-embedding", type=float, default=None)
+
+    bench_p = sub.add_parser("bench", help="run local sketch recall benchmarks")
+    bench_p.add_argument("--db", type=Path, default=None)
 
     hist_p = sub.add_parser("history", help="entity event + revision history")
     hist_p.add_argument("--db", type=Path, required=True)
@@ -107,6 +113,10 @@ def main(argv: list[str] | None = None) -> int:
             store.init_schema()
             print(json.dumps({"status": "ok", "db": str(args.db)}))
             return 0
+        if args.command == "bench":
+            result = run_sketch_bench(args.db)
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0
         if args.command == "validate":
             counts = validate_jsonl_file(
                 args.path,
@@ -154,6 +164,8 @@ def main(argv: list[str] | None = None) -> int:
                 max_depth=args.depth,
                 rel_types=args.rel_types,
                 kind=args.kind,
+                use_embedding=args.hybrid_embedding,
+                w_embedding=args.w_embedding,
             )
             print(json.dumps(payload, indent=2, sort_keys=True))
             return 0
