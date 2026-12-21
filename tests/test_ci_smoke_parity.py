@@ -20,3 +20,8 @@ def test_ci_workflow_declares_bench_props_job() -> None:
     yml = CI_YML.read_text(encoding="utf-8")
     assert "bench-props:" in yml
     assert "--include-props-embedding" in yml
+
+
+def test_ci_workflow_runs_published_metrics_sanity() -> None:
+    yml = CI_YML.read_text(encoding="utf-8")
+    assert "eval/check_published_metrics_files.py" in yml
