@@ -48,8 +48,8 @@ Apache-2.0.
 acg bench   # sketch graph recall@gold — see docs/BENCH.md
 ```
 
-On the auth-middleware sketch (2026-12-21): **recall@gold = 1.0** (3/3) for FTS+graph and for optional hybrid embedding (`--hybrid-embedding`).
+On the auth-middleware sketch (2026-12-21): **recall@gold = 1.0** (3/3) for FTS+graph and for optional hybrid embedding (`--hybrid-embedding`). Provider registry: [`docs/EMBEDDINGS.md`](docs/EMBEDDINGS.md), `acg providers`.
 
 ## Status
 
-**0.3.x** — [ROADMAP](docs/ROADMAP.md) phases A–F shipped (bench metrics, `acg-hash-v1` hybrid vectors, `scripts/sync_bundle_to_s3.py`, portfolio ledger). Further work: richer suites, external embedding providers with explicit fusion weights.
+**0.3.x** — [ROADMAP](docs/ROADMAP.md) phases **A–I** shipped (bench manifest, TraceBench discover import, hybrid context, provider registry). Next: larger benchmark suites and optional hosted sync—see ROADMAP Phase J ideas in docs.

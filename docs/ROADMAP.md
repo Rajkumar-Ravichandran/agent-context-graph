@@ -134,6 +134,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | H | HTTP bearer auth, decision-chain bench, openapi.yaml; KGA #185 + TraceBench RELAI docs |
 | 2026-12-21 | I | `data/benchmarks/manifest.json`, CI `acg bench`, MCP hybrid_embedding |
 | 2026-12-21 | I+ | `validate_discover_summary.py`, OpenAPI bearer; portfolio doc PRs (#62, …) |
+| 2026-12-21 | I done | Provider registry + namespace isolation test; Phase F–I checklist complete |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -153,4 +154,12 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] `data/benchmarks/manifest.json` (gold IDs, min recall)
 - [x] `acg bench` + pytest manifest gate; CI runs `acg bench` + `export-discover`
 - [x] MCP `contextgraph_context(hybrid_embedding=…)` aligned with CLI
-- [ ] External embedding providers (explicit fusion only)
+- [x] Embedding provider registry (`acg providers`, `ACG_EMBEDDING_PROVIDER`, BYO via `props-supplied-v1`) — [EMBEDDINGS.md](EMBEDDINGS.md)
+
+## Phase J — Continuous improvement `[ongoing]`
+
+- [x] Third bench fixture `multi-tenant` (namespace isolation in one DB)
+- [ ] Larger graph fixtures + recall regression baselines in CI
+- [ ] Portfolio hub spotlight row + profile README cross-link
+- [ ] Optional `eval/build_acg_discover_summary.py` alias in KGA (mirror other discover builders)
+- [ ] Deeper TraceBench scenarios consuming live `export-discover` outputs

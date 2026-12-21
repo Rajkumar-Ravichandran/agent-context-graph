@@ -1,0 +1,9 @@
+{"record_type": "node", "id": "entity:shared-gateway", "kind": "entity", "label": "API gateway", "props": {"region": "us-east"}, "namespace": "tenant-a"}
+{"record_type": "node", "id": "function:rate-limit", "kind": "entity", "label": "rate limit middleware", "props": {"lang": "go"}, "namespace": "tenant-a"}
+{"record_type": "node", "id": "doc:tenant-a-runbook", "kind": "doc", "label": "Tenant A gateway runbook", "props": {"path": "runbooks/gateway.md"}, "namespace": "tenant-a"}
+{"record_type": "node", "id": "decision:rate-policy", "kind": "decision", "label": "Enforce rate limits on gateway", "props": {"status": "active"}, "namespace": "tenant-a"}
+{"record_type": "node", "id": "entity:other-billing", "kind": "entity", "label": "Billing service", "props": {}, "namespace": "tenant-b"}
+{"record_type": "node", "id": "function:invoice-cron", "kind": "entity", "label": "invoice cron", "props": {}, "namespace": "tenant-b"}
+{"record_type": "edge", "id": "calls:gw-rate", "src_id": "entity:shared-gateway", "dst_id": "function:rate-limit", "rel_type": "CALLS", "namespace": "tenant-a"}
+{"record_type": "edge", "id": "doc:rate-policy", "src_id": "doc:tenant-a-runbook", "dst_id": "decision:rate-policy", "rel_type": "DOCUMENTS", "namespace": "tenant-a"}
+{"record_type": "edge", "id": "calls:billing-invoice", "src_id": "entity:other-billing", "dst_id": "function:invoice-cron", "rel_type": "CALLS", "namespace": "tenant-b"}

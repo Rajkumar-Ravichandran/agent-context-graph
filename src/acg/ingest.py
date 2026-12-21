@@ -19,9 +19,15 @@ def ingest_jsonl(
     strict_edges: bool = False,
     dry_run: bool = False,
     schema_validate: bool = True,
+    per_line_namespace: bool = False,
 ) -> dict[str, int]:
     if schema_validate or strict_edges:
-        counts = validate_jsonl_file(path, namespace=namespace, strict_edges=strict_edges)
+        counts = validate_jsonl_file(
+            path,
+            namespace=namespace,
+            strict_edges=strict_edges,
+            per_line_namespace=per_line_namespace,
+        )
         if dry_run:
             return counts
     counts = {"nodes": 0, "edges": 0}
@@ -43,16 +49,17 @@ def ingest_jsonl(
                 lineno=lineno,
                 strict_edges=strict_edges,
                 known_nodes=known_nodes,
+                per_line_namespace=per_line_namespace,
             )
         kind = row.get("record_type", "node")
         if kind == "node":
-            node = validate_node(row, namespace=namespace)
+            node = validate_node(row, namespace=namespace, per_line_namespace=per_line_namespace)
             if not dry_run:
                 store.upsert_node(node)
             known_nodes[node["id"]] = node["kind"]
             counts["nodes"] += 1
         elif kind == "edge":
-            edge = validate_edge(row, namespace=namespace)
+            edge = validate_edge(row, namespace=namespace, per_line_namespace=per_line_namespace)
             if not dry_run:
                 store.upsert_edge(edge)
             counts["edges"] += 1

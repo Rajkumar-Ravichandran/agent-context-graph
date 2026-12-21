@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from .diff_util import prop_diff
-from .embeddings import MODEL_ID, embed_node
+from .embedding_providers import get_provider
 from .migrations import ensure_schema
 from .temporal_util import node_valid_at, parse_ts
 
@@ -59,9 +59,10 @@ class GraphStore:
             raise ValueError(f"node props exceed {_MAX_PROPS_BYTES} bytes")
         created = _utc_now()
         props_json = json.dumps(props, sort_keys=True)
+        provider = get_provider()
         embedding_json = json.dumps({
-            "model": MODEL_ID,
-            "vector": embed_node(node),
+            "model": provider.provider_id,
+            "vector": provider.embed_node(node),
         })
         with self._conn() as conn:
             old = conn.execute(

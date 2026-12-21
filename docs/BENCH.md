@@ -22,6 +22,10 @@ Gold IDs: `function:auth-middleware`, `service:checkout-api`, `team:payments`.
 
 Gate in CI: `tests/bench/` requires recall ≥ 0.66 per fixture.
 
+## `multi-tenant` fixture
+
+One JSONL with `tenant-a` and `tenant-b` rows (`multi_namespace: true` in manifest). Bench queries **tenant-a** only; gold recall must not pull tenant-b nodes.
+
 ## `decision-chain` fixture
 
 ```bash

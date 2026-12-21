@@ -88,6 +88,7 @@ def run_fixture(
         root / fixture["path"],
         namespace=fixture["namespace"],
         strict_edges=True,
+        per_line_namespace=bool(fixture.get("multi_namespace")),
     )
     return sketch_recall_metrics(
         store,

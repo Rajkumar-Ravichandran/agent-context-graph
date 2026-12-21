@@ -29,6 +29,12 @@ def edge_rules() -> dict[str, list[dict[str, str]]]:
     return _load_json(_EDGE_RULES_FILE)
 
 
+def _node_key(node_id: str, namespace: str, *, per_line_namespace: bool) -> str:
+    if per_line_namespace:
+        return f"{namespace}:{node_id}"
+    return node_id
+
+
 def validate_jsonl_line(
     row: dict[str, Any],
     *,
@@ -36,11 +42,12 @@ def validate_jsonl_line(
     lineno: int,
     strict_edges: bool,
     known_nodes: dict[str, str],
+    per_line_namespace: bool = False,
 ) -> None:
     where = f"line {lineno}"
     record_type = row.get("record_type", "node")
     if record_type == "node":
-        node = validate_node(row, namespace=namespace)
+        node = validate_node(row, namespace=namespace, per_line_namespace=per_line_namespace)
         kinds = allowed_kinds()
         if node["kind"] not in kinds:
             raise ValueError(f"{where}: kind {node['kind']!r} not in schema kinds")
@@ -48,13 +55,16 @@ def validate_jsonl_line(
         for key in required:
             if key not in node["props"]:
                 raise ValueError(f"{where}: kind {node['kind']} missing prop {key!r}")
-        known_nodes[node["id"]] = node["kind"]
+        key = _node_key(node["id"], node["namespace"], per_line_namespace=per_line_namespace)
+        known_nodes[key] = node["kind"]
         return
     if record_type == "edge":
-        edge = validate_edge(row, namespace=namespace)
+        edge = validate_edge(row, namespace=namespace, per_line_namespace=per_line_namespace)
         if strict_edges:
-            src_kind = known_nodes.get(edge["src_id"])
-            dst_kind = known_nodes.get(edge["dst_id"])
+            src_key = _node_key(edge["src_id"], edge["namespace"], per_line_namespace=per_line_namespace)
+            dst_key = _node_key(edge["dst_id"], edge["namespace"], per_line_namespace=per_line_namespace)
+            src_kind = known_nodes.get(src_key)
+            dst_kind = known_nodes.get(dst_key)
             if not src_kind or not dst_kind:
                 raise ValueError(f"{where}: edge endpoints must be defined earlier in file")
             _check_edge_rule(edge["rel_type"], src_kind, dst_kind, where)
@@ -83,6 +93,7 @@ def validate_jsonl_file(
     *,
     namespace: str,
     strict_edges: bool = False,
+    per_line_namespace: bool = False,
 ) -> dict[str, int]:
     known_nodes: dict[str, str] = {}
     counts = {"nodes": 0, "edges": 0}
@@ -101,6 +112,7 @@ def validate_jsonl_file(
             lineno=lineno,
             strict_edges=strict_edges,
             known_nodes=known_nodes,
+            per_line_namespace=per_line_namespace,
         )
         if row.get("record_type", "node") == "edge":
             counts["edges"] += 1

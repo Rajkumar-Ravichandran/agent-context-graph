@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .embeddings import MODEL_ID, cosine, embed_text
+from .embedding_providers import get_provider
+from .embeddings import cosine
 from .models import SCHEMA_VERSION
 from .query import traverse
 from .store import GraphStore
@@ -40,7 +41,8 @@ def build_context(
         w_emb = 0.0
         w_fts_eff = w_fts if w_fts is not None else 0.55
         w_graph_eff = w_graph if w_graph is not None else 0.45
-    task_vec = embed_text(task) if use_embedding and task.strip() else None
+    provider = get_provider() if use_embedding else None
+    task_vec = provider.embed_text(task) if provider and task.strip() else None
 
     seed_scores: dict[str, float] = {}
     if task.strip():
@@ -124,7 +126,7 @@ def build_context(
         "edges": list(all_edges.values()),
     }
     if use_embedding:
-        out["embedding_model"] = MODEL_ID
+        out["embedding_model"] = provider.provider_id if provider else None
     return out
 
 

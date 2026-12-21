@@ -67,6 +67,9 @@ def main(argv: list[str] | None = None) -> int:
     bench_p = sub.add_parser("bench", help="run local sketch recall benchmarks")
     bench_p.add_argument("--db", type=Path, default=None)
 
+    prov_p = sub.add_parser("providers", help="list embedding providers")
+    prov_p.add_argument("--json", action="store_true")
+
     disc_p = sub.add_parser("export-discover", help="portable summary for TraceBench import")
     disc_p.add_argument("--db", type=Path, required=True)
     disc_p.add_argument("--namespace", default="demo")
@@ -123,6 +126,16 @@ def main(argv: list[str] | None = None) -> int:
             store = GraphStore(args.db)
             store.init_schema()
             print(json.dumps({"status": "ok", "db": str(args.db)}))
+            return 0
+        if args.command == "providers":
+            from .embedding_providers import list_providers
+
+            payload = list_providers()
+            if args.json:
+                print(json.dumps(payload, indent=2, sort_keys=True))
+            else:
+                for row in payload:
+                    print(f"{row['provider_id']}: {row['description']}")
             return 0
         if args.command == "bench":
             from .bench import run_all_fixtures_bench

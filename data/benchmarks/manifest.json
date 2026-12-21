@@ -25,6 +25,19 @@
         "doc:runbook-oncall",
         "entity:api-gateway"
       ]
+    },
+    {
+      "id": "multi-tenant",
+      "path": "examples/benchmark/multi-tenant.jsonl",
+      "namespace": "tenant-a",
+      "multi_namespace": true,
+      "task": "gateway rate limit runbook",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:shared-gateway",
+        "function:rate-limit",
+        "doc:tenant-a-runbook"
+      ]
     }
   ]
 }

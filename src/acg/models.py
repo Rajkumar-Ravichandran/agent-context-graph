@@ -21,7 +21,12 @@ class NodeKind(str, Enum):
 _KINDS = frozenset(k.value for k in NodeKind)
 
 
-def validate_node(row: dict[str, Any], *, namespace: str) -> dict[str, Any]:
+def validate_node(
+    row: dict[str, Any],
+    *,
+    namespace: str,
+    per_line_namespace: bool = False,
+) -> dict[str, Any]:
     node_id = row.get("id")
     kind = row.get("kind")
     label = row.get("label")
@@ -35,7 +40,11 @@ def validate_node(row: dict[str, Any], *, namespace: str) -> dict[str, Any]:
     if not isinstance(props, dict):
         raise ValueError("node props must be an object")
     ns = row.get("namespace", namespace)
-    if ns != namespace:
+    if per_line_namespace:
+        if not isinstance(ns, str) or not ns.strip():
+            raise ValueError("node namespace must be a non-empty string")
+        namespace = ns
+    elif ns != namespace:
         raise ValueError(f"node namespace must match {namespace!r}")
     out: dict[str, Any] = {
         "id": node_id,
@@ -52,7 +61,12 @@ def validate_node(row: dict[str, Any], *, namespace: str) -> dict[str, Any]:
     return out
 
 
-def validate_edge(row: dict[str, Any], *, namespace: str) -> dict[str, Any]:
+def validate_edge(
+    row: dict[str, Any],
+    *,
+    namespace: str,
+    per_line_namespace: bool = False,
+) -> dict[str, Any]:
     edge_id = row.get("id")
     src = row.get("src_id")
     dst = row.get("dst_id")
@@ -66,7 +80,11 @@ def validate_edge(row: dict[str, Any], *, namespace: str) -> dict[str, Any]:
     if not isinstance(props, dict):
         raise ValueError("edge props must be an object")
     ns = row.get("namespace", namespace)
-    if ns != namespace:
+    if per_line_namespace:
+        if not isinstance(ns, str) or not ns.strip():
+            raise ValueError("edge namespace must be a non-empty string")
+        namespace = ns
+    elif ns != namespace:
         raise ValueError(f"edge namespace must match {namespace!r}")
     return {
         "id": edge_id,
