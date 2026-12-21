@@ -1,19 +1,14 @@
 # ACG plan (summary)
 
-**Full phased roadmap:** [docs/ROADMAP.md](ROADMAP.md) — acceptance criteria, robust enhancements, and execution log.
+**Authoritative roadmap:** [docs/ROADMAP.md](ROADMAP.md) — phases A–Q, execution log, acceptance checks.
 
-## v0.1 (shipped)
+## Current (v0.3.8+)
 
-Vertical slice: SQLite store, traverse, keyword `LIKE` search, temporal event append, JSONL ingest, MCP (4 tools), TraceBench export, pytest, CI.
-
-## v0.2 (in flight per ROADMAP)
-
-Phases **A–E**: FTS + hybrid `context`, temporal revisions/`as-of`, schema validation, portfolio fixtures, HTTP + import-bundle + Docker.
-
-## v0.3+
-
-Recall benchmarks in README, optional embeddings with explicit fusion, user-owned S3 manifest sync — see ROADMAP Phase F.
+- **Seven default** bench fixtures + **scale tier** synthetics (`tier: scale`, `acg bench --include-scale`).
+- Published recall: [`data/benchmarks/published_metrics.json`](../data/benchmarks/published_metrics.json) (CI); optional [`published_metrics_scale.json`](../data/benchmarks/published_metrics_scale.json).
+- Portfolio: **21-task** `acg export-discover --portfolio` → TraceBench `acg-discover-import`.
+- Primitives: validation, namespaces, explicit hybrid fusion, temporal revisions — [PRIMITIVES.md](PRIMITIVES.md).
 
 ## Non-goals
 
-Distributed graph LSM stacks, proprietary managed cloud, full OpenCypher/Bolt, opaque ontology crawlers.
+Distributed graph engines, managed-cloud lock-in, opaque ontology crawlers, forbidden vendor engine naming in docs — see [COMPARISON.md](COMPARISON.md).

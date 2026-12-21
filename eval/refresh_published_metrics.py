@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Rewrite data/benchmarks/published_metrics.json from current acg bench output."""
+"""Rewrite published metrics JSON from current acg bench output."""
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from datetime import date
@@ -28,9 +29,21 @@ def _slim(row: dict) -> dict:
     }
 
 
+def _write_payload(path: Path, payload: dict[str, object]) -> None:
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def main() -> int:
-    all_fixtures = run_all_fixtures_bench()
-    all_emb = run_all_fixtures_embedding_bench()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--include-scale",
+        action="store_true",
+        help="also refresh data/benchmarks/published_metrics_scale.json",
+    )
+    args = parser.parse_args()
+
+    all_fixtures = run_all_fixtures_bench(include_scale=False)
+    all_emb = run_all_fixtures_embedding_bench(include_scale=False)
     sketch = run_sketch_bench()
     payload = {
         "schema_version": 2,
@@ -43,8 +56,34 @@ def main() -> int:
         "sketch_with_embedding": _slim(sketch["with_embedding"]),
     }
     out = ROOT / "data" / "benchmarks" / "published_metrics.json"
-    out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({"status": "ok", "out": str(out)}, sort_keys=True))
+    _write_payload(out, payload)
+    written = [str(out)]
+
+    if args.include_scale:
+        scale_ft = run_all_fixtures_bench(include_scale=True)
+        scale_emb = run_all_fixtures_embedding_bench(include_scale=True)
+        scale_ids = {"synthetic-hub-60", "synthetic-hub-100"}
+        scale_payload = {
+            "schema_version": 1,
+            "published_at": date.today().isoformat(),
+            "min_recall_at_gold": scale_ft["min_recall_at_gold"],
+            "tier": "scale",
+            "fixtures": {
+                fid: _slim(m)
+                for fid, m in scale_ft["fixtures"].items()
+                if fid in scale_ids
+            },
+            "fixtures_hybrid_embedding": {
+                fid: _slim(m)
+                for fid, m in scale_emb["fixtures"].items()
+                if fid in scale_ids
+            },
+        }
+        scale_out = ROOT / "data" / "benchmarks" / "published_metrics_scale.json"
+        _write_payload(scale_out, scale_payload)
+        written.append(str(scale_out))
+
+    print(json.dumps({"status": "ok", "written": written}, sort_keys=True))
     return 0
 
 

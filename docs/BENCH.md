@@ -11,7 +11,10 @@ Refresh the published snapshot after intentional recall changes:
 
 ```bash
 python eval/refresh_published_metrics.py
+python eval/refresh_published_metrics.py --include-scale   # scale tier only
 ```
+
+Scale tier snapshot: [`published_metrics_scale.json`](../data/benchmarks/published_metrics_scale.json).
 
 ## Published recall@gold (2026-12-21)
 

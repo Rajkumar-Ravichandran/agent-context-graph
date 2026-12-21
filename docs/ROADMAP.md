@@ -144,6 +144,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | M | 6-profile portfolio discover + CI bench artifact |
 | 2026-12-21 | O | Deterministic synthetic bench generator (40-node hub fixture) |
 | 2026-12-21 | P | Scale tier hub-60/100 + 21-task portfolio discover |
+| 2026-12-21 | Q | Discover/manifest parity, scale published metrics, hub docs |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -208,6 +209,13 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] `hub-60` / `hub-100` presets (`tier: scale`, `acg bench --include-scale`)
 - [x] Seventh discover profile (`synthetic-hub-40`) + **21-task** portfolio golden
 
-## Phase Q — Continuous improvement `[ongoing]`
+## Phase Q — Portfolio/bench alignment `[x]`
 
 - [x] TraceBench portfolio sketch sync (21 tasks; TraceBench `0aeefd4`)
+- [x] Discover profiles ≡ default manifest fixtures (`test_discover_manifest_align.py`)
+- [x] `published_metrics_scale.json` + `refresh_published_metrics.py --include-scale`
+- [x] Hub `EVAL_STACK.md` + `docs/PLAN.md` current-state pointers
+
+## Phase R — Continuous improvement `[ongoing]`
+
+- [ ] Auto-regenerate `summary-portfolio.json` in CI when `data/discover/profiles.json` changes
