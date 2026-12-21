@@ -2,9 +2,9 @@
 
 ## [Unreleased]
 
-### Changed
+## [0.3.26] — 2026-12-21
 
-- `check_published_metrics_files` — `tier: scale` on scale snapshot; `sketch_with_embedding` aligned to `auth-middleware` manifest row.
+Published metrics scale tier metadata + sketch hybrid row manifest parity — [RELEASE_v0.3.26.md](docs/RELEASE_v0.3.26.md).
 
 ## [0.3.25] — 2026-12-21
 

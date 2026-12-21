@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.25**)
+## Current snapshot (**v0.3.26**)
 
 | Area | Evidence |
 |------|----------|
@@ -205,6 +205,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BK | gold_count + min_recall manifest parity; ci_smoke published_metrics gate |
 | 2026-12-21 | BL | refresh_published_metrics self-check; **v0.3.25** tag |
 | 2026-12-21 | BM | scale tier metadata + sketch_with_embedding manifest parity |
+| 2026-12-21 | BN | **v0.3.26** tier snapshot metadata release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -448,6 +449,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase BM — Tier snapshot metadata `[x]`
 
 - [x] `published_metrics_scale.json` requires `tier: scale`; default `sketch_with_embedding` ↔ `auth-middleware` manifest row
+
+## Phase BN — Release v0.3.26 `[x]`
+
+- [x] Ship BM checker gates under **v0.3.26** tag
 
 ## Phase AY — Continuous improvement `[ongoing]`
 
