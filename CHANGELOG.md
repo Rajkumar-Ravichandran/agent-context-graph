@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.72] — 2026-12-21
+
+HTTP/MCP history parity on bench policy fixture — [RELEASE_v0.3.72.md](docs/RELEASE_v0.3.72.md).
+
 ## [0.3.71] — 2026-12-21
 
 props-supplied hybrid HTTP/MCP context parity on bench fixture — [RELEASE_v0.3.71.md](docs/RELEASE_v0.3.71.md).
