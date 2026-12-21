@@ -67,6 +67,19 @@
         ],
         "max_depth": 3
       }
+    },
+    {
+      "fixture_id": "data-platform-stress",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "lineage-stress-ladder",
+        "start_id": "decision:lineage-sla",
+        "required_evidence": [
+          "doc:lineage-oncall-runbook",
+          "trace:lineage-backfill-2025-12"
+        ],
+        "max_depth": 3
+      }
     }
   ]
 }

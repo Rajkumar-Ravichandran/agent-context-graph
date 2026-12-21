@@ -16,7 +16,12 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
       - run: acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
-      - run: acg bench
+      - run: acg bench | tee bench-ci-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acg-bench-report
+          path: bench-ci-report.json
       - run: |
           acg init /tmp/acg.db
           acg ingest --db /tmp/acg.db --namespace demo --strict-edges examples/sketch/nodes.jsonl

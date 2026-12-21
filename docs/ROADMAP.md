@@ -141,6 +141,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | K | TraceBench #152 + KGA #186 merged; incident-ladder 22-node bench |
 | 2026-12-21 | K | 5-profile portfolio discover golden + TraceBench sketch sync |
 | 2026-12-21 | L | data-platform-stress bench + per-fixture hybrid embedding published metrics |
+| 2026-12-21 | M | 6-profile portfolio discover + CI bench artifact |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -186,7 +187,12 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] TraceBench `summary-portfolio.json` synced (15 tasks; TraceBench `749a794`)
 - [x] `data-platform-stress` (33 nodes) + `fixtures_hybrid_embedding` in `published_metrics.json` (schema v2)
 
-## Phase M — Continuous improvement `[ongoing]`
+## Phase M — Portfolio parity with bench scale `[x]`
 
-- [ ] Sixth discover profile when stress fixture joins portfolio export
-- [ ] `acg bench` CI artifact upload (optional) for trend dashboards
+- [x] Sixth discover profile (`data-platform-stress`) + **18-task** `summary-portfolio.json`
+- [x] CI uploads `bench-ci-report.json` artifact on each run
+
+## Phase N — Continuous improvement `[ongoing]`
+
+- [x] TraceBench `summary-portfolio.json` sync (18 tasks)
+- [x] Hub `TREND_LEDGER.jsonl` row (local github-portfolio)
