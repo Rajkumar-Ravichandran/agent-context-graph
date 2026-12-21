@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:inference-api", "kind": "entity", "label": "Inference API", "props": {"tier": "critical"}, "namespace": "modelgov"}
+{"record_type": "node", "id": "entity:feature-store", "kind": "entity", "label": "Feature store", "props": {}, "namespace": "modelgov"}
+{"record_type": "node", "id": "entity:research-wiki", "kind": "entity", "label": "Research wiki", "props": {}, "namespace": "modelgov"}
+{"record_type": "node", "id": "trace:model-approval-audit-2025-12", "kind": "trace", "label": "production model approval audit December", "props": {"scope": "production"}, "namespace": "modelgov"}
+{"record_type": "node", "id": "trace:wiki-cleanup", "kind": "trace", "label": "wiki cleanup trace", "props": {}, "namespace": "modelgov"}
+{"record_type": "node", "id": "decision:model-approval-policy", "kind": "decision", "label": "Deploy new production models only after governance review approval", "props": {"status": "active"}, "namespace": "modelgov", "valid_from": "2025-06-15T00:00:00Z"}
+{"record_type": "node", "id": "decision:wiki-archiving", "kind": "decision", "label": "Archive stale research wiki pages after 12 months", "props": {"status": "active"}, "namespace": "modelgov"}
+{"record_type": "node", "id": "doc:model-governance-runbook", "kind": "doc", "label": "Model governance oncall runbook", "props": {"path": "docs/model-governance.md"}, "namespace": "modelgov"}
+{"record_type": "node", "id": "doc:research-style", "kind": "doc", "label": "Research writing style guide", "props": {}, "namespace": "modelgov"}
+{"record_type": "node", "id": "memory:model-governance-oncall", "kind": "memory", "label": "Model governance oncall rotation", "props": {}, "namespace": "modelgov"}
+{"record_type": "node", "id": "knowledge:ml-standards", "kind": "knowledge", "label": "ML production standards handbook", "props": {}, "namespace": "modelgov"}
+{"record_type": "edge", "id": "informed:approval", "src_id": "decision:model-approval-policy", "dst_id": "trace:model-approval-audit-2025-12", "rel_type": "INFORMED_BY", "namespace": "modelgov"}
+{"record_type": "edge", "id": "doc:approval", "src_id": "doc:model-governance-runbook", "dst_id": "decision:model-approval-policy", "rel_type": "DOCUMENTS", "namespace": "modelgov"}
+{"record_type": "edge", "id": "owns:inference", "src_id": "memory:model-governance-oncall", "dst_id": "entity:inference-api", "rel_type": "OWNS", "namespace": "modelgov"}
+{"record_type": "edge", "id": "doc:archiving", "src_id": "doc:research-style", "dst_id": "decision:wiki-archiving", "rel_type": "DOCUMENTS", "namespace": "modelgov"}
+{"record_type": "edge", "id": "calls:features", "src_id": "entity:feature-store", "dst_id": "entity:inference-api", "rel_type": "CALLS", "namespace": "modelgov"}

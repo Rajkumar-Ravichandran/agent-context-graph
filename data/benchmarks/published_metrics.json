@@ -56,6 +56,13 @@
       "task": "fraud detection oncall pipeline",
       "use_embedding": false
     },
+    "model-governance-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "production ML model approval oncall audit trail",
+      "use_embedding": false
+    },
     "multi-tenant": {
       "gold_count": 3,
       "node_count": 4,
@@ -175,6 +182,13 @@
       "node_count": 10,
       "recall_at_gold": 1.0,
       "task": "fraud detection oncall pipeline",
+      "use_embedding": true
+    },
+    "model-governance-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "production ML model approval oncall audit trail",
       "use_embedding": true
     },
     "multi-tenant": {

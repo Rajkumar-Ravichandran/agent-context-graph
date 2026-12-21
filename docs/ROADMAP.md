@@ -4,13 +4,13 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.64**)
+## Current snapshot (**v0.3.65**)
 
 | Area | Evidence |
 |------|----------|
-| Bench recall | **17** default fixtures (+ **5** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
+| Bench recall | **18** default fixtures (+ **5** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **69** tasks (23 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **72** tasks (24 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
 | Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **127+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
@@ -282,6 +282,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | EK | **v0.3.63** policy temporal expansion release |
 | 2026-12-21 | EL | Bench `vendor-review-ladder` → **69-task** portfolio |
 | 2026-12-21 | EM | **v0.3.64** vendor review fixture release |
+| 2026-12-21 | EN | Bench `model-governance-ladder` → **72-task** portfolio |
+| 2026-12-21 | EO | **v0.3.65** model governance fixture release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -821,7 +823,7 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 ## Phase EJ — Policy temporal gate expansion `[x]`
 
-- [x] `check_manifest_policy_temporal.py` on all decision-policy discover profiles (19 fixtures)
+- [x] `check_manifest_policy_temporal.py` on all decision-policy discover profiles (bijection with discover cardinality)
 
 ## Phase EK — Release v0.3.63 `[x]`
 
@@ -835,11 +837,19 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship EL under **v0.3.64** tag
 
+## Phase EN — Model governance default fixture `[x]`
+
+- [x] `model-governance-ladder` default-tier bench + discover profile; **72-task** golden
+
+## Phase EO — Release v0.3.65 `[x]`
+
+- [x] Ship EN under **v0.3.65** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
 - [x] Bench scale tier represented in discover portfolio (`synthetic-hub-60` + `synthetic-hub-100`)
-- [x] Discover profiles bijection with full bench manifest (23/23 fixtures)
+- [x] Discover profiles bijection with full bench manifest (24/24 fixtures)
 - [x] Scale ladder extended (`synthetic-hub-80`, `synthetic-hub-120`, `synthetic-hub-140`) in bench + discover
 - [x] Temporal reads exposed on HTTP (review-grade primitive depth)
 - [x] Default-tier `release-train` bench + portfolio eval expansion
@@ -870,6 +880,7 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Nineteenth manifest fixture / fifteenth default-tier `secrets-rotation-ladder` (credential rotation eval slice)
 - [x] Twentieth manifest fixture / sixteenth default-tier `change-freeze-ladder` (change management / freeze eval slice)
 - [x] Ladder bench temporal honesty gate (`valid_from` + as-of on policy decisions)
-- [x] Full decision-policy portfolio temporal gate (19 fixtures incl. release-train + scale hubs)
+- [x] Full decision-policy portfolio temporal gate (all decision `need_graph` profiles incl. release-train + scale hubs)
 - [x] Twenty-first manifest fixture / seventeenth default-tier `vendor-review-ladder` (vendor security eval slice)
+- [x] Twenty-second manifest fixture / eighteenth default-tier `model-governance-ladder` (ML governance eval slice)
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)
