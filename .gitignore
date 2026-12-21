@@ -7,4 +7,6 @@ __pycache__/
 dist/
 *.egg-info/
 .DS_Store
-data/
+data/*.db
+data/*.db-journal
+!data/benchmarks/

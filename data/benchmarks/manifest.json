@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "min_recall_at_gold": 0.66,
+  "fixtures": [
+    {
+      "id": "auth-middleware",
+      "path": "examples/sketch/nodes.jsonl",
+      "namespace": "demo",
+      "task": "payments auth middleware",
+      "max_depth": 2,
+      "gold_ids": [
+        "function:auth-middleware",
+        "service:checkout-api",
+        "team:payments"
+      ]
+    },
+    {
+      "id": "decision-chain",
+      "path": "examples/benchmark/decision-chain.jsonl",
+      "namespace": "bench",
+      "task": "rollback oncall api gateway",
+      "max_depth": 2,
+      "gold_ids": [
+        "decision:rollback-threshold",
+        "doc:runbook-oncall",
+        "entity:api-gateway"
+      ]
+    }
+  ]
+}
