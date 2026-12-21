@@ -1,0 +1,67 @@
+"""stdio MCP server (optional dependency: mcp)."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from .ingest import ingest_batch
+from .models import SCHEMA_VERSION
+from .query import traverse
+from .store import GraphStore
+
+
+def run_stdio(store: GraphStore, *, namespace: str) -> None:
+    try:
+        from mcp.server.fastmcp import FastMCP
+    except ImportError as exc:
+        raise RuntimeError(
+            "MCP support requires: pip install 'agent-context-graph[mcp]'"
+        ) from exc
+
+    mcp = FastMCP("agent-context-graph")
+
+    @mcp.tool()
+    def contextgraph_search(query: str, kind: str | None = None) -> str:
+        """Keyword search over nodes in the configured namespace."""
+        hits = store.search_keyword(namespace, query, kind=kind)
+        return json.dumps({"schema_version": SCHEMA_VERSION, "hits": hits}, sort_keys=True)
+
+    @mcp.tool()
+    def contextgraph_traverse(
+        node_id: str,
+        max_depth: int = 2,
+        rel_types: list[str] | None = None,
+    ) -> str:
+        """BFS traverse from node_id."""
+        payload = traverse(
+            store,
+            namespace=namespace,
+            start_id=node_id,
+            max_depth=max_depth,
+            rel_types=rel_types,
+        )
+        return json.dumps(payload, sort_keys=True)
+
+    @mcp.tool()
+    def contextgraph_get_node(node_id: str) -> str:
+        """Fetch one node and incident edges."""
+        node = store.get_node(namespace, node_id)
+        if node is None:
+            return json.dumps({"schema_version": SCHEMA_VERSION, "error": "not_found"})
+        return json.dumps({
+            "schema_version": SCHEMA_VERSION,
+            "node": node,
+            "edges": store.incident_edges(namespace, node_id),
+        }, sort_keys=True)
+
+    @mcp.tool()
+    def contextgraph_ingest_batch(records_json: str) -> str:
+        """Ingest a JSON array of node/edge records (record_type field)."""
+        items = json.loads(records_json)
+        if not isinstance(items, list):
+            raise ValueError("records_json must be a JSON array")
+        counts = ingest_batch(store, items, namespace=namespace)
+        return json.dumps({"schema_version": SCHEMA_VERSION, **counts}, sort_keys=True)
+
+    mcp.run(transport="stdio")
