@@ -18,12 +18,17 @@ When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), k
 
 ```bash
 export ACG_TRACE_BENCH_ROOT=/path/to/TraceBench   # optional
+export ACG_KGA_ROOT=/path/to/knowledge-graph-data-agent   # optional
 python eval/check_portfolio_upstream.py
+# strict (matches GitHub workflow):
+python eval/check_portfolio_upstream.py --require-tracebench --require-kga \
+  --tracebench-summary /path/to/TraceBench/examples/acg/summary-portfolio.json \
+  --kga-root /path/to/knowledge-graph-data-agent
 ```
 
 Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portfolio.json` exists beside this repo’s parent folder, it is compared to the live ACG generator.
 
-**GitHub Actions:** run workflow [**portfolio-upstream**](../.github/workflows/portfolio-upstream.yml) (`workflow_dispatch`) to clone TraceBench `main` (or another ref) and run `check_portfolio_upstream.py --require-tracebench`. Default PR CI does not check out TraceBench.
+**GitHub Actions:** run workflow [**portfolio-upstream**](../.github/workflows/portfolio-upstream.yml) (`workflow_dispatch`) to clone TraceBench + KGA and run `check_portfolio_upstream.py --require-tracebench --require-kga`. Default PR CI does not check out sibling repos.
 
 ## Tests
 

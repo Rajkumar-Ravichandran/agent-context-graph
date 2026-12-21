@@ -163,6 +163,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AE | RELEASE_v0.3.14.md |
 | 2026-12-21 | AG | PORTFOLIO_UPSTREAM + check_portfolio_upstream.py |
 | 2026-12-21 | AH | portfolio-upstream workflow_dispatch + --require-tracebench |
+| 2026-12-21 | AI | KGA builder parity in check_portfolio_upstream + workflow |
+| 2026-12-21 | AJ | RELEASE_v0.3.15.md |
 | 2026-12-21 | AG | PORTFOLIO_UPSTREAM checklist + upstream task verifier |
 
 ## Phase G — TraceBench smoke `[x]`
@@ -311,6 +313,14 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] `portfolio-upstream` GitHub workflow (`workflow_dispatch`, TraceBench checkout + `--require-tracebench`)
 
-## Phase AI — Continuous improvement `[ongoing]`
+## Phase AI — KGA upstream parity `[x]`
 
-- [ ] KGA `--require` sibling check in `check_portfolio_upstream.py` (optional; mirror TraceBench)
+- [x] `check_portfolio_upstream.py --kga-root` / `--require-kga`; workflow checks out KGA + runs builder
+
+## Phase AJ — Release notes `[x]`
+
+- [x] `docs/RELEASE_v0.3.15.md` (`--fts-only`, portfolio upstream tooling)
+
+## Phase AK — Continuous improvement `[ongoing]`
+
+- [ ] README link to `PORTFOLIO_UPSTREAM.md` in CI section (if split from portfolio row)

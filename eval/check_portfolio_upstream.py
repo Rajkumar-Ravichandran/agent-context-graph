@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -40,6 +41,44 @@ def _default_tracebench_summary() -> Path | None:
     return candidate if candidate.is_file() else None
 
 
+def _default_kga_root() -> Path | None:
+    env = os.environ.get("ACG_KGA_ROOT")
+    if env:
+        path = Path(env)
+        return path if path.is_dir() else None
+    sibling = ROOT.parent / "knowledge-graph-data-agent"
+    script = sibling / "eval" / "build_acg_discover_summary.py"
+    return sibling if script.is_file() else None
+
+
+def _kga_portfolio_task_count(kga_root: Path, *, acg_root: Path) -> tuple[int | None, str | None]:
+    script = kga_root / "eval" / "build_acg_discover_summary.py"
+    if not script.is_file():
+        return None, f"missing KGA builder {script}"
+    out = Path(tempfile.mkdtemp()) / "kga-portfolio.json"
+    env = os.environ.copy()
+    env["ACG_REPO"] = str(acg_root)
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "--portfolio",
+            "--out",
+            str(out),
+        ],
+        cwd=kga_root,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        return None, (proc.stderr or proc.stdout or "KGA builder failed").strip()
+    tasks = _summary_tasks(out)
+    if tasks is None:
+        return None, f"invalid summary written to {out}"
+    return tasks, None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -52,6 +91,17 @@ def main() -> int:
         "--require-tracebench",
         action="store_true",
         help="fail when TraceBench summary path is missing (CI checkout workflows)",
+    )
+    parser.add_argument(
+        "--kga-root",
+        type=Path,
+        default=None,
+        help="knowledge-graph-data-agent checkout (default: env or sibling)",
+    )
+    parser.add_argument(
+        "--require-kga",
+        action="store_true",
+        help="fail when KGA checkout missing or builder task count mismatches",
     )
     args = parser.parse_args()
     expected = canonical_task_count()
@@ -73,6 +123,17 @@ def main() -> int:
         tb_checked = True
         if tb_tasks != expected:
             errors.append(f"TraceBench {tb_path}: total_tasks {tb_tasks} != {expected}")
+    kga_root = args.kga_root or _default_kga_root()
+    kga_checked = False
+    if args.require_kga and (kga_root is None or not kga_root.is_dir()):
+        errors.append("KGA root required but not found (set --kga-root or ACG_KGA_ROOT)")
+    elif kga_root is not None and kga_root.is_dir():
+        kga_tasks, kga_err = _kga_portfolio_task_count(kga_root, acg_root=ROOT)
+        kga_checked = kga_err is None
+        if kga_err:
+            errors.append(f"KGA: {kga_err}")
+        elif kga_tasks != expected:
+            errors.append(f"KGA builder total_tasks {kga_tasks} != {expected}")
     if errors:
         print(json.dumps({"status": "error", "expected": expected, "errors": errors}, indent=2), file=sys.stderr)
         return 1
@@ -83,6 +144,8 @@ def main() -> int:
                 "expected_tasks": expected,
                 "tracebench_checked": tb_checked,
                 "tracebench_path": str(tb_path) if tb_checked else None,
+                "kga_checked": kga_checked,
+                "kga_path": str(kga_root) if kga_checked else None,
             }
         )
     )

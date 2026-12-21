@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TB = ROOT.parent / "TraceBench-sequence-benchmark-current" / "examples" / "acg" / "summary-portfolio.json"
+KGA = ROOT.parent / "knowledge-graph-data-agent"
 
 
 def test_check_portfolio_upstream_script_ok() -> None:
@@ -56,3 +57,42 @@ def test_require_tracebench_fails_when_summary_missing(tmp_path: Path) -> None:
     )
     assert proc.returncode == 1
     assert "TraceBench summary required" in proc.stderr
+
+
+def test_kga_sibling_builder_task_count_when_present() -> None:
+    script = KGA / "eval" / "build_acg_discover_summary.py"
+    if not script.is_file():
+        return
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "eval" / "check_portfolio_upstream.py"),
+            "--kga-root",
+            str(KGA),
+            "--require-kga",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["kga_checked"] is True
+    assert payload["expected_tasks"] == 21
+
+
+def test_require_kga_fails_when_root_missing(tmp_path: Path) -> None:
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "eval" / "check_portfolio_upstream.py"),
+            "--kga-root",
+            str(tmp_path / "no-kga"),
+            "--require-kga",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 1
+    assert "KGA" in proc.stderr

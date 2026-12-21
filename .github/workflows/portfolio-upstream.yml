@@ -7,12 +7,16 @@ on:
         description: TraceBench git ref to compare
         type: string
         default: main
+      kga_ref:
+        description: knowledge-graph-data-agent git ref
+        type: string
+        default: main
 
 permissions:
   contents: read
 
 jobs:
-  tracebench-parity:
+  portfolio-parity:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +25,11 @@ jobs:
           repository: Rajkumar-Ravichandran/TraceBench
           ref: ${{ inputs.tracebench_ref }}
           path: tracebench
+      - uses: actions/checkout@v4
+        with:
+          repository: Rajkumar-Ravichandran/knowledge-graph-data-agent
+          ref: ${{ inputs.kga_ref }}
+          path: kga
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -28,4 +37,6 @@ jobs:
       - run: |
           python eval/check_portfolio_upstream.py \
             --tracebench-summary tracebench/examples/acg/summary-portfolio.json \
-            --require-tracebench
+            --require-tracebench \
+            --kga-root kga \
+            --require-kga
