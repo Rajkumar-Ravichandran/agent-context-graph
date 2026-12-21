@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.30] — 2026-12-21
+
+Scale `portfolio_namespace` profile gate, BENCH discover doc parity, props embedding discover test — [RELEASE_v0.3.30.md](docs/RELEASE_v0.3.30.md).
+
 ## [0.3.29] — 2026-12-21
 
 30-task discover portfolio (scale hub-100); `check_discover_portfolio_profiles.py` manifest parity gate — [RELEASE_v0.3.29.md](docs/RELEASE_v0.3.29.md).

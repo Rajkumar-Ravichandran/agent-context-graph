@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.29**)
+## Current snapshot (**v0.3.30**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **30** tasks (10 profiles); scale hub-60/100 via `portfolio_namespace`; [`check_discover_portfolio_profiles.py`](../eval/check_discover_portfolio_profiles.py); golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP `/v1/context`) — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **82+** pytest ([CI.md](CI.md)); published_metrics tier metadata (scale/props/default sketch) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **84+** pytest ([CI.md](CI.md)); published_metrics tier metadata (scale/props/default sketch) |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -212,6 +212,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BR | **v0.3.28** scale portfolio release |
 | 2026-12-21 | BS | **30-task** portfolio (hub-100) + `check_discover_portfolio_profiles.py` |
 | 2026-12-21 | BT | **v0.3.29** full scale tier discover release |
+| 2026-12-21 | BU | Scale `portfolio_namespace` gate + BENCH.md discover parity + props embedding discover test |
+| 2026-12-21 | BV | **v0.3.30** eval/doc hardening release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -483,6 +485,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase BT — Release v0.3.29 `[x]`
 
 - [x] Ship BS under **v0.3.29** tag
+
+## Phase BU — Eval/doc parity `[x]`
+
+- [x] `check_discover_portfolio_profiles` scale `portfolio_namespace` rules; `test_bench_md_discover_parity`; `test_discover_props_embedding_task`
+
+## Phase BV — Release v0.3.30 `[x]`
+
+- [x] Ship BU under **v0.3.30** tag
 
 ## Phase AY+ — Continuous improvement `[ongoing]`
 

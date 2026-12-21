@@ -101,4 +101,4 @@ Presets: `python scripts/generate_synthetic_bench.py --preset hub-60 --out examp
 
 ## Discover portfolio
 
-Multi-fixture portable summary (8 discover profiles / **24** tasks: seven default benches + props-supplied; scale synthetics opt-in for `acg bench` only): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio` — see [TRACE_BENCH.md](TRACE_BENCH.md).
+Multi-fixture portable summary (**10** discover profiles / **30** tasks: seven default benches + `auth-middleware-props-supplied` + scale `synthetic-hub-60` / `synthetic-hub-100` with `portfolio_namespace`): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio`. CI gates: `check_discover_portfolio_golden.py`, `check_discover_portfolio_profiles.py` — see [TRACE_BENCH.md](TRACE_BENCH.md) and [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).

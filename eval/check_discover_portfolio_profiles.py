@@ -10,7 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from acg.discover_profiles import load_discover_profiles  # noqa: E402
+from acg.bench import iter_manifest_fixtures, load_manifest  # noqa: E402
+from acg.discover_profiles import fixture_for_profile, load_discover_profiles  # noqa: E402
 
 GOLDEN = ROOT / "examples" / "discover" / "summary-portfolio.json"
 TASKS_PER_PROFILE = 3  # fts + embedding + need_graph
@@ -23,7 +24,14 @@ def main() -> int:
     golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
     profiles_doc = load_discover_profiles()
     profiles = profiles_doc["profiles"]
+    manifest = load_manifest()
+    scale_ids = {
+        f["id"]
+        for f in iter_manifest_fixtures(manifest, include_scale=True)
+        if f.get("tier") == "scale"
+    }
     errors: list[str] = []
+    seen_portfolio_ns: dict[str, str] = {}
 
     expected_tasks = len(profiles) * TASKS_PER_PROFILE
     total = golden.get("summary", {}).get("total_tasks")
@@ -62,6 +70,23 @@ def main() -> int:
             missing = expected - names
             if missing:
                 errors.append(f"profile {fid!r} missing task_results: {sorted(missing)}")
+
+    for profile in profiles:
+        fid = profile["fixture_id"]
+        fixture = fixture_for_profile(manifest, fid)
+        pns = profile.get("portfolio_namespace")
+        if fid in scale_ids:
+            if not isinstance(pns, str) or not pns.strip():
+                errors.append(f"scale profile {fid!r} requires portfolio_namespace")
+        if isinstance(pns, str) and pns.strip():
+            if pns == fixture["namespace"] and fid in scale_ids:
+                errors.append(
+                    f"scale profile {fid!r} portfolio_namespace must differ from bench namespace {pns!r}"
+                )
+            prior = seen_portfolio_ns.get(pns)
+            if prior and prior != fid:
+                errors.append(f"duplicate portfolio_namespace {pns!r} on {prior!r} and {fid!r}")
+            seen_portfolio_ns[pns] = fid
 
     if errors:
         print(json.dumps({"status": "error", "errors": errors}, indent=2), file=sys.stderr)

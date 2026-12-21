@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 
+from acg.discover_profiles import load_discover_profiles
+
 ROOT = Path(__file__).resolve().parents[1]
 BENCH_MD = ROOT / "docs" / "BENCH.md"
 METRICS = ROOT / "data" / "benchmarks" / "published_metrics.json"
@@ -32,3 +34,11 @@ def test_bench_md_props_table_matches_published_props_metrics() -> None:
             rf"\| `{re.escape(fixture_id)}` \| {gold} \| \*\*1\.0\*\* \| {nc} \|"
         )
         assert re.search(pattern, text), f"BENCH.md props table row mismatch for {fixture_id!r}"
+
+
+def test_bench_md_discover_section_matches_portfolio_manifest() -> None:
+    profiles = load_discover_profiles()["profiles"]
+    tasks = len(profiles) * 3
+    text = BENCH_MD.read_text(encoding="utf-8")
+    assert f"**{tasks}** tasks" in text
+    assert f"**{len(profiles)}** discover profiles" in text
