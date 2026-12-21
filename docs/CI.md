@@ -1,6 +1,6 @@
 # Continuous integration
 
-Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on `main`, pull requests, and version tags `v*`.
+Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on `main`, pull requests, and version tags `v*`.
 
 ## Gates (in order)
 

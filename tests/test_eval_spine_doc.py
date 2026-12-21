@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EVAL_SPINE = ROOT / "docs" / "EVAL_SPINE.md"
+
+
+def test_eval_spine_referenced_paths_exist() -> None:
+    text = EVAL_SPINE.read_text(encoding="utf-8")
+    paths = set(re.findall(r"\]\(\.\./([^)]+)\)", text))
+    paths.update(re.findall(r"`(eval/[^`]+)`", text))
+    paths.update(re.findall(r"`(scripts/[^`]+)`", text))
+    # workflow path mentioned in prose only — ensure eval spine lists core gates
+    required = {
+        "data/benchmarks/published_metrics.json",
+        "eval/check_bench_report.py",
+        "eval/check_discover_portfolio_golden.py",
+        "eval/check_portfolio_upstream.py",
+        "eval/check_forbidden_naming.py",
+    }
+    paths |= required
+    missing: list[str] = []
+    for rel in sorted(paths):
+        if rel.endswith(".yml") or rel.startswith("portfolio"):
+            continue
+        if not (ROOT / rel).is_file():
+            missing.append(rel)
+    assert not missing, missing

@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- [EVAL_SPINE.md](docs/EVAL_SPINE.md) gate index; BENCH.md ↔ `published_metrics` parity test; `gh_verify_tag_workflows.sh`; portfolio KGA upstream checker.
+
 ## [0.3.16] — 2026-12-21
 
 ROADMAP maintenance table (phases AD–AM), `tag_release_checklist.sh`, PRIMITIVES CI gate pointer; tag exercises `portfolio-upstream` on `v*`.
