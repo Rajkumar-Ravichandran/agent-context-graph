@@ -192,7 +192,11 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] Sixth discover profile (`data-platform-stress`) + **18-task** `summary-portfolio.json`
 - [x] CI uploads `bench-ci-report.json` artifact on each run
 
-## Phase N — Continuous improvement `[ongoing]`
+## Phase N — Hub sync `[x]`
 
-- [x] TraceBench `summary-portfolio.json` sync (18 tasks)
+- [x] TraceBench `summary-portfolio.json` sync (18 tasks; TraceBench `c8924ec`)
 - [x] Hub `TREND_LEDGER.jsonl` row (local github-portfolio)
+
+## Phase O — Continuous improvement `[ongoing]`
+
+- [ ] Larger graph generation harness (synthetic JSONL) for recurring stress benches

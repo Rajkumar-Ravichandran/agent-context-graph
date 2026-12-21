@@ -52,4 +52,4 @@ All four bench fixtures: **recall@gold = 1.0** (FTS+graph) as of 2026-12-21 — 
 
 ## Status
 
-**0.3.x** — Phases **A–J** on [ROADMAP](docs/ROADMAP.md): bench manifest, provider registry, TraceBench discover (sketch + portfolio), review-grade primitive docs. Phase **K** tracks upstream TraceBench sketches and larger graphs.
+**0.3.6** — Phases **A–M** on [ROADMAP](docs/ROADMAP.md): six bench fixtures, **18-task** `export-discover --portfolio`, hybrid embedding metrics (schema v2), CI bench artifact.
