@@ -51,4 +51,4 @@ Namespace `bench` — decision / doc / entity chain for rollback and oncall voca
 
 ## Discover portfolio
 
-Multi-fixture portable summary: [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio` — see [TRACE_BENCH.md](TRACE_BENCH.md).
+Multi-fixture portable summary (5 bench profiles, **15** tasks): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio` — see [TRACE_BENCH.md](TRACE_BENCH.md).

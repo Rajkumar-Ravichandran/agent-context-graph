@@ -139,6 +139,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | J | Portfolio discover export (4 fixtures, 12 tasks, fixture_need_graphs) |
 | 2026-12-21 | J→K | published_metrics.json gate; PRIMITIVES review checklist; Phase K upstream TraceBench |
 | 2026-12-21 | K | TraceBench #152 + KGA #186 merged; incident-ladder 22-node bench |
+| 2026-12-21 | K | 5-profile portfolio discover golden + TraceBench sketch sync |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -171,10 +172,15 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] `published_metrics.json` + pytest gate + `eval/refresh_published_metrics.py`
 - [x] Review-grade primitive checklist in [PRIMITIVES.md](PRIMITIVES.md)
 
-## Phase K — Portfolio upstream & scale `[ongoing]`
+## Phase K — Portfolio upstream & scale `[x]`
 
 - [x] TraceBench `examples/acg/summary-portfolio.json` ([#152](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/152) merged)
 - [x] `incident-ladder` fixture (22 nodes) in manifest + `published_metrics.json`
 - [x] KGA `build_acg_discover_summary.py --portfolio` (post-#186 on KGA main)
 
-- [ ] Fifth discover profile + regenerated `summary-portfolio.json` when bench set grows again
+- [x] Fifth discover profile (`incident-ladder`) + regenerated `summary-portfolio.json` (15 tasks)
+
+## Phase L — Continuous improvement `[ongoing]`
+
+- [ ] Sync TraceBench `summary-portfolio.json` after each profile expansion (see TraceBench PR queue)
+- [ ] Stress fixtures (30+ nodes) and embedding recall regression rows in `published_metrics.json`

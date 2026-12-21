@@ -54,6 +54,19 @@
         ],
         "max_depth": 3
       }
+    },
+    {
+      "fixture_id": "incident-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "fraud-oncall-ladder",
+        "start_id": "decision:fraud-threshold",
+        "required_evidence": [
+          "doc:fraud-oncall-runbook",
+          "trace:fraud-pipeline-2025-12"
+        ],
+        "max_depth": 3
+      }
     }
   ]
 }
