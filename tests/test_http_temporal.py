@@ -9,7 +9,7 @@ from pathlib import Path
 from acg.http_server import run_http
 from acg.ingest import ingest_jsonl
 from acg.store import GraphStore
-from acg.temporal import as_of_payload, history_payload
+from acg.temporal import as_of_payload, history_payload, temporal_summary_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 SKETCH = ROOT / "examples" / "sketch" / "nodes.jsonl"
@@ -66,3 +66,27 @@ def test_http_v1_as_of_matches_as_of_payload(tmp_path: Path) -> None:
         f"/v1/as-of?namespace=demo&id=decision:auth-middleware&at_ts={at_ts}",
     )
     assert body == expected
+
+
+def test_http_v1_temporal_summary_matches_payload(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "tsum.db")
+    store.init_schema()
+    ingest_jsonl(store, SKETCH, namespace="demo", strict_edges=True)
+    entity_id = "function:auth-middleware"
+    expected = json.loads(
+        json.dumps(
+            temporal_summary_payload(store, "demo", entity_id),
+            sort_keys=True,
+        )
+    )
+    port = 18815
+    thread = threading.Thread(
+        target=run_http,
+        kwargs={"store": store, "host": "127.0.0.1", "port": port, "default_namespace": "demo"},
+        daemon=True,
+    )
+    thread.start()
+    time.sleep(0.15)
+    body = _get(port, f"/v1/temporal-summary?namespace=demo&id={entity_id}")
+    assert body == expected
+    assert entity_id in body["summary"]

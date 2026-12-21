@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.72**)
+## Current snapshot (**v0.3.73**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **75** tasks (25 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **134+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **137+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -298,6 +298,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | FA | **v0.3.71** BYO hybrid surface parity release |
 | 2026-12-21 | FB | HTTP/MCP history parity on bench policy fixture |
 | 2026-12-21 | FC | **v0.3.72** bench history temporal release |
+| 2026-12-21 | FD | HTTP `/v1/temporal-summary` + bench policy summary gates |
+| 2026-12-21 | FE | **v0.3.73** temporal-summary HTTP/MCP release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -915,6 +917,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship FB under **v0.3.72** tag
 
+## Phase FD — HTTP temporal-summary `[x]`
+
+- [x] `GET /v1/temporal-summary` + `temporal_summary_payload`; bench policy HTTP/MCP summary tests
+
+## Phase FE — Release v0.3.73 `[x]`
+
+- [x] Ship FD under **v0.3.73** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -959,4 +969,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] MCP as-of parity on same bench policy fixture (HTTP/MCP symmetry)
 - [x] HTTP/MCP hybrid fusion on `props-supplied-v1` bench fixture (not sketch hash-only)
 - [x] HTTP/MCP `/v1/history` on bench policy fixture (history + as-of symmetry on real JSONL)
+- [x] HTTP `/v1/temporal-summary` parity with MCP; bench policy temporal trio on real JSONL
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

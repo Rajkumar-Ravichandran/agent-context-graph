@@ -8,7 +8,7 @@ import pytest
 from acg.ingest import ingest_jsonl
 from acg.store import GraphStore
 from acg.models import SCHEMA_VERSION
-from acg.temporal import as_of_payload, history_payload, temporal_summary_text
+from acg.temporal import as_of_payload, history_payload, temporal_summary_payload
 
 pytest.importorskip("mcp")
 
@@ -52,8 +52,7 @@ def test_mcp_as_of_matches_as_of_payload(tmp_path: Path) -> None:
 
 def _mcp_temporal_summary(store: GraphStore, namespace: str, entity_id: str) -> dict:
     """Same JSON path as MCP contextgraph_temporal_summary."""
-    text = temporal_summary_text(store, namespace, entity_id)
-    return _mcp_json({"schema_version": SCHEMA_VERSION, "summary": text})
+    return _mcp_json(temporal_summary_payload(store, namespace, entity_id))
 
 
 def test_mcp_temporal_summary_matches_helper(tmp_path: Path) -> None:

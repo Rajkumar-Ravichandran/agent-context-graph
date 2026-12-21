@@ -38,6 +38,15 @@ def as_of_payload(
     }
 
 
+def temporal_summary_payload(
+    store: GraphStore, namespace: str, entity_id: str
+) -> dict[str, Any]:
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "summary": temporal_summary_text(store, namespace, entity_id),
+    }
+
+
 def temporal_summary_text(store: GraphStore, namespace: str, entity_id: str) -> str:
     payload = history_payload(store, namespace, entity_id)
     lines = [f"Entity {entity_id} ({namespace})"]

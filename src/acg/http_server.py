@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlparse
 from .context import build_context
 from .query import traverse
 from .store import GraphStore
-from .temporal import as_of_payload, history_payload
+from .temporal import as_of_payload, history_payload, temporal_summary_payload
 
 
 def _query_flag(values: list[str] | None) -> bool:
@@ -124,6 +124,14 @@ def run_http(
                         self._json(400, {"error": "at_ts required"})
                         return
                     payload = as_of_payload(store, ns, entity_id, at_ts)
+                    self._json(200, payload)
+                    return
+                if parsed.path == "/v1/temporal-summary":
+                    entity_id = (qs.get("id") or [None])[0]
+                    if not entity_id:
+                        self._json(400, {"error": "id required"})
+                        return
+                    payload = temporal_summary_payload(store, ns, entity_id)
                     self._json(200, payload)
                     return
                 self._json(404, {"error": "not found"})

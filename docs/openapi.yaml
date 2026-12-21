@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Agent Context Graph read API
-  version: 0.3.72
+  version: 0.3.73
   description: Read-only HTTP surface from `acg serve` (stdlib server).
 servers:
   - url: http://127.0.0.1:8791
@@ -130,3 +130,18 @@ paths:
       responses:
         "200":
           description: node at revision boundary or null
+  /v1/temporal-summary:
+    get:
+      summary: Recent what/when/why text for an entity
+      parameters:
+        - name: namespace
+          in: query
+          required: true
+          schema: { type: string }
+        - name: id
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: schema_version and summary text (same JSON as MCP contextgraph_temporal_summary)

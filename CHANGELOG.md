@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.73] — 2026-12-21
+
+HTTP `/v1/temporal-summary` + bench policy temporal-summary gates — [RELEASE_v0.3.73.md](docs/RELEASE_v0.3.73.md).
+
 ## [0.3.72] — 2026-12-21
 
 HTTP/MCP history parity on bench policy fixture — [RELEASE_v0.3.72.md](docs/RELEASE_v0.3.72.md).

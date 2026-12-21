@@ -15,5 +15,6 @@ def test_query_md_documents_hybrid_surfaces() -> None:
     assert re.search(r"combined\s*=", text)
     assert "/v1/history" in text
     assert "/v1/as-of" in text
+    assert "/v1/temporal-summary" in text
     assert "contextgraph_history" in text
     assert "contextgraph_temporal_summary" in text

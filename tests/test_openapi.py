@@ -34,5 +34,6 @@ def test_openapi_lists_all_serve_routes() -> None:
         "/v1/node",
         "/v1/history",
         "/v1/as-of",
+        "/v1/temporal-summary",
     ):
         assert path in text
