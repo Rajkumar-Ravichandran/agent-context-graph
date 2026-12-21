@@ -1,0 +1,31 @@
+name: portfolio-upstream
+
+on:
+  workflow_dispatch:
+    inputs:
+      tracebench_ref:
+        description: TraceBench git ref to compare
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  tracebench-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Rajkumar-Ravichandran/TraceBench
+          ref: ${{ inputs.tracebench_ref }}
+          path: tracebench
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: |
+          python eval/check_portfolio_upstream.py \
+            --tracebench-summary tracebench/examples/acg/summary-portfolio.json \
+            --require-tracebench

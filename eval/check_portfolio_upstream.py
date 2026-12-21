@@ -48,6 +48,11 @@ def main() -> int:
         default=None,
         help="TraceBench examples/acg/summary-portfolio.json (default: env or sibling checkout)",
     )
+    parser.add_argument(
+        "--require-tracebench",
+        action="store_true",
+        help="fail when TraceBench summary path is missing (CI checkout workflows)",
+    )
     args = parser.parse_args()
     expected = canonical_task_count()
     errors: list[str] = []
@@ -58,6 +63,11 @@ def main() -> int:
         errors.append(f"golden total_tasks {golden_tasks} != canonical {expected}")
     tb_path = args.tracebench_summary or _default_tracebench_summary()
     tb_checked = False
+    if args.require_tracebench and (tb_path is None or not tb_path.is_file()):
+        errors.append(
+            "TraceBench summary required but not found "
+            "(set --tracebench-summary or ACG_TRACE_BENCH_ROOT)"
+        )
     if tb_path is not None and tb_path.is_file():
         tb_tasks = _summary_tasks(tb_path)
         tb_checked = True

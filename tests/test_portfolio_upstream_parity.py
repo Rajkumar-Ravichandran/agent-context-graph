@@ -38,3 +38,21 @@ def test_tracebench_sibling_summary_task_count_when_present() -> None:
     )
     assert proc.returncode == 0, proc.stderr
     assert json.loads(proc.stdout)["tracebench_checked"] is True
+
+
+def test_require_tracebench_fails_when_summary_missing(tmp_path: Path) -> None:
+    missing = tmp_path / "no-summary.json"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "eval" / "check_portfolio_upstream.py"),
+            "--tracebench-summary",
+            str(missing),
+            "--require-tracebench",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 1
+    assert "TraceBench summary required" in proc.stderr

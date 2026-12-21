@@ -21,7 +21,9 @@ export ACG_TRACE_BENCH_ROOT=/path/to/TraceBench   # optional
 python eval/check_portfolio_upstream.py
 ```
 
-Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portfolio.json` exists beside this repo’s parent folder, it is compared to the live ACG generator. CI does not require sibling repos; run this before opening upstream PRs.
+Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portfolio.json` exists beside this repo’s parent folder, it is compared to the live ACG generator.
+
+**GitHub Actions:** run workflow [**portfolio-upstream**](../.github/workflows/portfolio-upstream.yml) (`workflow_dispatch`) to clone TraceBench `main` (or another ref) and run `check_portfolio_upstream.py --require-tracebench`. Default PR CI does not check out TraceBench.
 
 ## Tests
 

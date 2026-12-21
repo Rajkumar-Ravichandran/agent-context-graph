@@ -162,6 +162,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AD | acg bench --fts-only local fast path (v0.3.15) |
 | 2026-12-21 | AE | RELEASE_v0.3.14.md |
 | 2026-12-21 | AG | PORTFOLIO_UPSTREAM + check_portfolio_upstream.py |
+| 2026-12-21 | AH | portfolio-upstream workflow_dispatch + --require-tracebench |
 | 2026-12-21 | AG | PORTFOLIO_UPSTREAM checklist + upstream task verifier |
 
 ## Phase G — TraceBench smoke `[x]`
@@ -306,6 +307,10 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] `docs/PORTFOLIO_UPSTREAM.md` + `eval/check_portfolio_upstream.py` + README task-count pointer
 
-## Phase AH — Continuous improvement `[ongoing]`
+## Phase AH — TraceBench workflow parity `[x]`
 
-- [ ] Optional CI `workflow_dispatch` job with TraceBench checkout for `check_portfolio_upstream.py`
+- [x] `portfolio-upstream` GitHub workflow (`workflow_dispatch`, TraceBench checkout + `--require-tracebench`)
+
+## Phase AI — Continuous improvement `[ongoing]`
+
+- [ ] KGA `--require` sibling check in `check_portfolio_upstream.py` (optional; mirror TraceBench)
