@@ -117,6 +117,24 @@ def run_all_fixtures_bench() -> dict[str, Any]:
     return {"min_recall_at_gold": min_recall, "fixtures": results}
 
 
+def run_all_fixtures_embedding_bench() -> dict[str, Any]:
+    import tempfile
+
+    manifest = load_manifest()
+    min_recall = float(manifest["min_recall_at_gold"])
+    results: dict[str, Any] = {}
+    for fixture in manifest["fixtures"]:
+        db = Path(tempfile.mkdtemp()) / f"{fixture['id']}-emb.db"
+        metrics = run_fixture(fixture, db=db, use_embedding=True)
+        if metrics["recall_at_gold"] < min_recall:
+            raise ValueError(
+                f"fixture {fixture['id']!r} embedding recall "
+                f"{metrics['recall_at_gold']} < {min_recall}"
+            )
+        results[fixture["id"]] = metrics
+    return {"min_recall_at_gold": min_recall, "fixtures": results}
+
+
 def run_sketch_bench(db: Path | None = None) -> dict[str, Any]:
     import tempfile
 

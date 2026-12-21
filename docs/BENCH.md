@@ -22,8 +22,9 @@ python eval/refresh_published_metrics.py
 | `multi-tenant` | 3 | **1.0** | 4 | gateway rate limit runbook |
 | `service-mesh` | 4 | **1.0** | 6 | checkout latency observability trace |
 | `incident-ladder` | 4 | **1.0** | 10 | fraud detection oncall pipeline |
+| `data-platform-stress` | 4 | **1.0** | 10 | lineage catalog oncall runbook backfill |
 
-Sketch hybrid embedding (`acg-hash-v1`): **recall@gold = 1.0** (3/3), 5 nodes — see `acg bench` → `with_embedding`.
+**Hybrid embedding (`acg-hash-v1`):** every fixture has `fixtures_hybrid_embedding` rows in [`published_metrics.json`](../data/benchmarks/published_metrics.json) (schema v2); all **1.0** as of 2026-12-21. Sketch-only column: `acg bench` → `with_embedding`.
 
 **Gate:** `min_recall_at_gold` **0.66** per fixture; `published_metrics.json` must match live `acg bench` in pytest.
 
@@ -48,6 +49,10 @@ Namespace `bench` — decision / doc / entity chain for rollback and oncall voca
 ### `incident-ladder`
 
 22 nodes (fraud/payments/mobile distractors); exercises recall on a denser platform graph.
+
+### `data-platform-stress`
+
+33 nodes (data-platform distractors); stress-tests FTS+graph and hybrid embedding recall gates.
 
 ## Discover portfolio
 

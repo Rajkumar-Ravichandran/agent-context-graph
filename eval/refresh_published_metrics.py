@@ -11,7 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from acg.bench import run_all_fixtures_bench, run_sketch_bench  # noqa: E402
+from acg.bench import (  # noqa: E402
+    run_all_fixtures_bench,
+    run_all_fixtures_embedding_bench,
+    run_sketch_bench,
+)
 
 
 def _slim(row: dict) -> dict:
@@ -26,12 +30,16 @@ def _slim(row: dict) -> dict:
 
 def main() -> int:
     all_fixtures = run_all_fixtures_bench()
+    all_emb = run_all_fixtures_embedding_bench()
     sketch = run_sketch_bench()
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "published_at": date.today().isoformat(),
         "min_recall_at_gold": all_fixtures["min_recall_at_gold"],
         "fixtures": {fid: _slim(m) for fid, m in all_fixtures["fixtures"].items()},
+        "fixtures_hybrid_embedding": {
+            fid: _slim(m) for fid, m in all_emb["fixtures"].items()
+        },
         "sketch_with_embedding": _slim(sketch["with_embedding"]),
     }
     out = ROOT / "data" / "benchmarks" / "published_metrics.json"

@@ -64,6 +64,19 @@
         "decision:fraud-threshold",
         "doc:fraud-oncall-runbook"
       ]
+    },
+    {
+      "id": "data-platform-stress",
+      "path": "examples/benchmark/data-platform-stress.jsonl",
+      "namespace": "stress",
+      "task": "lineage catalog oncall runbook backfill",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:lineage-api",
+        "trace:lineage-backfill-2025-12",
+        "decision:lineage-sla",
+        "doc:lineage-oncall-runbook"
+      ]
     }
   ]
 }

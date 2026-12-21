@@ -6,6 +6,7 @@
     "decision-chain": 1.0,
     "multi-tenant": 1.0,
     "service-mesh": 1.0,
-    "incident-ladder": 1.0
+    "incident-ladder": 1.0,
+    "data-platform-stress": 1.0
   }
 }

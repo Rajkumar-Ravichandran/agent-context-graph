@@ -7,6 +7,13 @@
       "task": "payments auth middleware",
       "use_embedding": false
     },
+    "data-platform-stress": {
+      "gold_count": 4,
+      "node_count": 9,
+      "recall_at_gold": 1.0,
+      "task": "lineage catalog oncall runbook backfill",
+      "use_embedding": false
+    },
     "decision-chain": {
       "gold_count": 3,
       "node_count": 5,
@@ -36,9 +43,53 @@
       "use_embedding": false
     }
   },
+  "fixtures_hybrid_embedding": {
+    "auth-middleware": {
+      "gold_count": 3,
+      "node_count": 5,
+      "recall_at_gold": 1.0,
+      "task": "payments auth middleware",
+      "use_embedding": true
+    },
+    "data-platform-stress": {
+      "gold_count": 4,
+      "node_count": 9,
+      "recall_at_gold": 1.0,
+      "task": "lineage catalog oncall runbook backfill",
+      "use_embedding": true
+    },
+    "decision-chain": {
+      "gold_count": 3,
+      "node_count": 5,
+      "recall_at_gold": 1.0,
+      "task": "rollback oncall api gateway",
+      "use_embedding": true
+    },
+    "incident-ladder": {
+      "gold_count": 4,
+      "node_count": 10,
+      "recall_at_gold": 1.0,
+      "task": "fraud detection oncall pipeline",
+      "use_embedding": true
+    },
+    "multi-tenant": {
+      "gold_count": 3,
+      "node_count": 4,
+      "recall_at_gold": 1.0,
+      "task": "gateway rate limit runbook",
+      "use_embedding": true
+    },
+    "service-mesh": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "checkout latency observability trace",
+      "use_embedding": true
+    }
+  },
   "min_recall_at_gold": 0.66,
   "published_at": "2026-12-21",
-  "schema_version": 1,
+  "schema_version": 2,
   "sketch_with_embedding": {
     "gold_count": 3,
     "node_count": 5,

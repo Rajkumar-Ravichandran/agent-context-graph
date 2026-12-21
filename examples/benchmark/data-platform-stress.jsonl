@@ -1,0 +1,43 @@
+{"record_type": "node", "id": "entity:lineage-api", "kind": "entity", "label": "data lineage API", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:catalog-api", "kind": "entity", "label": "metadata catalog API", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:ingest-kafka", "kind": "entity", "label": "kafka ingest connector", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:spark-batch", "kind": "entity", "label": "spark batch jobs", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:warehouse-snow", "kind": "entity", "label": "snowflake warehouse", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:looker-bi", "kind": "entity", "label": "looker BI service", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:ml-feature-store", "kind": "entity", "label": "ML feature store", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:email-etl", "kind": "entity", "label": "email marketing ETL", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:hr-dump", "kind": "entity", "label": "HR data export job", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:legacy-mainframe", "kind": "entity", "label": "legacy mainframe bridge", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "trace:lineage-backfill-2025-12", "kind": "trace", "label": "lineage backfill trace December", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "trace:kafka-lag-spike", "kind": "trace", "label": "kafka consumer lag spike", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "trace:looker-timeout", "kind": "trace", "label": "looker query timeout trace", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "trace:hr-export-fail", "kind": "trace", "label": "HR export failure trace", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "decision:lineage-sla", "kind": "decision", "label": "Lineage graph must update within 15 minutes", "props": {"status": "active"}, "namespace": "stress", "valid_from": "2025-07-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:hr-export-ban", "kind": "decision", "label": "Ban HR exports to shared buckets", "props": {"status": "active"}, "namespace": "stress"}
+{"record_type": "node", "id": "doc:lineage-oncall-runbook", "kind": "doc", "label": "lineage platform oncall runbook", "props": {"path": "runbooks/lineage.md"}, "namespace": "stress"}
+{"record_type": "node", "id": "doc:catalog-styleguide", "kind": "doc", "label": "catalog naming styleguide", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "doc:looker-playbook", "kind": "doc", "label": "looker outage playbook", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "doc:mainframe-interface", "kind": "doc", "label": "mainframe interface spec", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "memory:data-oncall-primary", "kind": "memory", "label": "data platform primary oncall", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "memory:bi-oncall", "kind": "memory", "label": "BI team oncall rotation", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "knowledge:gdpr-retention", "kind": "knowledge", "label": "GDPR retention policy", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "knowledge:cost-attribution", "kind": "knowledge", "label": "warehouse cost attribution rules", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "knowledge:email-consent", "kind": "knowledge", "label": "email consent policy", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:audit-logger", "kind": "entity", "label": "audit log collector", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:secrets-vault", "kind": "entity", "label": "secrets vault sidecar", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:datadog-agent", "kind": "entity", "label": "datadog agent daemonset", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:grafana-ui", "kind": "entity", "label": "grafana dashboards", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "relationship:lineage-catalog", "kind": "relationship", "label": "lineage feeds catalog", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "relationship:spark-warehouse", "kind": "relationship", "label": "spark loads warehouse", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:terraform-runner", "kind": "entity", "label": "terraform apply runner", "props": {}, "namespace": "stress"}
+{"record_type": "node", "id": "entity:airflow-scheduler", "kind": "entity", "label": "airflow scheduler", "props": {}, "namespace": "stress"}
+{"record_type": "edge", "id": "calls:lineage-catalog", "src_id": "entity:lineage-api", "dst_id": "entity:catalog-api", "rel_type": "CALLS", "namespace": "stress"}
+{"record_type": "edge", "id": "calls:ingest-spark", "src_id": "entity:ingest-kafka", "dst_id": "entity:spark-batch", "rel_type": "CALLS", "namespace": "stress"}
+{"record_type": "edge", "id": "calls:spark-wh", "src_id": "entity:spark-batch", "dst_id": "entity:warehouse-snow", "rel_type": "CALLS", "namespace": "stress"}
+{"record_type": "edge", "id": "informed:lineage-sla", "src_id": "decision:lineage-sla", "dst_id": "trace:lineage-backfill-2025-12", "rel_type": "INFORMED_BY", "namespace": "stress"}
+{"record_type": "edge", "id": "doc:lineage-sla", "src_id": "doc:lineage-oncall-runbook", "dst_id": "decision:lineage-sla", "rel_type": "DOCUMENTS", "namespace": "stress"}
+{"record_type": "edge", "id": "owns:lineage", "src_id": "memory:data-oncall-primary", "dst_id": "entity:lineage-api", "rel_type": "OWNS", "namespace": "stress"}
+{"record_type": "edge", "id": "calls:wh-looker", "src_id": "entity:warehouse-snow", "dst_id": "entity:looker-bi", "rel_type": "CALLS", "namespace": "stress"}
+{"record_type": "edge", "id": "doc:looker", "src_id": "doc:looker-playbook", "dst_id": "decision:hr-export-ban", "rel_type": "DOCUMENTS", "namespace": "stress"}
+{"record_type": "edge", "id": "calls:email-hr", "src_id": "entity:email-etl", "dst_id": "entity:hr-dump", "rel_type": "CALLS", "namespace": "stress"}
+{"record_type": "edge", "id": "calls:airflow-ingest", "src_id": "entity:airflow-scheduler", "dst_id": "entity:ingest-kafka", "rel_type": "CALLS", "namespace": "stress"}

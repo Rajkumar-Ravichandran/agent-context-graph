@@ -140,6 +140,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | J→K | published_metrics.json gate; PRIMITIVES review checklist; Phase K upstream TraceBench |
 | 2026-12-21 | K | TraceBench #152 + KGA #186 merged; incident-ladder 22-node bench |
 | 2026-12-21 | K | 5-profile portfolio discover golden + TraceBench sketch sync |
+| 2026-12-21 | L | data-platform-stress bench + per-fixture hybrid embedding published metrics |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -180,7 +181,12 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] Fifth discover profile (`incident-ladder`) + regenerated `summary-portfolio.json` (15 tasks)
 
-## Phase L — Continuous improvement `[ongoing]`
+## Phase L — Stress & hybrid regression `[x]`
 
 - [x] TraceBench `summary-portfolio.json` synced (15 tasks; TraceBench `749a794`)
-- [ ] Stress fixtures (30+ nodes) and embedding recall regression rows in `published_metrics.json`
+- [x] `data-platform-stress` (33 nodes) + `fixtures_hybrid_embedding` in `published_metrics.json` (schema v2)
+
+## Phase M — Continuous improvement `[ongoing]`
+
+- [ ] Sixth discover profile when stress fixture joins portfolio export
+- [ ] `acg bench` CI artifact upload (optional) for trend dashboards
