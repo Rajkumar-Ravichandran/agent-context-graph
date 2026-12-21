@@ -70,6 +70,13 @@
       "task": "canary release gate oncall pipeline runbook",
       "use_embedding": false
     },
+    "secrets-rotation-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "API credential rotation oncall audit trail",
+      "use_embedding": false
+    },
     "service-mesh": {
       "gold_count": 4,
       "node_count": 6,
@@ -168,6 +175,13 @@
       "node_count": 7,
       "recall_at_gold": 1.0,
       "task": "canary release gate oncall pipeline runbook",
+      "use_embedding": true
+    },
+    "secrets-rotation-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "API credential rotation oncall audit trail",
       "use_embedding": true
     },
     "service-mesh": {

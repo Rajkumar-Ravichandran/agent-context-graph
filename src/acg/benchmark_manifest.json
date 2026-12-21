@@ -158,6 +158,19 @@
       ]
     },
     {
+      "id": "secrets-rotation-ladder",
+      "path": "examples/benchmark/secrets-rotation-ladder.jsonl",
+      "namespace": "secrets",
+      "task": "API credential rotation oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:payments-api",
+        "trace:rotation-audit-2025-12",
+        "decision:rotation-policy",
+        "doc:secrets-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",
