@@ -54,6 +54,29 @@ def check(report: dict, published: dict, *, scale_published: dict | None = None)
                 label="scale:",
             )
         )
+    hybrid_block = report.get("all_fixtures_hybrid_embedding", {}).get("fixtures")
+    hybrid_expected = published.get("fixtures_hybrid_embedding")
+    if hybrid_expected:
+        if not isinstance(hybrid_block, dict):
+            errors.append("report missing all_fixtures_hybrid_embedding.fixtures object")
+        else:
+            errors.extend(
+                _check_fixture_recalls(
+                    hybrid_block,
+                    hybrid_expected,
+                    label="hybrid:",
+                )
+            )
+    if scale_published and hybrid_block is not None and isinstance(hybrid_block, dict):
+        scale_hybrid = scale_published.get("fixtures_hybrid_embedding")
+        if scale_hybrid:
+            errors.extend(
+                _check_fixture_recalls(
+                    hybrid_block,
+                    scale_hybrid,
+                    label="scale-hybrid:",
+                )
+            )
     sketch_emb = report.get("with_embedding")
     pub_emb = published.get("sketch_with_embedding")
     if isinstance(sketch_emb, dict) and isinstance(pub_emb, dict):
@@ -93,8 +116,10 @@ def main() -> int:
         print(json.dumps({"status": "error", "errors": errors}, indent=2), file=sys.stderr)
         return 1
     checked = len(published.get("fixtures", {}))
+    checked += len(published.get("fixtures_hybrid_embedding", {}))
     if scale_published:
         checked += len(scale_published.get("fixtures", {}))
+        checked += len(scale_published.get("fixtures_hybrid_embedding", {}))
     print(json.dumps({"status": "ok", "fixtures_checked": checked}))
     return 0
 

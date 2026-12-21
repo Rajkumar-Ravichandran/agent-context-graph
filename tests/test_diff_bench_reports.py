@@ -5,13 +5,21 @@ import subprocess
 import sys
 from pathlib import Path
 
-from acg.bench import run_all_fixtures_bench, run_sketch_bench
+from acg.bench import (
+    run_all_fixtures_bench,
+    run_all_fixtures_embedding_bench,
+    run_sketch_bench,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _report() -> dict:
-    return {**run_sketch_bench(), "all_fixtures": run_all_fixtures_bench()}
+    return {
+        **run_sketch_bench(),
+        "all_fixtures": run_all_fixtures_bench(),
+        "all_fixtures_hybrid_embedding": run_all_fixtures_embedding_bench(),
+    }
 
 
 def test_diff_bench_reports_no_drift(tmp_path: Path) -> None:

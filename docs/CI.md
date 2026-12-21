@@ -10,7 +10,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on `main`, p
 | `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |
 | `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |
 | `acg bench` | Default-tier recall gates; artifact `bench-ci-report.json` uploaded |
-| `eval/check_bench_report.py` | CI bench JSON recall must match `published_metrics.json` |
+| `eval/check_bench_report.py` | Bench JSON FTS + `all_fixtures_hybrid_embedding` vs `published_metrics.json` |
 | Job `bench-scale` (main/tags) | `acg bench --include-scale` vs `published_metrics_scale.json` |
 | `eval/diff_bench_reports.py` | Manual: diff two downloaded `acg-bench-report` artifacts between releases |
 | `export-discover` + `validate_discover_summary.py` | Sketch portable summary |

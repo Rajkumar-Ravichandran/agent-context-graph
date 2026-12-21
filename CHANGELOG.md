@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.14] — 2026-12-21
+
+`acg bench` JSON includes `all_fixtures_hybrid_embedding`; CI `check_bench_report.py` gates `fixtures_hybrid_embedding` recalls (and scale hybrid when `--include-scale`).
+
 ## [0.3.13] — 2026-12-21
 
 `eval/check_bench_report.py` — CI and `ci_smoke.sh` compare `bench-ci-report.json` to `published_metrics.json` (Phase W).

@@ -149,13 +149,15 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"{row['provider_id']}: {row['description']}")
             return 0
         if args.command == "bench":
-            from .bench import run_all_fixtures_bench
+            from .bench import run_all_fixtures_bench, run_all_fixtures_embedding_bench
 
             if args.db is None:
+                include_scale = args.include_scale
                 result = {
                     **run_sketch_bench(),
-                    "all_fixtures": run_all_fixtures_bench(
-                        include_scale=args.include_scale,
+                    "all_fixtures": run_all_fixtures_bench(include_scale=include_scale),
+                    "all_fixtures_hybrid_embedding": run_all_fixtures_embedding_bench(
+                        include_scale=include_scale,
                     ),
                 }
             else:

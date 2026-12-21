@@ -23,6 +23,13 @@ def diff(baseline: dict, candidate: dict) -> dict[str, dict]:
         c = cand_fx.get(fixture_id, {}).get("recall_at_gold")
         if b != c:
             changes[fixture_id] = {"baseline": b, "candidate": c}
+    hybrid_b = _fixtures(baseline.get("all_fixtures_hybrid_embedding", {}))
+    hybrid_c = _fixtures(candidate.get("all_fixtures_hybrid_embedding", {}))
+    for fixture_id in sorted(set(hybrid_b) | set(hybrid_c)):
+        b = hybrid_b.get(fixture_id, {}).get("recall_at_gold")
+        c = hybrid_c.get(fixture_id, {}).get("recall_at_gold")
+        if b != c:
+            changes[f"hybrid:{fixture_id}"] = {"baseline": b, "candidate": c}
     sketch_b = baseline.get("with_embedding", {}).get("recall_at_gold")
     sketch_c = candidate.get("with_embedding", {}).get("recall_at_gold")
     if sketch_b != sketch_c:

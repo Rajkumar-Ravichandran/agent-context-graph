@@ -156,6 +156,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | Y | RELEASE_v0.3.13, GitHub release, hub index refresh, version pytest |
 | 2026-12-21 | Z | diff_bench_reports.py for cross-tag artifact compare |
 | 2026-12-21 | Z | publish workflow tag-triggered wheel dry-run + build_wheel_smoke.sh |
+| 2026-12-21 | AA | all_fixtures_hybrid_embedding in bench JSON + CI checker (v0.3.14) |
+| 2026-12-21 | AB | EMBEDDINGS.md / CI.md hybrid published-metrics gates |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -271,6 +273,18 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] `eval/diff_bench_reports.py` for comparing downloaded CI bench artifacts between tags
 - [x] `scripts/build_wheel_smoke.sh` local parity with tag build job
 
-## Phase AA — Continuous improvement `[ongoing]`
+## Phase AA — Hybrid embedding bench parity `[x]`
 
-- [ ] Benchmark `fixtures_hybrid_embedding` rows in `check_bench_report.py` when CLI emits full embedding bench JSON
+- [x] `acg bench` emits `all_fixtures_hybrid_embedding`; `check_bench_report.py` vs `fixtures_hybrid_embedding` (+ scale hybrid)
+
+## Phase AB — Docs parity `[x]`
+
+- [x] Hybrid embedding bench gates documented in `docs/EMBEDDINGS.md` + `docs/CI.md`
+
+## Phase AC — Hub refresh `[x]`
+
+- [x] Portfolio hub index/EVAL_STACK v0.3.14 hybrid bench gate (local `github-portfolio/`)
+
+## Phase AD — Continuous improvement `[ongoing]`
+
+- [ ] Optional: `acg bench --json-only-fts` flag if maintainers need faster local runs without hybrid pass
