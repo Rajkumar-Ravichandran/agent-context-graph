@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.78] — 2026-12-21
+
+MCP bench hybrid context parity — [RELEASE_v0.3.78.md](docs/RELEASE_v0.3.78.md).
+
 ## [0.3.77] — 2026-12-21
 
 Bench hybrid HTTP context + policy-case coverage — [RELEASE_v0.3.77.md](docs/RELEASE_v0.3.77.md).

@@ -14,12 +14,9 @@ from acg.http_server import run_http
 from acg.ingest import ingest_jsonl
 from acg.store import GraphStore
 
-ROOT = Path(__file__).resolve().parents[1]
+from bench_hybrid_cases import BENCH_HYBRID_HTTP_CASES
 
-BENCH_HYBRID_CASES = [
-    pytest.param("model-governance-ladder", 18850, id="model-governance-ladder"),
-    pytest.param("api-deprecation-ladder", 18851, id="api-deprecation-ladder"),
-]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _fixture(fixture_id: str) -> dict:
@@ -34,7 +31,7 @@ def _get(port: int, path: str) -> dict:
         return json.loads(resp.read().decode())
 
 
-@pytest.mark.parametrize("fixture_id,port", BENCH_HYBRID_CASES)
+@pytest.mark.parametrize("fixture_id,port", BENCH_HYBRID_HTTP_CASES)
 def test_http_hybrid_context_on_bench_matches_build_context(
     tmp_path: Path,
     fixture_id: str,
