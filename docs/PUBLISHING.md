@@ -14,7 +14,7 @@ Wheel/sdist includes packaged `benchmark_manifest.json` and `discover_profiles.j
 
 Every **`v*` tag push** runs the [publish workflow](../.github/workflows/publish.yml) **build** job: `python -m build`, `twine check`, and packaged-data pytest — no secrets required (dry-run).
 
-To upload wheels, run **Publish** via `workflow_dispatch` after a green tag build, with repository secrets:
+To upload wheels, run **Publish** via `workflow_dispatch` with input **upload** enabled, after a green tag build, with repository secrets:
 
 - `PYPI_API_TOKEN` — upload to PyPI
 - `TEST_PYPI_API_TOKEN` — optional dry-run on TestPyPI when the workflow input `testpypi` is true

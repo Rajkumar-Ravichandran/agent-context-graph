@@ -6,6 +6,10 @@ on:
       - "v*"
   workflow_dispatch:
     inputs:
+      upload:
+        description: Upload wheels after build (requires PyPI/TestPyPI secrets)
+        type: boolean
+        default: false
       testpypi:
         description: Upload to TestPyPI instead of PyPI
         type: boolean
@@ -33,7 +37,7 @@ jobs:
           path: dist/
 
   upload:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.upload
     needs: build
     runs-on: ubuntu-latest
     environment: ${{ inputs.testpypi && 'testpypi' || 'pypi' }}
