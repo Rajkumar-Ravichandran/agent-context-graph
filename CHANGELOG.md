@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `check_published_metrics_files.py` — fixture ids must match `manifest.json` per tier file.
+
+### Added
+
+- `test_primitives_doc.py` — PRIMITIVES.md cited regression tests exist.
+
 ## [0.3.23] — 2026-12-21
 
 Temporal/primitives gates + stricter default `published_metrics.json` hybrid shape in `check_published_metrics_files` — [RELEASE_v0.3.23.md](docs/RELEASE_v0.3.23.md).

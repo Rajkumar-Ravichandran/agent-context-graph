@@ -15,9 +15,38 @@ DEFAULT_FILES = (
     ROOT / "data" / "benchmarks" / "published_metrics_props.json",
 )
 REQUIRED_TOP = ("schema_version", "min_recall_at_gold", "fixtures")
+MANIFEST = ROOT / "data" / "benchmarks" / "manifest.json"
+TIER_BY_FILENAME = {
+    "published_metrics.json": "default",
+    "published_metrics_scale.json": "scale",
+    "published_metrics_props.json": "props_embedding",
+}
 
 
-def check_file(path: Path) -> list[str]:
+def manifest_fixture_ids_by_tier() -> dict[str, set[str]]:
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    tiers: dict[str, set[str]] = {
+        "default": set(),
+        "scale": set(),
+        "props_embedding": set(),
+    }
+    for fixture in data.get("fixtures", []):
+        if not isinstance(fixture, dict):
+            continue
+        fixture_id = fixture.get("id")
+        if not fixture_id:
+            continue
+        tier = fixture.get("tier")
+        if tier == "scale":
+            tiers["scale"].add(fixture_id)
+        elif tier == "props_embedding":
+            tiers["props_embedding"].add(fixture_id)
+        else:
+            tiers["default"].add(fixture_id)
+    return tiers
+
+
+def check_file(path: Path, *, manifest_ids: dict[str, set[str]] | None = None) -> list[str]:
     errors: list[str] = []
     if not path.is_file():
         return [f"missing file: {path.relative_to(ROOT)}"]
@@ -74,6 +103,20 @@ def check_file(path: Path) -> list[str]:
             errors.append(f"{path.name}: missing sketch_with_embedding object")
         elif sketch_emb.get("use_embedding") is not True:
             errors.append(f"{path.name}: sketch_with_embedding must set use_embedding true")
+    tier_key = TIER_BY_FILENAME.get(path.name)
+    if (
+        tier_key
+        and manifest_ids is not None
+        and isinstance(fixtures, dict)
+        and MANIFEST.is_file()
+    ):
+        expected = manifest_ids.get(tier_key, set())
+        found = set(fixtures)
+        if found != expected:
+            errors.append(
+                f"{path.name}: fixture ids {sorted(found)} != "
+                f"manifest {tier_key} tier {sorted(expected)}"
+            )
     return errors
 
 
@@ -88,8 +131,9 @@ def main() -> int:
     args = parser.parse_args()
     paths = list(args.paths) if args.paths else list(DEFAULT_FILES)
     errors: list[str] = []
+    manifest_ids = manifest_fixture_ids_by_tier() if MANIFEST.is_file() else None
     for path in paths:
-        errors.extend(check_file(path))
+        errors.extend(check_file(path, manifest_ids=manifest_ids))
     if errors:
         print(json.dumps({"status": "error", "errors": errors}), file=sys.stderr)
         return 1
