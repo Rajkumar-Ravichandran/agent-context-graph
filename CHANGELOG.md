@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.55] — 2026-12-21
+
+Scale `synthetic-hub-120`; 51-task portfolio; MCP.md parity test — [RELEASE_v0.3.55.md](docs/RELEASE_v0.3.55.md).
+
 ## [0.3.54] — 2026-12-21
 
 Sixteenth fixture `privacy-audit-ladder`; 48-task portfolio; CI baselines tier checker — [RELEASE_v0.3.54.md](docs/RELEASE_v0.3.54.md).

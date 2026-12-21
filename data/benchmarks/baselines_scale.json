@@ -4,6 +4,7 @@
   "fixtures": {
     "synthetic-hub-60": 1.0,
     "synthetic-hub-80": 1.0,
-    "synthetic-hub-100": 1.0
+    "synthetic-hub-100": 1.0,
+    "synthetic-hub-120": 1.0
   }
 }

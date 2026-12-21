@@ -30,6 +30,10 @@ def _props_fixture_ids(manifest: dict) -> set[str]:
     }
 
 
+def _scale_fixture_ids(manifest: dict) -> set[str]:
+    return {f["id"] for f in manifest["fixtures"] if f.get("tier") == "scale"}
+
+
 def _slim(row: dict) -> dict:
     return {
         "gold_count": row["gold_count"],
@@ -93,7 +97,7 @@ def main() -> int:
     if args.include_scale:
         scale_ft = run_all_fixtures_bench(include_scale=True)
         scale_emb = run_all_fixtures_embedding_bench(include_scale=True)
-        scale_ids = {"synthetic-hub-60", "synthetic-hub-80", "synthetic-hub-100"}
+        scale_ids = _scale_fixture_ids(manifest)
         scale_payload = {
             "schema_version": 1,
             "published_at": date.today().isoformat(),

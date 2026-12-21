@@ -4,16 +4,16 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.54**)
+## Current snapshot (**v0.3.55**)
 
 | Area | Evidence |
 |------|----------|
 | Bench recall | **12** default fixtures (+ scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **48** tasks (16 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **51** tasks (17 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **124+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **125+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -262,6 +262,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | DQ | **v0.3.53** baselines checker release |
 | 2026-12-21 | DR | Bench `privacy-audit-ladder` → **48-task** portfolio |
 | 2026-12-21 | DS | **v0.3.54** + CI `check_baselines_tiers` |
+| 2026-12-21 | DT | Scale `synthetic-hub-120` → **51-task** portfolio; MCP.md parity test |
+| 2026-12-21 | DU | **v0.3.55** scale ladder release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -735,12 +737,20 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship DR under **v0.3.54** tag; `check_baselines_tiers.py` in CI + `ci_smoke`
 
+## Phase DT — Scale hub-120 + MCP doc gate `[x]`
+
+- [x] `synthetic-hub-120` scale bench + discover profile; manifest-driven scale metrics refresh; `test_mcp_md_parity.py`
+
+## Phase DU — Release v0.3.55 `[x]`
+
+- [x] Ship DT under **v0.3.55** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
 - [x] Bench scale tier represented in discover portfolio (`synthetic-hub-60` + `synthetic-hub-100`)
-- [x] Discover profiles bijection with full bench manifest (16/16 fixtures)
-- [x] Scale ladder extended (`synthetic-hub-80`) in bench + discover
+- [x] Discover profiles bijection with full bench manifest (17/17 fixtures)
+- [x] Scale ladder extended (`synthetic-hub-80`, `synthetic-hub-120`) in bench + discover
 - [x] Temporal reads exposed on HTTP (review-grade primitive depth)
 - [x] Default-tier `release-train` bench + portfolio eval expansion
 - [x] Portable bundle restores temporal ledger (events + revisions)
@@ -761,4 +771,6 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Hybrid embedding recall gated by same `baselines*.json` floors (`test_bench_baselines_hybrid.py`)
 - [x] MCP `contextgraph_temporal_summary` parity test
 - [x] `check_baselines_tiers.py` gates all `baselines*.json` without pytest
+- [x] Scale tier `synthetic-hub-120` + manifest-driven `refresh_published_metrics` scale ids
+- [x] MCP.md tool ↔ pytest parity gate
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)
