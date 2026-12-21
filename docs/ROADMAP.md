@@ -349,9 +349,9 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] `test_openapi.py`; `eval_spine_checks.sh` (naming + discover upstream without bench)
 
-## Phase AU — Release `[~]`
+## Phase AU — Release `[x]`
 
-- [~] **v0.3.17** tag — eval spine consolidation (CHANGELOG + version bump)
+- [x] **v0.3.17** — eval spine consolidation; triple tag workflows green
 
 ## Phase AV — Continuous improvement `[ongoing]`
 
