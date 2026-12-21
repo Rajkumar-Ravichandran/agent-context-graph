@@ -1,0 +1,4 @@
+# One forbidden substring per line (case-insensitive). Comments start with #.
+HydraDB
+hydradb
+Hydra DB

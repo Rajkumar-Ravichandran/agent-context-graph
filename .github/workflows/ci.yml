@@ -15,6 +15,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - run: pytest -q
+      - run: python eval/check_forbidden_naming.py
       - run: acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
       - run: acg bench | tee bench-ci-report.json
       - uses: actions/upload-artifact@v4

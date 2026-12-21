@@ -18,3 +18,5 @@ Large-scale **graph-shaped agent memory** products emphasize object-storage dura
 | Vendor hackathons / ecosystem | Open-source positioning + custom primitives |
 
 Primitive names (decisions, traces, docs, memories) reflect common agent-context vocabulary; storage and code here are independent.
+
+Naming policy: forbidden vendor product strings are listed in [`data/policy/forbidden_terms.txt`](../data/policy/forbidden_terms.txt) and enforced by `eval/check_forbidden_naming.py` in CI.

@@ -146,6 +146,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | P | Scale tier hub-60/100 + 21-task portfolio discover |
 | 2026-12-21 | Q | Discover/manifest parity, scale published metrics, hub docs |
 | 2026-12-21 | R | CI check_discover_portfolio_golden.py drift gate |
+| 2026-12-21 | S | Hub sync docs, trend row helper, forbidden naming CI gate |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -221,6 +222,11 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] `eval/check_discover_portfolio_golden.py` in CI (portfolio summary must match generator)
 
-## Phase S — Continuous improvement `[ongoing]`
+## Phase S — Hub & naming policy `[x]`
 
-- [ ] Periodic hub trend scan row when new ACG milestone ships (github-portfolio)
+- [x] `docs/HUB_SYNC.md` + `scripts/print_hub_trend_row.py`; portfolio index/ledger updated (v0.3.10+)
+- [x] `eval/check_forbidden_naming.py` + `data/policy/forbidden_terms.txt` in CI
+
+## Phase T — Continuous improvement `[ongoing]`
+
+- [ ] Release notes / tagged GitHub release summarizing phases A–S
