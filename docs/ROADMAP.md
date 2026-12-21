@@ -11,7 +11,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Bench recall | 7 default fixtures (+ scale tier); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`eval/check_bench_report.py`](../eval/check_bench_report.py) in CI |
 | Optional hybrid BYO | `props-supplied-v1` provider ([EMBEDDINGS.md](EMBEDDINGS.md)); default bench uses `acg-hash-v1` |
 | Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **53+** pytest ([CI.md](CI.md)) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **54+** pytest ([CI.md](CI.md)) |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase AV below.
