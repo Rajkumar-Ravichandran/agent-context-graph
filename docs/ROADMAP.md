@@ -155,6 +155,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | X | bench-scale CI job + --include-scale report checker |
 | 2026-12-21 | Y | RELEASE_v0.3.13, GitHub release, hub index refresh, version pytest |
 | 2026-12-21 | Z | diff_bench_reports.py for cross-tag artifact compare |
+| 2026-12-21 | Z | publish workflow tag-triggered wheel dry-run + build_wheel_smoke.sh |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -264,7 +265,12 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] Portfolio hub `PORTFOLIO_INDEX.md` / `EVAL_STACK.md` → v0.3.13; trend ledger row
 - [x] `test_version_parity.py` guards `acg.__version__` vs `pyproject.toml`
 
-## Phase Z — Continuous improvement `[ongoing]`
+## Phase Z — Distribution verification `[x]`
 
-- [ ] PyPI publish dry-run on release tags (optional; needs repository secrets)
+- [x] `publish` workflow `v*` tag build job (`twine check` + wheel package-data pytest; upload optional via secrets)
 - [x] `eval/diff_bench_reports.py` for comparing downloaded CI bench artifacts between tags
+- [x] `scripts/build_wheel_smoke.sh` local parity with tag build job
+
+## Phase AA — Continuous improvement `[ongoing]`
+
+- [ ] Benchmark `fixtures_hybrid_embedding` rows in `check_bench_report.py` when CLI emits full embedding bench JSON

@@ -3,7 +3,7 @@
 **Recommended:** install from a release tag or `main`:
 
 ```bash
-pip install "agent-context-graph @ git+https://github.com/Rajkumar-Ravichandran/agent-context-graph@v0.3.11"
+pip install "agent-context-graph @ git+https://github.com/Rajkumar-Ravichandran/agent-context-graph@v0.3.13"
 # dev:
 pip install -e ".[dev]"   # from a clone
 ```
@@ -12,17 +12,18 @@ Wheel/sdist includes packaged `benchmark_manifest.json` and `discover_profiles.j
 
 ## PyPI (optional, maintainer)
 
-CI does not auto-publish. Maintainers may run the **Publish** workflow (`workflow_dispatch`) after a green `v*` tag build, with repository secrets:
+Every **`v*` tag push** runs the [publish workflow](../.github/workflows/publish.yml) **build** job: `python -m build`, `twine check`, and packaged-data pytest — no secrets required (dry-run).
+
+To upload wheels, run **Publish** via `workflow_dispatch` after a green tag build, with repository secrets:
 
 - `PYPI_API_TOKEN` — upload to PyPI
 - `TEST_PYPI_API_TOKEN` — optional dry-run on TestPyPI when the workflow input `testpypi` is true
 
-Local build smoke:
+Local build smoke (same gates as tag build job):
 
 ```bash
 pip install build twine
-python -m build
-twine check dist/*
+./scripts/build_wheel_smoke.sh
 ```
 
 Bump `version` in `pyproject.toml`, tag (`git tag v0.3.x`), push tag, then dispatch publish after `./scripts/ci_smoke.sh` passes.

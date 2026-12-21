@@ -28,4 +28,9 @@ Scale-tier benches (optional): `ACG_BENCH_INCLUDE_SCALE=1 pytest tests/test_scal
 
 ## Status
 
-Latest `main` pushes should show green **ci** checks before tagging releases ([`docs/RELEASE_v0.3.11.md`](RELEASE_v0.3.11.md)).
+| Workflow | Trigger | Purpose |
+|----------|---------|---------|
+| `ci` | `main`, PRs, `v*` tags | Tests, bench parity, discover gates |
+| `publish` | `v*` tags (+ manual upload) | `build` + `twine check` on every tag; PyPI upload only on `workflow_dispatch` |
+
+Latest `main` pushes should show green **ci** before tagging ([`docs/RELEASE_v0.3.13.md`](RELEASE_v0.3.13.md)).
