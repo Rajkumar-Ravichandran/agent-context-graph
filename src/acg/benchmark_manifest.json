@@ -38,6 +38,19 @@
         "function:rate-limit",
         "doc:tenant-a-runbook"
       ]
+    },
+    {
+      "id": "service-mesh",
+      "path": "examples/benchmark/service-mesh.jsonl",
+      "namespace": "mesh",
+      "task": "checkout latency observability trace",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:checkout-api",
+        "trace:checkout-latency-2025-12",
+        "decision:checkout-slo",
+        "doc:checkout-observability"
+      ]
     }
   ]
 }

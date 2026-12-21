@@ -135,6 +135,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | I | `data/benchmarks/manifest.json`, CI `acg bench`, MCP hybrid_embedding |
 | 2026-12-21 | I+ | `validate_discover_summary.py`, OpenAPI bearer; portfolio doc PRs (#62, …) |
 | 2026-12-21 | I done | Provider registry + namespace isolation test; Phase F–I checklist complete |
+| 2026-12-21 | J | service-mesh bench, baselines.json, TraceBench sketch golden test, KGA row builder |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -159,7 +160,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 ## Phase J — Continuous improvement `[ongoing]`
 
 - [x] Third bench fixture `multi-tenant` (namespace isolation in one DB)
-- [ ] Larger graph fixtures + recall regression baselines in CI
-- [ ] Portfolio hub spotlight row + profile README cross-link
-- [ ] Optional `eval/build_acg_discover_summary.py` alias in KGA (mirror other discover builders)
-- [ ] Deeper TraceBench scenarios consuming live `export-discover` outputs
+- [x] `service-mesh` larger fixture + `data/benchmarks/baselines.json` regression gate
+- [x] Portfolio hub companion row + profile README ACG spotlight
+- [x] KGA `eval/build_acg_discover_summary.py` + `ACG_DISCOVER_CI.md` builder path
+- [x] Golden TraceBench sketch parity (`fixtures/tracebench/summary-sketch-golden.json`, optional `tracebench` CLI gate)
+- [ ] Live multi-fixture discover export profiles (decision-chain / service-mesh summaries)

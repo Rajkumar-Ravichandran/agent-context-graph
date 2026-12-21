@@ -1,0 +1,17 @@
+{"record_type": "node", "id": "entity:checkout-api", "kind": "entity", "label": "Checkout API", "props": {"tier": "critical"}, "namespace": "mesh"}
+{"record_type": "node", "id": "entity:recommendations", "kind": "entity", "label": "Recommendations API", "props": {"tier": "standard"}, "namespace": "mesh"}
+{"record_type": "node", "id": "entity:inventory-api", "kind": "entity", "label": "Inventory API", "props": {}, "namespace": "mesh"}
+{"record_type": "node", "id": "entity:hr-portal", "kind": "entity", "label": "HR portal", "props": {}, "namespace": "mesh"}
+{"record_type": "node", "id": "trace:checkout-latency-2025-12", "kind": "trace", "label": "checkout latency trace December", "props": {"p99_ms": 420}, "namespace": "mesh"}
+{"record_type": "node", "id": "trace:inventory-sync", "kind": "trace", "label": "inventory nightly sync trace", "props": {}, "namespace": "mesh"}
+{"record_type": "node", "id": "decision:checkout-slo", "kind": "decision", "label": "Checkout p99 latency under 500ms", "props": {"status": "active"}, "namespace": "mesh", "valid_from": "2025-09-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:hr-sso", "kind": "decision", "label": "Require SSO on HR portal", "props": {"status": "active"}, "namespace": "mesh"}
+{"record_type": "node", "id": "doc:checkout-observability", "kind": "doc", "label": "Checkout observability runbook", "props": {"path": "docs/checkout-obs.md"}, "namespace": "mesh"}
+{"record_type": "node", "id": "doc:hr-policy", "kind": "doc", "label": "HR access policy", "props": {}, "namespace": "mesh"}
+{"record_type": "node", "id": "memory:oncall-payments", "kind": "memory", "label": "Payments oncall rotation", "props": {}, "namespace": "mesh"}
+{"record_type": "node", "id": "knowledge:mesh-standards", "kind": "knowledge", "label": "Service mesh standards", "props": {}, "namespace": "mesh"}
+{"record_type": "edge", "id": "informed:checkout-slo", "src_id": "decision:checkout-slo", "dst_id": "trace:checkout-latency-2025-12", "rel_type": "INFORMED_BY", "namespace": "mesh"}
+{"record_type": "edge", "id": "doc:checkout-slo", "src_id": "doc:checkout-observability", "dst_id": "decision:checkout-slo", "rel_type": "DOCUMENTS", "namespace": "mesh"}
+{"record_type": "edge", "id": "owns:checkout", "src_id": "memory:oncall-payments", "dst_id": "entity:checkout-api", "rel_type": "OWNS", "namespace": "mesh"}
+{"record_type": "edge", "id": "calls:reco-inventory", "src_id": "entity:recommendations", "dst_id": "entity:inventory-api", "rel_type": "CALLS", "namespace": "mesh"}
+{"record_type": "edge", "id": "doc:hr", "src_id": "doc:hr-policy", "dst_id": "decision:hr-sso", "rel_type": "DOCUMENTS", "namespace": "mesh"}

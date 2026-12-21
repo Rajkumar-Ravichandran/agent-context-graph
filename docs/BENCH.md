@@ -20,7 +20,7 @@ Fixture: `examples/sketch/nodes.jsonl` · task: `payments auth middleware` · de
 
 Gold IDs: `function:auth-middleware`, `service:checkout-api`, `team:payments`.
 
-Gate in CI: `tests/bench/` requires recall ≥ 0.66 per fixture.
+Gate in CI: `pytest` (`test_bench_manifest.py`, `test_bench_baselines.py`) requires recall ≥ `min_recall_at_gold` (0.66) and frozen floors in [`data/benchmarks/baselines.json`](../data/benchmarks/baselines.json).
 
 ## `multi-tenant` fixture
 
@@ -33,3 +33,7 @@ acg bench   # includes all_fixtures.decision-chain
 ```
 
 Task: `rollback oncall api gateway` · namespace: `bench` · gold: decision, doc, entity nodes.
+
+## `service-mesh` fixture
+
+~12 nodes with distractors (HR, inventory, unrelated traces). Task: `checkout latency observability trace` · **recall@gold = 1.0** (4/4) as of 2026-12-21.
