@@ -96,6 +96,7 @@
     },
     {
       "fixture_id": "auth-middleware-props-supplied",
+      "portfolio_namespace": "demo-props-supplied",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",
         "case_id": "auth-middleware-props-blast",

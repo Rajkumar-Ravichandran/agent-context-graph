@@ -31,3 +31,14 @@ def test_portfolio_namespace_isolates_synth_graphs() -> None:
     assert n40["props"].get("seed") == 40
     assert n60["props"].get("seed") == 60
     assert n100["props"].get("seed") == 100
+
+
+def test_props_supplied_profile_isolated_from_sketch_namespace() -> None:
+    db = Path(tempfile.mkdtemp()) / "props-ns.db"
+    summary_from_portfolio_db(db, run_id="acg-portfolio-v1")
+    store = GraphStore(db)
+    sketch = store.get_node("demo", "function:auth-middleware")
+    props = store.get_node("demo-props-supplied", "function:auth-middleware")
+    assert sketch is not None
+    assert props is not None
+    assert "_acg_embedding" in props.get("props", {})

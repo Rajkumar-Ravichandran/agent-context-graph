@@ -1,6 +1,6 @@
 # Portfolio upstream parity
 
-When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **30** from ten profiles × three tasks each: seven default benches + `auth-middleware-props-supplied` + scale `synthetic-hub-60` + `synthetic-hub-100`). Scale fixtures that share bench `namespace` with smaller siblings use optional **`portfolio_namespace`** on the profile so ingest does not clobber the portfolio DB ([`discover_export.py`](../src/acg/discover_export.py)).
+When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **30** from ten profiles × three tasks each: seven default benches + `auth-middleware-props-supplied` + scale `synthetic-hub-60` + `synthetic-hub-100`). Scale fixtures and the **props_embedding** profile that share a bench `namespace` with siblings use **`portfolio_namespace`** on the profile so ingest does not clobber the portfolio DB ([`discover_export.py`](../src/acg/discover_export.py)).
 
 ## Checklist
 

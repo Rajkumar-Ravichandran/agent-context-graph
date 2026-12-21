@@ -151,6 +151,8 @@ def main() -> int:
             if fid not in hybrid_scale:
                 errors.append(f"scale profile {fid!r} missing from published_metrics_scale hybrids")
         elif fid in props_ids:
+            if not profile.get("portfolio_namespace"):
+                errors.append(f"props profile {fid!r} requires portfolio_namespace")
             if fid not in published_props:
                 errors.append(f"props profile {fid!r} missing from published_metrics_props.json")
             if fid not in hybrid_props:

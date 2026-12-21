@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.34] — 2026-12-21
+
+Props discover profile `portfolio_namespace` isolation — [RELEASE_v0.3.34.md](docs/RELEASE_v0.3.34.md).
+
 ## [0.3.33] — 2026-12-21
 
 Manifest ↔ discover bijection gate, min_recall spine parity, HTTP FTS fusion parity — [RELEASE_v0.3.33.md](docs/RELEASE_v0.3.33.md).
