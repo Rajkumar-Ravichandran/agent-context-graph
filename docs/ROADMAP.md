@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.35**)
+## Current snapshot (**v0.3.36**)
 
 | Area | Evidence |
 |------|----------|
@@ -12,8 +12,8 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
 | Discover portfolio | **30** tasks; discover profiles **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP + MCP `hybrid_embedding`) — [PRIMITIVES.md](PRIMITIVES.md) |
-| Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **96+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
+| Access | HTTP `/v1/{search,traverse,context,node}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **100+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -224,6 +224,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | CD | **v0.3.34** props namespace release |
 | 2026-12-21 | CE | TraceBench full JSON parity gate; HTTP `/v1/node` primitive test |
 | 2026-12-21 | CF | **v0.3.35** upstream byte parity release |
+| 2026-12-21 | CG | HTTP search/traverse parity; OpenAPI/README version gates |
+| 2026-12-21 | CH | **v0.3.36** HTTP + doc parity release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -543,6 +545,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase CF — Release v0.3.35 `[x]`
 
 - [x] Ship CE under **v0.3.35** tag
+
+## Phase CG — HTTP surface parity `[x]`
+
+- [x] `test_http_search_traverse.py`; OpenAPI/README version parity; golden `acg_verified` gate
+
+## Phase CH — Release v0.3.36 `[x]`
+
+- [x] Ship CG under **v0.3.36** tag
 
 ## Phase AY+ — Continuous improvement `[ongoing]`
 

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.36] — 2026-12-21
+
+HTTP search/traverse parity, OpenAPI/README version gates, golden verify flags — [RELEASE_v0.3.36.md](docs/RELEASE_v0.3.36.md).
+
 ## [0.3.35] — 2026-12-21
 
 TraceBench portfolio golden full JSON parity gate + HTTP `/v1/node` tests — [RELEASE_v0.3.35.md](docs/RELEASE_v0.3.35.md).

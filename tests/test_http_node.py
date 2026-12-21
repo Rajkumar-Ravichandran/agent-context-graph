@@ -34,9 +34,3 @@ def test_http_v1_node_returns_store_node(tmp_path: Path) -> None:
     body = _get(port, "/v1/node?namespace=demo&id=function:auth-middleware")
     assert body["node"]["id"] == "function:auth-middleware"
     assert body["node"]["namespace"] == "demo"
-
-
-def test_openapi_documents_http_routes() -> None:
-    text = (ROOT / "docs" / "openapi.yaml").read_text(encoding="utf-8")
-    for path in ("/health", "/v1/search", "/v1/traverse", "/v1/context", "/v1/node"):
-        assert path in text

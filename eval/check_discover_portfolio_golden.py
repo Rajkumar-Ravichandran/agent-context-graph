@@ -24,6 +24,18 @@ def main() -> int:
         return 2
     golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
     if live == golden:
+        if not live.get("acg_verified"):
+            print(
+                json.dumps({"status": "error", "error": "live portfolio export acg_verified is false"}),
+                file=sys.stderr,
+            )
+            return 1
+        if live.get("summary", {}).get("failed_tasks", 1) != 0:
+            print(
+                json.dumps({"status": "error", "error": "live portfolio export has failed_tasks"}),
+                file=sys.stderr,
+            )
+            return 1
         print(json.dumps({"status": "ok", "path": str(GOLDEN), "tasks": live["summary"]["total_tasks"]}))
         return 0
     print(
