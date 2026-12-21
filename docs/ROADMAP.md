@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.66**)
+## Current snapshot (**v0.3.67**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **75** tasks (25 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **127+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **128+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -286,6 +286,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | EO | **v0.3.65** model governance fixture release |
 | 2026-12-21 | EP | Scale `synthetic-hub-160` → **75-task** portfolio |
 | 2026-12-21 | EQ | **v0.3.66** scale hub-160 release |
+| 2026-12-21 | ER | Scale PRESETS ↔ manifest gate (`check_synthetic_scale_presets.py`) |
+| 2026-12-21 | ES | **v0.3.67** scale generator parity release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -855,6 +857,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship EP under **v0.3.66** tag
 
+## Phase ER — Scale PRESETS manifest gate `[x]`
+
+- [x] `check_synthetic_scale_presets.py` on `hub-60`…`hub-160` + JSONL generator parity
+
+## Phase ES — Release v0.3.67 `[x]`
+
+- [x] Ship ER under **v0.3.67** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -893,4 +903,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Full decision-policy portfolio temporal gate (all decision `need_graph` profiles incl. release-train + scale hubs)
 - [x] Twenty-first manifest fixture / seventeenth default-tier `vendor-review-ladder` (vendor security eval slice)
 - [x] Twenty-second manifest fixture / eighteenth default-tier `model-governance-ladder` (ML governance eval slice)
+- [x] Scale synthetic PRESETS ↔ manifest bijection + stale JSONL detector in CI
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

@@ -6,13 +6,14 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 
 | Step | Purpose |
 |------|---------|
-| `pytest -q` | Unit/integration tests (127+), bench manifests, discover golden, naming policy |
+| `pytest -q` | Unit/integration tests (128+), bench manifests, discover golden, naming policy |
 | `python eval/check_published_metrics_files.py` | All three `published_metrics*.json` parse + required keys |
 | `python eval/check_baselines_tiers.py` | `baselines*.json` bijection with manifest tiers |
 | `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |
 | `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |
 | `eval/check_manifest_fixtures_validate.py` | All manifest bench JSONL strict validation |
 | `eval/check_manifest_policy_temporal.py` | Decision-policy `valid_from` + as-of ingest gate |
+| `eval/check_synthetic_scale_presets.py` | Scale synthetic manifest ↔ `hub-*` PRESETS bijection |
 | `acg bench` | Default-tier recall gates; artifact `bench-ci-report.json` uploaded |
 | `eval/check_bench_report.py` | Bench JSON FTS + `all_fixtures_hybrid_embedding` vs `published_metrics.json` |
 | Job `bench-scale` (main/tags) | `acg bench --include-scale` vs `published_metrics_scale.json` |

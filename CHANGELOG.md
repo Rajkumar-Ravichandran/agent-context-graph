@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.67] — 2026-12-21
+
+Scale synthetic PRESETS ↔ manifest CI gate — [RELEASE_v0.3.67.md](docs/RELEASE_v0.3.67.md).
+
 ## [0.3.66] — 2026-12-21
 
 Scale `synthetic-hub-160`; 75-task discover portfolio — [RELEASE_v0.3.66.md](docs/RELEASE_v0.3.66.md).

@@ -8,6 +8,7 @@ python eval/check_published_metrics_files.py
 python eval/check_baselines_tiers.py
 python eval/check_manifest_fixtures_validate.py
 python eval/check_manifest_policy_temporal.py
+python eval/check_synthetic_scale_presets.py
 python eval/check_forbidden_naming.py
 python eval/check_discover_portfolio_golden.py
 python eval/check_discover_portfolio_profiles.py
