@@ -9,6 +9,8 @@ python eval/check_forbidden_naming.py
 acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
 acg bench >/tmp/acg-bench-smoke.json
 python eval/check_bench_report.py /tmp/acg-bench-smoke.json
+acg bench --include-props-embedding >/tmp/acg-bench-props-smoke.json
+python eval/check_bench_report.py /tmp/acg-bench-props-smoke.json --include-props-embedding
 acg init /tmp/acg-smoke.db
 acg ingest --db /tmp/acg-smoke.db --namespace demo --strict-edges examples/sketch/nodes.jsonl
 acg export-discover --db /tmp/acg-smoke.db --out /tmp/acg-discover-smoke.json

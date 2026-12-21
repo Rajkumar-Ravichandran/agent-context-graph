@@ -35,7 +35,7 @@ Docs: [TRACE_BENCH.md](TRACE_BENCH.md) · [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPST
 ## Release ops
 
 ```bash
-./scripts/ci_smoke.sh                 # full local CI parity (pytest + bench)
+./scripts/ci_smoke.sh                 # full local CI parity (pytest + default + props bench)
 ./scripts/eval_spine_checks.sh          # discover + naming only (fast)
 ./scripts/tag_release_checklist.sh      # on tag commit
 ./scripts/gh_verify_tag_workflows.sh    # after GitHub Actions finish

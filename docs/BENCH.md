@@ -38,11 +38,23 @@ Scale tier snapshot: [`published_metrics_scale.json`](../data/benchmarks/publish
 
 **Gates:** `min_recall_at_gold` **0.66** per fixture; pytest + CI [`eval/check_bench_report.py`](../eval/check_bench_report.py) pin live bench JSON to `published_metrics` (default **14** recall rows). Scale tier: `published_metrics_scale.json` via `acg bench --include-scale` and the `bench-scale` workflow job. Props tier: `published_metrics_props.json` (+ **2** recall rows for `auth-middleware-props-supplied`) via `bench-props`. Cross-tag diff: [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py).
 
+### Props embedding tier (`published_metrics_props.json`)
+
+| Fixture | Gold IDs | recall@gold (FTS+graph) | Nodes returned | Task |
+|---------|----------|-------------------------|----------------|------|
+| `auth-middleware-props-supplied` | 3 | **1.0** | 5 | payments auth middleware |
+
+Vectors live in JSONL `props._acg_embedding`; provider `props-supplied-v1`. See [EMBEDDINGS.md](EMBEDDINGS.md).
+
 ## Fixture notes
 
 ### `auth-middleware`
 
 Gold: `function:auth-middleware`, `service:checkout-api`, `team:payments`.
+
+### `auth-middleware-props-supplied`
+
+Same gold set as `auth-middleware` with BYO embeddings in node props (`props-supplied-v1`); gated separately in CI job `bench-props`.
 
 ### `multi-tenant`
 

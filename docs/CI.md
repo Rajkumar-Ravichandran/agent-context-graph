@@ -6,7 +6,7 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 
 | Step | Purpose |
 |------|---------|
-| `pytest -q` | Unit/integration tests (58+), bench manifests, discover golden, naming policy |
+| `pytest -q` | Unit/integration tests (61+), bench manifests, discover golden, naming policy |
 | `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |
 | `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |
 | `acg bench` | Default-tier recall gates; artifact `bench-ci-report.json` uploaded |
@@ -23,7 +23,7 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 
 ```bash
 pip install -e ".[dev]"
-./scripts/ci_smoke.sh
+`./scripts/ci_smoke.sh` (default + props bench gates)
 ./scripts/tag_release_checklist.sh   # after cutting a v* tag
 ```
 

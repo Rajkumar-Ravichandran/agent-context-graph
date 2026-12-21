@@ -49,8 +49,8 @@ Apache-2.0.
 acg bench   # sketch graph recall@gold — see docs/BENCH.md
 ```
 
-Seven default bench fixtures (+ scale tier): published recalls in [`data/benchmarks/published_metrics.json`](data/benchmarks/published_metrics.json); CI pins FTS + hybrid embedding JSON — [`docs/BENCH.md`](docs/BENCH.md), [`docs/EMBEDDINGS.md`](docs/EMBEDDINGS.md). Fast local FTS-only: `acg bench --fts-only`.
+Seven default bench fixtures (+ scale + props tiers): published recalls in [`data/benchmarks/published_metrics.json`](data/benchmarks/published_metrics.json) and [`published_metrics_props.json`](data/benchmarks/published_metrics_props.json); CI pins FTS + hybrid JSON — [`docs/BENCH.md`](docs/BENCH.md), [`docs/EMBEDDINGS.md`](docs/EMBEDDINGS.md). Fast local FTS-only: `acg bench --fts-only`.
 
 ## Status
 
-**v0.3.19** — [CHANGELOG](CHANGELOG.md) · [EVAL_SPINE](docs/EVAL_SPINE.md) · [ROADMAP](docs/ROADMAP.md). Release notes: [RELEASE_v0.3.17.md](docs/RELEASE_v0.3.17.md), [v0.3.16](docs/RELEASE_v0.3.16.md).
+**v0.3.19** — [CHANGELOG](CHANGELOG.md) · [EVAL_SPINE](docs/EVAL_SPINE.md) · [ROADMAP](docs/ROADMAP.md). Release notes: [RELEASE_v0.3.19.md](docs/RELEASE_v0.3.19.md), [v0.3.17](docs/RELEASE_v0.3.17.md).
