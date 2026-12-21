@@ -172,6 +172,6 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 ## Phase K — Portfolio upstream & scale `[ongoing]`
 
-- [ ] TraceBench `examples/acg/summary-portfolio.json` + extended `acg-discover-import` smoke
+- [~] TraceBench `examples/acg/summary-portfolio.json` ([#152](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/152))
 - [ ] Larger graph fixtures (20+ nodes) with published recall in `published_metrics.json`
 - [ ] Optional `build_acg_discover_summary.py --portfolio` in KGA after [#186](https://github.com/Rajkumar-Ravichandran/knowledge-graph-data-agent/pull/186) merges
