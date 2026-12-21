@@ -23,6 +23,7 @@ def test_scale_tier_excluded_from_default_bench() -> None:
         "synthetic-hub-180",
         "synthetic-hub-200",
         "synthetic-hub-220",
+        "synthetic-hub-240",
     }
     payload = run_all_fixtures_bench(include_scale=False)
     assert "synthetic-hub-60" not in payload["fixtures"]
@@ -41,6 +42,7 @@ def test_scale_presets_recall() -> None:
         "hub-180",
         "hub-200",
         "hub-220",
+        "hub-240",
     ):
         spec = PRESETS[preset_name]
         expected = render_jsonl(generate_rows(spec))

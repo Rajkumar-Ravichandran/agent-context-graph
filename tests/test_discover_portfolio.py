@@ -17,8 +17,8 @@ def test_portfolio_discover_matches_golden(tmp_path: Path) -> None:
     golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
     assert live == golden
     assert live["summary"]["failed_tasks"] == 0
-    assert len(live.get("fixture_need_graphs", [])) == 32
-    assert live["summary"]["total_tasks"] == 96
+    assert len(live.get("fixture_need_graphs", [])) == 33
+    assert live["summary"]["total_tasks"] == 99
 
 
 def test_portfolio_export_cli(tmp_path: Path) -> None:
