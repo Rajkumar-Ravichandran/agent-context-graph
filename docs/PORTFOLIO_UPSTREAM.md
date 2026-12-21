@@ -34,6 +34,6 @@ Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portf
 ## Tests
 
 - `tests/test_discover_portfolio.py` — golden byte parity, **36** tasks, `failed_tasks == 0`.
-- `tests/test_check_discover_portfolio_profiles.py` — manifest ↔ golden structure gate + published_metrics FTS/hybrid tier coverage per profile.
+- `tests/test_check_discover_portfolio_profiles.py` — manifest ↔ golden structure gate + published_metrics tiers + need_graph refs ⊆ fixture nodes (`tests/test_discover_need_graph_refs.py`).
 - `tests/test_discover_portfolio_namespace.py` — `portfolio_namespace` isolation for co-located synthetic hubs.
 - `tests/test_portfolio_upstream_parity.py` — runs upstream check when TraceBench summary is present on disk.

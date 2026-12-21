@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.43**)
+## Current snapshot (**v0.3.44**)
 
 | Area | Evidence |
 |------|----------|
@@ -240,6 +240,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | CU | **v0.3.42** fixture validation release |
 | 2026-12-21 | CV | Manifest `gold_ids` ⊆ fixture node ids gate |
 | 2026-12-21 | CW | **v0.3.43** gold-id spine release |
+| 2026-12-21 | CX | Discover need_graph refs ⊆ fixture nodes gate |
+| 2026-12-21 | CY | **v0.3.44** portfolio graph-ref release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -624,6 +626,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship CV under **v0.3.43** tag
 
+## Phase CX — Discover need_graph refs `[x]`
+
+- [x] `check_discover_portfolio_profiles` validates `start_id` + `required_evidence` ∈ fixture nodes; `node_ids_in_fixture_jsonl` in `acg.bench`
+
+## Phase CY — Release v0.3.44 `[x]`
+
+- [x] Ship CX under **v0.3.44** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -636,4 +646,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] MCP read tools parity-tested (search, traverse, get_node, history, as-of, context)
 - [x] All manifest bench JSONL strict-validated in CI
 - [x] Manifest `gold_ids` ⊆ fixture nodes (recall gate sanity)
+- [x] Discover need_graph `start_id` / evidence ⊆ fixture nodes
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

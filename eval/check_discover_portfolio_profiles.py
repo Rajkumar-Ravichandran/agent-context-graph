@@ -10,7 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from acg.bench import iter_manifest_fixtures, load_manifest  # noqa: E402
+from acg.bench import (  # noqa: E402
+    fixture_jsonl_path,
+    iter_manifest_fixtures,
+    load_manifest,
+    node_ids_in_fixture_jsonl,
+)
 from acg.discover_profiles import fixture_for_profile, load_discover_profiles  # noqa: E402
 
 GOLDEN = ROOT / "examples" / "discover" / "summary-portfolio.json"
@@ -169,6 +174,25 @@ def main() -> int:
                 errors.append(f"default profile {fid!r} missing from published_metrics hybrids")
         else:
             errors.append(f"profile {fid!r} fixture id not in manifest default/scale/props tiers")
+
+        need = profile.get("need_graph")
+        if isinstance(need, dict):
+            jsonl = fixture_jsonl_path(fixture, ROOT)
+            if jsonl.is_file():
+                node_ids = node_ids_in_fixture_jsonl(jsonl)
+                start_id = need.get("start_id")
+                if isinstance(start_id, str) and start_id not in node_ids:
+                    errors.append(
+                        f"profile {fid!r} need_graph.start_id {start_id!r} not in fixture nodes"
+                    )
+                evidence = need.get("required_evidence")
+                if isinstance(evidence, list):
+                    for ev in evidence:
+                        if isinstance(ev, str) and ev not in node_ids:
+                            errors.append(
+                                f"profile {fid!r} need_graph.required_evidence {ev!r} "
+                                f"not in fixture nodes"
+                            )
 
     if errors:
         print(json.dumps({"status": "error", "errors": errors}, indent=2), file=sys.stderr)

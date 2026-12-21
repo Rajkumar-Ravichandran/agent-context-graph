@@ -41,6 +41,26 @@ def load_manifest() -> dict[str, Any]:
     return data
 
 
+def fixture_jsonl_path(fixture: dict[str, Any], root: Path | None = None) -> Path:
+    base = root if root is not None else Path(__file__).resolve().parents[2]
+    return base / fixture["path"]
+
+
+def node_ids_in_fixture_jsonl(path: Path) -> frozenset[str]:
+    ids: set[str] = set()
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        row = json.loads(line)
+        if row.get("record_type", "node") == "edge":
+            continue
+        node_id = row.get("id")
+        if isinstance(node_id, str):
+            ids.add(node_id)
+    return frozenset(ids)
+
+
 def iter_manifest_fixtures(
     manifest: dict[str, Any] | None = None,
     *,

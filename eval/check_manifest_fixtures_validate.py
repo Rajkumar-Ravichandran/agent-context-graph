@@ -10,23 +10,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from acg.bench import iter_manifest_fixtures, load_manifest  # noqa: E402
+from acg.bench import (  # noqa: E402
+    fixture_jsonl_path,
+    iter_manifest_fixtures,
+    load_manifest,
+    node_ids_in_fixture_jsonl,
+)
 from acg.validate import validate_jsonl_file  # noqa: E402
-
-
-def node_ids_in_jsonl(path: Path) -> set[str]:
-    ids: set[str] = set()
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        row = json.loads(line)
-        if row.get("record_type", "node") == "edge":
-            continue
-        node_id = row.get("id")
-        if isinstance(node_id, str):
-            ids.add(node_id)
-    return ids
 
 
 def collect_fixture_validation_errors(
@@ -44,7 +34,7 @@ def collect_fixture_validation_errors(
         include_props_embedding=include_props_embedding,
     ):
         rel = fixture["path"]
-        path = root / rel
+        path = fixture_jsonl_path(fixture, root)
         if not path.is_file():
             errors.append(f"missing fixture file {rel} for {fixture['id']!r}")
             continue
@@ -62,7 +52,7 @@ def collect_fixture_validation_errors(
             continue
         gold_ids = fixture.get("gold_ids")
         if isinstance(gold_ids, list):
-            node_ids = node_ids_in_jsonl(path)
+            node_ids = node_ids_in_fixture_jsonl(path)
             missing = sorted(set(gold_ids) - node_ids)
             if missing:
                 errors.append(f"{fixture['id']!r}: gold_ids missing from JSONL nodes: {missing}")
