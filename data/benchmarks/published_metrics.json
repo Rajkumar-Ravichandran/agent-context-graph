@@ -14,6 +14,13 @@
       "task": "payments auth middleware",
       "use_embedding": false
     },
+    "change-freeze-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "production change freeze oncall exception audit trail",
+      "use_embedding": false
+    },
     "config-drift-ladder": {
       "gold_count": 4,
       "node_count": 7,
@@ -119,6 +126,13 @@
       "node_count": 5,
       "recall_at_gold": 1.0,
       "task": "payments auth middleware",
+      "use_embedding": true
+    },
+    "change-freeze-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "production change freeze oncall exception audit trail",
       "use_embedding": true
     },
     "config-drift-ladder": {

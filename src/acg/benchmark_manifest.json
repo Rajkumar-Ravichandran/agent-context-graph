@@ -171,6 +171,19 @@
       ]
     },
     {
+      "id": "change-freeze-ladder",
+      "path": "examples/benchmark/change-freeze-ladder.jsonl",
+      "namespace": "change",
+      "task": "production change freeze oncall exception audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:deploy-pipeline",
+        "trace:freeze-exception-2025-12",
+        "decision:freeze-policy",
+        "doc:change-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

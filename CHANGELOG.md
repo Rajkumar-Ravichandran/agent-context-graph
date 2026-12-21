@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.60] — 2026-12-21
+
+Sixteenth default fixture `change-freeze-ladder`; 63-task discover portfolio — [RELEASE_v0.3.60.md](docs/RELEASE_v0.3.60.md).
+
 ## [0.3.59] — 2026-12-21
 
 Fifteenth default fixture `secrets-rotation-ladder`; 60-task discover portfolio — [RELEASE_v0.3.59.md](docs/RELEASE_v0.3.59.md).

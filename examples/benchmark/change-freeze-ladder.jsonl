@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:deploy-pipeline", "kind": "entity", "label": "Deploy pipeline", "props": {"tier": "critical"}, "namespace": "change"}
+{"record_type": "node", "id": "entity:docs-site", "kind": "entity", "label": "Docs site", "props": {}, "namespace": "change"}
+{"record_type": "node", "id": "entity:chat-bot", "kind": "entity", "label": "Chat bot", "props": {}, "namespace": "change"}
+{"record_type": "node", "id": "trace:freeze-exception-2025-12", "kind": "trace", "label": "change freeze exception audit December", "props": {"scope": "production"}, "namespace": "change"}
+{"record_type": "node", "id": "trace:docs-refresh", "kind": "trace", "label": "docs refresh trace", "props": {}, "namespace": "change"}
+{"record_type": "node", "id": "decision:freeze-policy", "kind": "decision", "label": "No production deploys during year end change freeze without VP approval", "props": {"status": "active"}, "namespace": "change", "valid_from": "2025-11-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:chat-widget", "kind": "decision", "label": "Enable sales chat widget on docs site", "props": {"status": "active"}, "namespace": "change"}
+{"record_type": "node", "id": "doc:change-runbook", "kind": "doc", "label": "Change freeze oncall runbook", "props": {"path": "docs/change-freeze.md"}, "namespace": "change"}
+{"record_type": "node", "id": "doc:writing-guide", "kind": "doc", "label": "Technical writing guide", "props": {}, "namespace": "change"}
+{"record_type": "node", "id": "memory:change-oncall", "kind": "memory", "label": "Change management oncall rotation", "props": {}, "namespace": "change"}
+{"record_type": "node", "id": "knowledge:release-policy", "kind": "knowledge", "label": "Release and change policy handbook", "props": {}, "namespace": "change"}
+{"record_type": "edge", "id": "informed:freeze", "src_id": "decision:freeze-policy", "dst_id": "trace:freeze-exception-2025-12", "rel_type": "INFORMED_BY", "namespace": "change"}
+{"record_type": "edge", "id": "doc:freeze", "src_id": "doc:change-runbook", "dst_id": "decision:freeze-policy", "rel_type": "DOCUMENTS", "namespace": "change"}
+{"record_type": "edge", "id": "owns:pipeline", "src_id": "memory:change-oncall", "dst_id": "entity:deploy-pipeline", "rel_type": "OWNS", "namespace": "change"}
+{"record_type": "edge", "id": "doc:widget", "src_id": "doc:writing-guide", "dst_id": "decision:chat-widget", "rel_type": "DOCUMENTS", "namespace": "change"}
+{"record_type": "edge", "id": "calls:docs", "src_id": "entity:chat-bot", "dst_id": "entity:docs-site", "rel_type": "CALLS", "namespace": "change"}
