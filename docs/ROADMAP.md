@@ -167,7 +167,6 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AJ | RELEASE_v0.3.15.md |
 | 2026-12-21 | AL | HUB_SYNC tagging playbook + print_hub_trend_row release URL |
 | 2026-12-21 | AM | portfolio-upstream on v* tags |
-| 2026-12-21 | AG | PORTFOLIO_UPSTREAM checklist + upstream task verifier |
 
 ## Phase G — TraceBench smoke `[x]`
 
