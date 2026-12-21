@@ -182,5 +182,5 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 ## Phase L — Continuous improvement `[ongoing]`
 
-- [ ] Sync TraceBench `summary-portfolio.json` after each profile expansion (see TraceBench PR queue)
+- [x] TraceBench `summary-portfolio.json` synced (15 tasks; TraceBench `749a794`)
 - [ ] Stress fixtures (30+ nodes) and embedding recall regression rows in `published_metrics.json`
