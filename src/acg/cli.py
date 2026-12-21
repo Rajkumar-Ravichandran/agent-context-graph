@@ -71,6 +71,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="include manifest tier=scale synthetic fixtures (hub-60, hub-100)",
     )
+    bench_p.add_argument(
+        "--fts-only",
+        action="store_true",
+        help="skip hybrid embedding fixture pass (faster; not valid for full CI parity)",
+    )
 
     prov_p = sub.add_parser("providers", help="list embedding providers")
     prov_p.add_argument("--json", action="store_true")
@@ -153,13 +158,17 @@ def main(argv: list[str] | None = None) -> int:
 
             if args.db is None:
                 include_scale = args.include_scale
+                sketch = run_sketch_bench()
+                if args.fts_only:
+                    sketch = {"fts_graph": sketch["fts_graph"]}
                 result = {
-                    **run_sketch_bench(),
+                    **sketch,
                     "all_fixtures": run_all_fixtures_bench(include_scale=include_scale),
-                    "all_fixtures_hybrid_embedding": run_all_fixtures_embedding_bench(
-                        include_scale=include_scale,
-                    ),
                 }
+                if not args.fts_only:
+                    result["all_fixtures_hybrid_embedding"] = run_all_fixtures_embedding_bench(
+                        include_scale=include_scale,
+                    )
             else:
                 result = run_sketch_bench(args.db)
             print(json.dumps(result, indent=2, sort_keys=True))

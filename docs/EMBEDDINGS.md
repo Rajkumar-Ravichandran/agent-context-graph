@@ -32,6 +32,13 @@ Set `ACG_EMBEDDING_PROVIDER=props-supplied-v1` before ingest/context. Fusion wei
 
 ## Bench & published metrics
 
+For a faster local FTS-only pass (no hybrid rows, not CI-complete):
+
+```bash
+acg bench --fts-only
+python eval/check_bench_report.py /tmp/bench.json --fts-only
+```
+
 Default `acg bench` runs every manifest fixture twice: FTS/graph only (`all_fixtures`) and hybrid embedding (`all_fixtures_hybrid_embedding`, provider `acg-hash-v1`). CI compares both blocks to [`published_metrics.json`](../data/benchmarks/published_metrics.json) via [`eval/check_bench_report.py`](../eval/check_bench_report.py) (`fixtures` + `fixtures_hybrid_embedding`). The scale job adds `published_metrics_scale.json` hybrid rows when using `--include-scale`.
 
 Refresh pinned recalls after intentional bench changes:

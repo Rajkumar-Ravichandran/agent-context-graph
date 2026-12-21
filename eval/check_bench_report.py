@@ -37,7 +37,13 @@ def _check_fixture_recalls(
     return errors
 
 
-def check(report: dict, published: dict, *, scale_published: dict | None = None) -> list[str]:
+def check(
+    report: dict,
+    published: dict,
+    *,
+    scale_published: dict | None = None,
+    fts_only: bool = False,
+) -> list[str]:
     errors: list[str] = []
     block = report.get("all_fixtures", {}).get("fixtures")
     if not isinstance(block, dict):
@@ -56,7 +62,7 @@ def check(report: dict, published: dict, *, scale_published: dict | None = None)
         )
     hybrid_block = report.get("all_fixtures_hybrid_embedding", {}).get("fixtures")
     hybrid_expected = published.get("fixtures_hybrid_embedding")
-    if hybrid_expected:
+    if hybrid_expected and not fts_only:
         if not isinstance(hybrid_block, dict):
             errors.append("report missing all_fixtures_hybrid_embedding.fixtures object")
         else:
@@ -67,7 +73,12 @@ def check(report: dict, published: dict, *, scale_published: dict | None = None)
                     label="hybrid:",
                 )
             )
-    if scale_published and hybrid_block is not None and isinstance(hybrid_block, dict):
+    if (
+        scale_published
+        and not fts_only
+        and hybrid_block is not None
+        and isinstance(hybrid_block, dict)
+    ):
         scale_hybrid = scale_published.get("fixtures_hybrid_embedding")
         if scale_hybrid:
             errors.extend(
@@ -79,7 +90,7 @@ def check(report: dict, published: dict, *, scale_published: dict | None = None)
             )
     sketch_emb = report.get("with_embedding")
     pub_emb = published.get("sketch_with_embedding")
-    if isinstance(sketch_emb, dict) and isinstance(pub_emb, dict):
+    if not fts_only and isinstance(sketch_emb, dict) and isinstance(pub_emb, dict):
         if sketch_emb.get("recall_at_gold") != pub_emb.get("recall_at_gold"):
             errors.append("sketch with_embedding recall drift vs published_metrics")
     return errors
@@ -92,6 +103,11 @@ def main() -> int:
         "--include-scale",
         action="store_true",
         help="also compare scale-tier fixtures to published_metrics_scale.json",
+    )
+    parser.add_argument(
+        "--fts-only",
+        action="store_true",
+        help="only check FTS recalls (reports from acg bench --fts-only)",
     )
     args = parser.parse_args()
     if not METRICS.is_file():
@@ -111,12 +127,18 @@ def main() -> int:
             )
             return 2
         scale_published = _load(METRICS_SCALE)
-    errors = check(report, published, scale_published=scale_published)
+    errors = check(
+        report,
+        published,
+        scale_published=scale_published,
+        fts_only=args.fts_only,
+    )
     if errors:
         print(json.dumps({"status": "error", "errors": errors}, indent=2), file=sys.stderr)
         return 1
     checked = len(published.get("fixtures", {}))
-    checked += len(published.get("fixtures_hybrid_embedding", {}))
+    if not args.fts_only:
+        checked += len(published.get("fixtures_hybrid_embedding", {}))
     if scale_published:
         checked += len(scale_published.get("fixtures", {}))
         checked += len(scale_published.get("fixtures_hybrid_embedding", {}))

@@ -159,6 +159,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AA | all_fixtures_hybrid_embedding in bench JSON + CI checker (v0.3.14) |
 | 2026-12-21 | AB | EMBEDDINGS.md / CI.md hybrid published-metrics gates |
 | 2026-12-21 | AC | Hub index v0.3.14; tag v0.3.14 |
+| 2026-12-21 | AD | acg bench --fts-only local fast path (v0.3.15) |
+| 2026-12-21 | AE | RELEASE_v0.3.14.md |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -286,6 +288,18 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] Portfolio hub index/EVAL_STACK v0.3.14 hybrid bench gate (local `github-portfolio/`)
 
-## Phase AD — Continuous improvement `[ongoing]`
+## Phase AD — Maintainer ergonomics `[x]`
 
-- [ ] Optional: `acg bench --json-only-fts` flag if maintainers need faster local runs without hybrid pass
+- [x] `acg bench --fts-only` + `check_bench_report.py --fts-only` for faster local FTS parity
+
+## Phase AE — Release notes `[x]`
+
+- [x] `docs/RELEASE_v0.3.14.md` hybrid CI gate summary
+
+## Phase AF — Publishing pointer `[x]`
+
+- [x] `docs/PUBLISHING.md` install pin → v0.3.15
+
+## Phase AG — Continuous improvement `[ongoing]`
+
+- [ ] TraceBench/KGA smoke note in README when portfolio task count changes (manual parity checklist)

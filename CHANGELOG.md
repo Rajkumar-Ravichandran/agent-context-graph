@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.15] — 2026-12-21
+
+`acg bench --fts-only` skips hybrid embedding passes; `check_bench_report.py --fts-only` for matching local validation.
+
 ## [0.3.14] — 2026-12-21
 
 `acg bench` JSON includes `all_fixtures_hybrid_embedding`; CI `check_bench_report.py` gates `fixtures_hybrid_embedding` recalls (and scale hybrid when `--include-scale`).
