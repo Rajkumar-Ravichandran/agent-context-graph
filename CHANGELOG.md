@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.70] — 2026-12-21
+
+MCP as-of parity on bench policy fixture — [RELEASE_v0.3.70.md](docs/RELEASE_v0.3.70.md).
+
 ## [0.3.69] — 2026-12-21
 
 HTTP `/v1/as-of` parity on bench policy fixture — [RELEASE_v0.3.69.md](docs/RELEASE_v0.3.69.md).
