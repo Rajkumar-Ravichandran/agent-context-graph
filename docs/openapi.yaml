@@ -1,0 +1,85 @@
+openapi: 3.1.0
+info:
+  title: Agent Context Graph read API
+  version: 0.3.0
+  description: Read-only HTTP surface from `acg serve` (stdlib server).
+servers:
+  - url: http://127.0.0.1:8791
+paths:
+  /health:
+    get:
+      summary: Liveness
+      responses:
+        "200":
+          description: OK
+  /v1/search:
+    get:
+      summary: FTS search
+      parameters:
+        - name: namespace
+          in: query
+          required: true
+          schema: { type: string }
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: kind
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: hits with fts_score
+  /v1/traverse:
+    get:
+      summary: BFS traverse
+      parameters:
+        - name: namespace
+          in: query
+          required: true
+          schema: { type: string }
+        - name: from
+          in: query
+          required: true
+          schema: { type: string }
+        - name: depth
+          in: query
+          schema: { type: integer, default: 2 }
+      responses:
+        "200":
+          description: nodes, edges, paths
+  /v1/context:
+    get:
+      summary: Hybrid task context
+      parameters:
+        - name: namespace
+          in: query
+          required: true
+          schema: { type: string }
+        - name: task
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string }
+        - name: depth
+          in: query
+          schema: { type: integer, default: 2 }
+      responses:
+        "200":
+          description: ranked nodes with explicit scores
+  /v1/node:
+    get:
+      summary: Single node
+      parameters:
+        - name: namespace
+          in: query
+          required: true
+          schema: { type: string }
+        - name: id
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: node or null

@@ -1,0 +1,8 @@
+{"record_type": "node", "id": "trace:deploy-2025-12", "kind": "trace", "label": "deploy pipeline run 2025-12", "props": {"status": "completed"}, "namespace": "bench"}
+{"record_type": "node", "id": "decision:rollback-threshold", "kind": "decision", "label": "Rollback if error rate > 2%", "props": {"status": "active"}, "namespace": "bench", "valid_from": "2025-10-01T00:00:00Z"}
+{"record_type": "node", "id": "doc:runbook-oncall", "kind": "doc", "label": "Oncall runbook", "props": {"path": "docs/oncall.md"}, "namespace": "bench"}
+{"record_type": "node", "id": "memory:oncall-primary", "kind": "memory", "label": "Primary oncall rotation", "props": {"team": "platform"}, "namespace": "bench"}
+{"record_type": "node", "id": "entity:api-gateway", "kind": "entity", "label": "API gateway", "props": {}, "namespace": "bench"}
+{"record_type": "edge", "id": "informed:decision-trace", "src_id": "decision:rollback-threshold", "dst_id": "trace:deploy-2025-12", "rel_type": "INFORMED_BY", "namespace": "bench"}
+{"record_type": "edge", "id": "doc-decision", "src_id": "doc:runbook-oncall", "dst_id": "decision:rollback-threshold", "rel_type": "DOCUMENTS", "namespace": "bench"}
+{"record_type": "edge", "id": "memory-entity", "src_id": "memory:oncall-primary", "dst_id": "entity:api-gateway", "rel_type": "OWNS", "namespace": "bench"}

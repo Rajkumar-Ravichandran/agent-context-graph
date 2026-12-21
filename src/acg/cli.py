@@ -120,7 +120,12 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"status": "ok", "db": str(args.db)}))
             return 0
         if args.command == "bench":
-            result = run_sketch_bench(args.db)
+            from .bench import run_all_fixtures_bench
+
+            if args.db is None:
+                result = {**run_sketch_bench(), "all_fixtures": run_all_fixtures_bench()}
+            else:
+                result = run_sketch_bench(args.db)
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0
         if args.command == "export-discover":

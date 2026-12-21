@@ -31,6 +31,10 @@ python scripts/sync_bundle_to_s3.py --bundle-dir ./backup/demo-v2/ --s3-uri s3:/
 
 Requires AWS CLI credentials; ACG does not host storage.
 
+## HTTP OpenAPI
+
+Read-only routes are documented in [`openapi.yaml`](openapi.yaml) (`acg serve`).
+
 ## Docker
 
 ```bash

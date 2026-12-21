@@ -16,6 +16,13 @@ SKETCH_GOLD_IDS = frozenset({
 })
 
 
+DECISION_CHAIN_GOLD = frozenset({
+    "decision:rollback-threshold",
+    "doc:runbook-oncall",
+    "entity:api-gateway",
+})
+
+
 def sketch_recall_metrics(
     store: GraphStore,
     *,
@@ -32,19 +39,41 @@ def sketch_recall_metrics(
         use_embedding=use_embedding,
     )
     found = {row["node"]["id"] for row in payload["nodes"]}
-    hit = found & SKETCH_GOLD_IDS
-    recall = len(hit) / len(SKETCH_GOLD_IDS)
+    gold = DECISION_CHAIN_GOLD if namespace == "bench" else SKETCH_GOLD_IDS
+    hit = found & gold
+    recall = len(hit) / len(gold) if gold else 0.0
     return {
         "benchmark": "acg-sketch-context-recall",
         "task": task,
         "max_depth": max_depth,
         "use_embedding": use_embedding,
-        "gold_count": len(SKETCH_GOLD_IDS),
+        "gold_count": len(gold),
         "hits": sorted(hit),
-        "misses": sorted(SKETCH_GOLD_IDS - hit),
+        "misses": sorted(gold - hit),
         "recall_at_gold": round(recall, 4),
         "node_count": len(payload["nodes"]),
     }
+
+
+BENCH_FIXTURES = (
+    ("auth-middleware", "examples/sketch/nodes.jsonl", "demo", "payments auth middleware"),
+    ("decision-chain", "examples/benchmark/decision-chain.jsonl", "bench", "rollback oncall gateway"),
+)
+
+
+def run_all_fixtures_bench() -> dict[str, Any]:
+    import tempfile
+
+    results: dict[str, Any] = {}
+    for name, rel_path, namespace, task in BENCH_FIXTURES:
+        db = Path(tempfile.mkdtemp()) / f"{name}.db"
+        store = GraphStore(db)
+        store.init_schema()
+        root = Path(__file__).resolve().parents[2]
+        ingest_jsonl(store, root / rel_path, namespace=namespace, strict_edges=True)
+        metrics = sketch_recall_metrics(store, namespace=namespace, task=task)
+        results[name] = metrics
+    return {"fixtures": results}
 
 
 def run_sketch_bench(db: Path | None = None) -> dict[str, Any]:

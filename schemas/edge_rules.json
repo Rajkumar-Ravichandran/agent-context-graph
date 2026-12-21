@@ -1,6 +1,9 @@
 {
   "allowed": [
     {"rel_type": "CALLS", "src_kind": "entity", "dst_kind": "entity"},
-    {"rel_type": "OWNS", "src_kind": "knowledge", "dst_kind": "entity"}
+    {"rel_type": "OWNS", "src_kind": "knowledge", "dst_kind": "entity"},
+    {"rel_type": "OWNS", "src_kind": "memory", "dst_kind": "entity"},
+    {"rel_type": "INFORMED_BY", "src_kind": "decision", "dst_kind": "trace"},
+    {"rel_type": "DOCUMENTS", "src_kind": "doc", "dst_kind": "decision"}
   ]
 }

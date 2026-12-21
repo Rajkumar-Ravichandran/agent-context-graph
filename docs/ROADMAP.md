@@ -135,5 +135,12 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 ## Phase G — TraceBench smoke `[x]`
 
 - [x] `acg export-discover` portable summary (`schema_version` 1)
-- [x] TraceBench `acg-discover-import` + `examples/acg/summary-sketch.json`
+- [x] TraceBench `acg-discover-import` + `examples/acg/summary-sketch.json` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150) merged)
 - [x] Portfolio smoke **19** importers
+
+## Phase H — Hardening (in flight)
+
+- [x] `docs/openapi.yaml` for `acg serve`
+- [x] Second bench fixture `examples/benchmark/decision-chain.jsonl`
+- [ ] HTTP auth token (optional env) for `acg serve`
+- [ ] Top-six doc parity PRs (KGA started locally)

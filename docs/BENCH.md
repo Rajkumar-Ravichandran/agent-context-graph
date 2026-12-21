@@ -17,4 +17,12 @@ Fixture: `examples/sketch/nodes.jsonl` · task: `payments auth middleware` · de
 
 Gold IDs: `function:auth-middleware`, `service:checkout-api`, `team:payments`.
 
-Gate in CI: `tests/bench/test_sketch_recall.py` requires recall ≥ 0.66.
+Gate in CI: `tests/bench/` requires recall ≥ 0.66 per fixture.
+
+## `decision-chain` fixture
+
+```bash
+acg bench   # includes all_fixtures.decision-chain
+```
+
+Task: `rollback oncall api gateway` · namespace: `bench` · gold: decision, doc, entity nodes.
