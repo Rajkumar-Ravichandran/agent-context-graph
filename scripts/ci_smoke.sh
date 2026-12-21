@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Mirror GitHub Actions ci job (local smoke).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+export PATH="${ROOT}/.venv/bin:${PATH}"
+python -m pytest -q
+python eval/check_forbidden_naming.py
+acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
+acg bench >/tmp/acg-bench-smoke.json
+acg init /tmp/acg-smoke.db
+acg ingest --db /tmp/acg-smoke.db --namespace demo --strict-edges examples/sketch/nodes.jsonl
+acg export-discover --db /tmp/acg-smoke.db --out /tmp/acg-discover-smoke.json
+python eval/validate_discover_summary.py /tmp/acg-discover-smoke.json
+acg export-discover --portfolio --db /tmp/acg-portfolio-smoke.db --out /tmp/acg-portfolio-smoke.json
+python eval/validate_discover_summary.py /tmp/acg-portfolio-smoke.json
+python eval/check_discover_portfolio_golden.py
+echo "ci_smoke: ok"

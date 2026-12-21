@@ -1,0 +1,28 @@
+# Continuous integration
+
+Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on `main`, pull requests, and version tags `v*`.
+
+## Gates (in order)
+
+| Step | Purpose |
+|------|---------|
+| `pytest -q` | Unit/integration tests (36+), bench manifests, discover golden, naming policy |
+| `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |
+| `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |
+| `acg bench` | Default-tier recall gates; artifact `bench-ci-report.json` uploaded |
+| `export-discover` + `validate_discover_summary.py` | Sketch portable summary |
+| `export-discover --portfolio` + validators | 21-task portfolio summary |
+| `python eval/check_discover_portfolio_golden.py` | Checked-in golden matches live generator |
+
+## Local parity
+
+```bash
+pip install -e ".[dev]"
+./scripts/ci_smoke.sh
+```
+
+Scale-tier benches (optional): `ACG_BENCH_INCLUDE_SCALE=1 pytest tests/test_scale_fixtures.py -q`
+
+## Status
+
+Latest `main` pushes should show green **ci** checks before tagging releases ([`docs/RELEASE_v0.3.11.md`](RELEASE_v0.3.11.md)).

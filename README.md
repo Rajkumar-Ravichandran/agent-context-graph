@@ -16,7 +16,7 @@
 | Durability | Bundle v2 export/import, Docker demo |
 | Portfolio | `acg-discover-import` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150)); [fixture](fixtures/tracebench/), [`acg bench`](docs/BENCH.md), [`export-discover`](docs/TRACE_BENCH.md) |
 
-**Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Queries:** [docs/QUERY.md](docs/QUERY.md) · **Ops:** [docs/OPERATIONS.md](docs/OPERATIONS.md)
+**Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **CI:** [docs/CI.md](docs/CI.md) · **Queries:** [docs/QUERY.md](docs/QUERY.md) · **Ops:** [docs/OPERATIONS.md](docs/OPERATIONS.md)
 
 ## Quick start
 

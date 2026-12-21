@@ -147,6 +147,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | Q | Discover/manifest parity, scale published metrics, hub docs |
 | 2026-12-21 | R | CI check_discover_portfolio_golden.py drift gate |
 | 2026-12-21 | S | Hub sync docs, trend row helper, forbidden naming CI gate |
+| 2026-12-21 | T | RELEASE_v0.3.11.md, CHANGELOG, GitHub tag v0.3.11 |
+| 2026-12-21 | U | Tag-triggered CI, docs/CI.md, ci_smoke.sh; verified green main |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -231,6 +233,11 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] `docs/RELEASE_v0.3.11.md` + root `CHANGELOG.md` + git tag `v0.3.11`
 
-## Phase U — Continuous improvement `[ongoing]`
+## Phase U — Release CI verification `[x]`
 
-- [ ] Post-release: confirm GitHub Actions green on `v0.3.11` tag pipeline (if added)
+- [x] `main` CI green through `a9eccee` (36 tests + discover golden + naming policy)
+- [x] CI on `v*` tags; `docs/CI.md` + `scripts/ci_smoke.sh` local parity
+
+## Phase V — Continuous improvement `[ongoing]`
+
+- [ ] PyPI publish workflow (optional; currently `pip install` from git)
