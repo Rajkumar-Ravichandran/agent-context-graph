@@ -321,6 +321,10 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] `docs/RELEASE_v0.3.15.md` (`--fts-only`, portfolio upstream tooling)
 
-## Phase AK — Continuous improvement `[ongoing]`
+## Phase AK — README navigation `[x]`
 
-- [ ] README link to `PORTFOLIO_UPSTREAM.md` in CI section (if split from portfolio row)
+- [x] README links `PORTFOLIO_UPSTREAM.md` beside CI docs
+
+## Phase AL — Continuous improvement `[ongoing]`
+
+- [ ] Periodic hub version bump playbook when tagging (fold into HUB_SYNC if unchanged)

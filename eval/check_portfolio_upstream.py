@@ -52,16 +52,17 @@ def _default_kga_root() -> Path | None:
 
 
 def _kga_portfolio_task_count(kga_root: Path, *, acg_root: Path) -> tuple[int | None, str | None]:
+    kga_root = kga_root.resolve()
     script = kga_root / "eval" / "build_acg_discover_summary.py"
     if not script.is_file():
         return None, f"missing KGA builder {script}"
     out = Path(tempfile.mkdtemp()) / "kga-portfolio.json"
     env = os.environ.copy()
-    env["ACG_REPO"] = str(acg_root)
+    env["ACG_REPO"] = str(acg_root.resolve())
     proc = subprocess.run(
         [
             sys.executable,
-            str(script),
+            str(script.resolve()),
             "--portfolio",
             "--out",
             str(out),

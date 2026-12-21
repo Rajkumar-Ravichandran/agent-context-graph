@@ -16,7 +16,7 @@
 | Durability | Bundle v2 export/import, Docker demo |
 | Portfolio | **21-task** `export-discover --portfolio`; TraceBench `acg-discover-import` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150)); upstream checklist [PORTFOLIO_UPSTREAM.md](docs/PORTFOLIO_UPSTREAM.md) |
 
-**Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **CI:** [docs/CI.md](docs/CI.md) · **Queries:** [docs/QUERY.md](docs/QUERY.md) · **Ops:** [docs/OPERATIONS.md](docs/OPERATIONS.md)
+**Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **CI:** [docs/CI.md](docs/CI.md) · **Portfolio upstream:** [docs/PORTFOLIO_UPSTREAM.md](docs/PORTFOLIO_UPSTREAM.md) · **Queries:** [docs/QUERY.md](docs/QUERY.md)
 
 ## Quick start
 
