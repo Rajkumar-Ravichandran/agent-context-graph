@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.69] — 2026-12-21
+
+HTTP `/v1/as-of` parity on bench policy fixture — [RELEASE_v0.3.69.md](docs/RELEASE_v0.3.69.md).
+
 ## [0.3.68] — 2026-12-21
 
 Extend synthetic preset checker to `synthetic-hub-40` — [RELEASE_v0.3.68.md](docs/RELEASE_v0.3.68.md).
