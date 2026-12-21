@@ -1,3 +1,3 @@
 """Agent Context Graph — local-first agent memory graphs."""
 
-__version__ = "0.3.82"
+__version__ = "0.3.83"

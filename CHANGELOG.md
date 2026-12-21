@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.83] — 2026-12-21
+
+Scale `synthetic-hub-220`; 93-task discover portfolio — [RELEASE_v0.3.83.md](docs/RELEASE_v0.3.83.md).
+
 ## [0.3.82] — 2026-12-21
 
 Twenty-first default fixture `data-retention-ladder`; 90-task discover portfolio — [RELEASE_v0.3.82.md](docs/RELEASE_v0.3.82.md).
