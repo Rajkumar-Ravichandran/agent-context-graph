@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:customer-warehouse", "kind": "entity", "label": "Customer data warehouse", "props": {"tier": "critical"}, "namespace": "retain"}
+{"record_type": "node", "id": "entity:marketing-lake", "kind": "entity", "label": "Marketing analytics lake", "props": {}, "namespace": "retain"}
+{"record_type": "node", "id": "entity:legal-portal", "kind": "entity", "label": "Legal compliance portal", "props": {}, "namespace": "retain"}
+{"record_type": "node", "id": "trace:retention-audit-2025-12", "kind": "trace", "label": "Data retention compliance audit December", "props": {"scope": "production"}, "namespace": "retain"}
+{"record_type": "node", "id": "trace:marketing-refresh", "kind": "trace", "label": "marketing lake refresh trace", "props": {}, "namespace": "retain"}
+{"record_type": "node", "id": "decision:data-retention-policy", "kind": "decision", "label": "Delete customer PII only after retention window and legal hold clearance", "props": {"status": "active"}, "namespace": "retain", "valid_from": "2025-09-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:legal-banner", "kind": "decision", "label": "Show policy update banner on legal portal", "props": {"status": "active"}, "namespace": "retain"}
+{"record_type": "node", "id": "doc:retention-runbook", "kind": "doc", "label": "Data retention oncall runbook", "props": {"path": "docs/data-retention.md"}, "namespace": "retain"}
+{"record_type": "node", "id": "doc:brand-guide", "kind": "doc", "label": "Marketing brand style guide", "props": {}, "namespace": "retain"}
+{"record_type": "node", "id": "memory:retention-oncall", "kind": "memory", "label": "Data retention oncall rotation", "props": {}, "namespace": "retain"}
+{"record_type": "node", "id": "knowledge:privacy-standards", "kind": "knowledge", "label": "Enterprise privacy and retention standards", "props": {}, "namespace": "retain"}
+{"record_type": "edge", "id": "informed:retention", "src_id": "decision:data-retention-policy", "dst_id": "trace:retention-audit-2025-12", "rel_type": "INFORMED_BY", "namespace": "retain"}
+{"record_type": "edge", "id": "doc:retention", "src_id": "doc:retention-runbook", "dst_id": "decision:data-retention-policy", "rel_type": "DOCUMENTS", "namespace": "retain"}
+{"record_type": "edge", "id": "owns:warehouse", "src_id": "memory:retention-oncall", "dst_id": "entity:customer-warehouse", "rel_type": "OWNS", "namespace": "retain"}
+{"record_type": "edge", "id": "doc:brand", "src_id": "doc:brand-guide", "dst_id": "decision:legal-banner", "rel_type": "DOCUMENTS", "namespace": "retain"}
+{"record_type": "edge", "id": "calls:legal", "src_id": "entity:legal-portal", "dst_id": "entity:customer-warehouse", "rel_type": "CALLS", "namespace": "retain"}

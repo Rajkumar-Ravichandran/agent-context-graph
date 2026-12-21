@@ -29,4 +29,12 @@ BENCH_POLICY_CASES = [
         18860,
         id="identity-federation-ladder",
     ),
+    pytest.param(
+        "data-retention-ladder",
+        "decision:data-retention-policy",
+        "2025-09-01T00:00:00Z",
+        "2025-08-31T23:59:59Z",
+        18870,
+        id="data-retention-ladder",
+    ),
 ]

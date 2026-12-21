@@ -21,6 +21,7 @@
     "vendor-review-ladder": 1.0,
     "model-governance-ladder": 1.0,
     "api-deprecation-ladder": 1.0,
-    "identity-federation-ladder": 1.0
+    "identity-federation-ladder": 1.0,
+    "data-retention-ladder": 1.0
   }
 }

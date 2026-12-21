@@ -10,6 +10,7 @@ _HTTP_PORT_BY_FIXTURE: dict[str, int] = {
     "model-governance-ladder": 18850,
     "api-deprecation-ladder": 18851,
     "identity-federation-ladder": 18852,
+    "data-retention-ladder": 18853,
 }
 
 BENCH_HYBRID_FIXTURE_IDS = [str(case.values[0]) for case in BENCH_POLICY_CASES]

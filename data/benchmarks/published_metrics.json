@@ -42,6 +42,13 @@
       "task": "lineage catalog oncall runbook backfill",
       "use_embedding": false
     },
+    "data-retention-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "customer data retention deletion oncall audit trail",
+      "use_embedding": false
+    },
     "decision-chain": {
       "gold_count": 3,
       "node_count": 5,
@@ -182,6 +189,13 @@
       "node_count": 9,
       "recall_at_gold": 1.0,
       "task": "lineage catalog oncall runbook backfill",
+      "use_embedding": true
+    },
+    "data-retention-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "customer data retention deletion oncall audit trail",
       "use_embedding": true
     },
     "decision-chain": {
