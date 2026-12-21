@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.24**)
+## Current snapshot (**v0.3.25**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP `/v1/context`) — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **77+** pytest ([CI.md](CI.md)); published_metrics ids + tasks ↔ manifest |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **78+** pytest ([CI.md](CI.md)); refresh validates published_metrics writes |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase AY below.
@@ -203,6 +203,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BI | published_metrics fixture ids ↔ bench manifest tiers |
 | 2026-12-21 | BJ | manifest task string parity; **v0.3.24** tag |
 | 2026-12-21 | BK | gold_count + min_recall manifest parity; ci_smoke published_metrics gate |
+| 2026-12-21 | BL | refresh_published_metrics self-check; **v0.3.25** tag |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -438,6 +439,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase BK — Published metrics depth `[x]`
 
 - [x] `gold_count` ↔ `len(gold_ids)`; `min_recall_at_gold` ↔ manifest; `ci_smoke.sh` runs `check_published_metrics_files`
+
+## Phase BL — Maintainer refresh gate `[x]`
+
+- [x] `refresh_published_metrics.py` invokes `check_published_metrics_files`; **v0.3.25** tag
 
 ## Phase AY — Continuous improvement `[ongoing]`
 

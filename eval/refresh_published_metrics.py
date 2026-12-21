@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -43,6 +44,19 @@ def _write_payload(path: Path, payload: dict[str, object]) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def _verify_written(paths: list[Path]) -> None:
+    checker = ROOT / "eval" / "check_published_metrics_files.py"
+    proc = subprocess.run(
+        [sys.executable, str(checker), *[str(p) for p in paths]],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        sys.stderr.write(proc.stderr or proc.stdout)
+        raise SystemExit(1)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -73,6 +87,7 @@ def main() -> int:
     }
     out = ROOT / "data" / "benchmarks" / "published_metrics.json"
     _write_payload(out, payload)
+    written_paths: list[Path] = [out]
     written = [str(out)]
 
     if args.include_scale:
@@ -97,6 +112,7 @@ def main() -> int:
         }
         scale_out = ROOT / "data" / "benchmarks" / "published_metrics_scale.json"
         _write_payload(scale_out, scale_payload)
+        written_paths.append(scale_out)
         written.append(str(scale_out))
 
     if args.include_props_embedding:
@@ -120,8 +136,10 @@ def main() -> int:
         }
         props_out = ROOT / "data" / "benchmarks" / "published_metrics_props.json"
         _write_payload(props_out, props_payload)
+        written_paths.append(props_out)
         written.append(str(props_out))
 
+    _verify_written(written_paths)
     print(json.dumps({"status": "ok", "written": written}, sort_keys=True))
     return 0
 

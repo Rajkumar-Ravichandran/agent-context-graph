@@ -2,9 +2,9 @@
 
 ## [Unreleased]
 
-### Changed
+## [0.3.25] — 2026-12-21
 
-- `check_published_metrics_files` — `gold_count` and `min_recall_at_gold` vs manifest; `ci_smoke.sh` runs the checker.
+Published metrics manifest parity (gold_count, min_recall); `ci_smoke` checker; refresh script self-validates — [RELEASE_v0.3.25.md](docs/RELEASE_v0.3.25.md).
 
 ## [0.3.24] — 2026-12-21
 
