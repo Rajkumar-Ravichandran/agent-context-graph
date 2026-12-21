@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.41**)
+## Current snapshot (**v0.3.42**)
 
 | Area | Evidence |
 |------|----------|
@@ -236,6 +236,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | CQ | **v0.3.40** bundle fidelity release |
 | 2026-12-21 | CR | MCP search/traverse/get_node parity tests |
 | 2026-12-21 | CS | **v0.3.41** MCP query parity release |
+| 2026-12-21 | CT | Manifest fixture strict-validate CI gate |
+| 2026-12-21 | CU | **v0.3.42** fixture validation release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -604,6 +606,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship CR under **v0.3.41** tag
 
+## Phase CT — Manifest JSONL validation gate `[x]`
+
+- [x] `eval/check_manifest_fixtures_validate.py` in CI, `ci_smoke`, `eval_spine_checks`
+
+## Phase CU — Release v0.3.42 `[x]`
+
+- [x] Ship CT under **v0.3.42** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -614,4 +624,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Default-tier `release-train` bench + portfolio eval expansion
 - [x] Portable bundle restores temporal ledger (events + revisions)
 - [x] MCP read tools parity-tested (search, traverse, get_node, history, as-of, context)
+- [x] All manifest bench JSONL strict-validated in CI
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

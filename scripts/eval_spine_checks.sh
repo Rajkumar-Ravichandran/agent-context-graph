@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export PATH="${ROOT}/.venv/bin:${PATH}"
 python eval/check_published_metrics_files.py
+python eval/check_manifest_fixtures_validate.py
 python eval/check_forbidden_naming.py
 python eval/check_discover_portfolio_golden.py
 python eval/check_discover_portfolio_profiles.py

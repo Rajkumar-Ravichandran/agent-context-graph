@@ -16,7 +16,7 @@ JSONL ingest: set `record_type` to `node` or `edge`. All rows share one `namespa
 
 ## Review-grade checks
 
-- **Validate before ingest:** `acg validate --strict-edges` against `schemas/node_kinds.json` and `edge_rules.json`.
+- **Validate before ingest:** `acg validate --strict-edges` against `schemas/node_kinds.json` and `edge_rules.json`; CI runs [`eval/check_manifest_fixtures_validate.py`](../eval/check_manifest_fixtures_validate.py) on every manifest fixture (`tests/test_manifest_fixtures_validate.py`).
 - **Namespace isolation:** FTS and traverse never return nodes outside the requested namespace (see `tests/test_namespace_isolation.py`); HTTP `GET /v1/search`, `/v1/traverse`, `/v1/node` mirror store helpers (`tests/test_http_search_traverse.py`, `tests/test_http_node.py`).
 - **Temporal HTTP/MCP parity:** `GET /v1/history`, `GET /v1/as-of`, and MCP `contextgraph_history` / `contextgraph_as_of` share CLI payloads (`tests/test_http_temporal.py`, `tests/test_mcp_temporal.py`, `tests/test_temporal.py`).
 - **Portable bundle DR:** `export-bundle` / `import-bundle` round-trip nodes, edges, **events**, and **node_revisions** without synthesizing new ledger rows (`tests/test_bundle_roundtrip.py`).

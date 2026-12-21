@@ -20,6 +20,7 @@ jobs:
       - run: python eval/check_published_metrics_files.py
       - run: python eval/check_forbidden_naming.py
       - run: acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
+      - run: python eval/check_manifest_fixtures_validate.py
       - run: acg bench | tee bench-ci-report.json
       - run: python eval/check_bench_report.py bench-ci-report.json
       - uses: actions/upload-artifact@v4
