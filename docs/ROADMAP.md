@@ -168,7 +168,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AL | HUB_SYNC tagging playbook + print_hub_trend_row release URL |
 | 2026-12-21 | AM | portfolio-upstream on v* tags |
 | 2026-12-21 | AN | ROADMAP maintenance table AD–AM; tag_release_checklist.sh |
-| 2026-12-21 | AO | v0.3.16 tag chain verification (in progress) |
+| 2026-12-21 | AO | v0.3.16 tag — ci + publish + portfolio-upstream all green |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -319,6 +319,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Collapse phases AD–AM into maintenance table (execution log preserved)
 
-## Phase AO — Tag chain verification `[~]`
+## Phase AO — Tag chain verification `[x]`
 
-- [~] **v0.3.16** tag — confirm `ci` + `publish` + `portfolio-upstream` green (first tag after AM)
+- [x] **v0.3.16** — `ci` + `publish` + `portfolio-upstream` green on tag push
+
+## Phase AP — Continuous improvement `[ongoing]`
+
+- [ ] Next feature tranche: new bench fixture or discover profile (only when eval story expands)
