@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.75] — 2026-12-21
+
+Scale `synthetic-hub-180`; 81-task discover portfolio — [RELEASE_v0.3.75.md](docs/RELEASE_v0.3.75.md).
+
 ## [0.3.74] — 2026-12-21
 
 Nineteenth default fixture `api-deprecation-ladder`; 78-task discover portfolio — [RELEASE_v0.3.74.md](docs/RELEASE_v0.3.74.md).
