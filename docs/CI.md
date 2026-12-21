@@ -12,7 +12,7 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 | `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |
 | `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |
 | `eval/check_manifest_fixtures_validate.py` | All manifest bench JSONL strict validation |
-| `eval/check_manifest_ladder_temporal.py` | `*-ladder` policy `valid_from` + as-of ingest gate |
+| `eval/check_manifest_policy_temporal.py` | Decision-policy `valid_from` + as-of ingest gate |
 | `acg bench` | Default-tier recall gates; artifact `bench-ci-report.json` uploaded |
 | `eval/check_bench_report.py` | Bench JSON FTS + `all_fixtures_hybrid_embedding` vs `published_metrics.json` |
 | Job `bench-scale` (main/tags) | `acg bench --include-scale` vs `published_metrics_scale.json` |

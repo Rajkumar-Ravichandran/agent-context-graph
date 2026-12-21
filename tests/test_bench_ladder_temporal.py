@@ -8,9 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_check_manifest_ladder_temporal_py_exits_ok() -> None:
+def test_check_manifest_policy_temporal_py_exits_ok() -> None:
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "eval" / "check_manifest_ladder_temporal.py")],
+        [sys.executable, str(ROOT / "eval" / "check_manifest_policy_temporal.py")],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -18,4 +18,4 @@ def test_check_manifest_ladder_temporal_py_exits_ok() -> None:
     assert proc.returncode == 0, proc.stderr
     payload = json.loads(proc.stdout)
     assert payload["status"] == "ok"
-    assert payload["ladder_fixtures_checked"] >= 9
+    assert payload["policy_fixtures_checked"] >= 19

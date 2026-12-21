@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.63] — 2026-12-21
+
+Expand policy temporal gate to all decision `need_graph` profiles — [RELEASE_v0.3.63.md](docs/RELEASE_v0.3.63.md).
+
 ## [0.3.62] — 2026-12-21
 
 Ladder fixture `valid_from` + as-of eval gate in CI — [RELEASE_v0.3.62.md](docs/RELEASE_v0.3.62.md).

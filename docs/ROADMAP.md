@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.62**)
+## Current snapshot (**v0.3.63**)
 
 | Area | Evidence |
 |------|----------|
@@ -278,6 +278,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | EG | **v0.3.61** scale hub-140 release |
 | 2026-12-21 | EH | Ladder `valid_from` + as-of eval gate in CI |
 | 2026-12-21 | EI | **v0.3.62** temporal primitive release |
+| 2026-12-21 | EJ | Policy `valid_from` gate covers all decision start_id profiles |
+| 2026-12-21 | EK | **v0.3.63** policy temporal expansion release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -815,6 +817,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship EH under **v0.3.62** tag
 
+## Phase EJ — Policy temporal gate expansion `[x]`
+
+- [x] `check_manifest_policy_temporal.py` on all decision-policy discover profiles (19 fixtures)
+
+## Phase EK — Release v0.3.63 `[x]`
+
+- [x] Ship EJ under **v0.3.63** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -849,4 +859,6 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Eighteenth manifest fixture / fourteenth default-tier `slo-burn-ladder` (SLO / error budget eval slice)
 - [x] Nineteenth manifest fixture / fifteenth default-tier `secrets-rotation-ladder` (credential rotation eval slice)
 - [x] Twentieth manifest fixture / sixteenth default-tier `change-freeze-ladder` (change management / freeze eval slice)
+- [x] Ladder bench temporal honesty gate (`valid_from` + as-of on policy decisions)
+- [x] Full decision-policy portfolio temporal gate (19 fixtures incl. release-train + scale hubs)
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)
