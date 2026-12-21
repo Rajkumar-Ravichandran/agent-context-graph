@@ -1,0 +1,213 @@
+# ACG comprehensive roadmap (v0.1 → v0.3+)
+
+This document is the **authoritative execution plan** for turning ACG from a v0.1 vertical slice into a review-grade, portfolio-integrated agent context graph. Phases are ordered by dependency; each phase ends with **verifiable acceptance checks**.
+
+**Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
+
+---
+
+## Design principles (non-negotiable)
+
+1. **Local-first & deterministic** — same ingest + query → same JSON (modulo explicit timestamps in ingest metadata).
+2. **Explicit relevance** — fused rankings return **decomposed scores** (FTS, graph depth, optional embedding), never opaque blending.
+3. **Temporal honesty** — `as-of` reads use **revisions**, not “whatever row is latest.”
+4. **Namespace isolation** — every API path carries `namespace`; no cross-tenant leakage in SQL.
+5. **Apache-2.0** — no source-available engine forks; portable bundles over proprietary crawlers.
+6. **Portfolio eval hooks** — TraceBench need-graph fixtures and KGA-style discover summaries are first-class artifacts.
+7. **Operational realism** — WAL mode, busy timeouts, size limits, schema migrations, bundle round-trip.
+
+---
+
+## Additional robust enhancements (built into phases)
+
+| Enhancement | Why | Phase |
+|-------------|-----|-------|
+| `acg_meta` + DB migration version | Safe schema upgrades in CI/user DBs | E |
+| SQLite WAL + `busy_timeout` | Fewer “database is locked” flakes | E |
+| `node_revisions` table | True historical `as-of` / audit | B |
+| Prop-level JSON diff in events | Agents answer *what changed* | B |
+| FTS5 `nodes_fts` synced on upsert | Production-ish search without external deps | A |
+| `acg context` hybrid query | One agent entrypoint (search → seed → traverse) | A |
+| Recall micro-bench (`tests/bench/`) | Gold-path metrics on sketch graph | A |
+| JSON Schema per `NodeKind` | CI gate before ingest | C |
+| Optional strict edge triples | Catch bad graphs early | C |
+| `acg validate` + `--strict-edges` on ingest | Fail fast with line numbers | C |
+| Checked-in TraceBench fixture | Repro eval without manual export | D |
+| `eval/build_portfolio_discover_summary.py` | KGA/hub parity with other trends | D |
+| Read-only HTTP API + `/health` | IDE/agents without MCP | E |
+| `acg import-bundle` | Cold storage / DR round-trip | E |
+| Docker Compose + volume | One-command demo | E |
+| Ingest payload limits | DoS guard (max line / max props size) | C |
+| MCP: `contextgraph_context`, temporal tools | Agent protocol completeness | A/B |
+
+**Deferred (honest non-goals for now):** OpenCypher/Bolt, distributed LSM graph engine, managed ACG cloud, automatic ontology induction.
+
+---
+
+## Phase A — Query & retrieval `[x]`
+
+**Goal:** Search and context assembly match user expectations of “agent graph memory.”
+
+### Deliverables
+
+- [x] FTS5 virtual table `nodes_fts` maintained on node upsert/delete
+- [x] `acg search` with `fts_score`, `snippet`, `kind` filter
+- [x] `acg context --task "..."` optional `--from`, `--depth`, `--rel-type`, weights documented ([QUERY.md](QUERY.md))
+- [x] Ranking payload includes `scores: { fts, graph_proximity, combined }` per node
+- [x] `tests/bench/test_sketch_recall.py` — recall@k on fixed labels/paths
+- [x] MCP `contextgraph_context`
+
+### Acceptance
+
+```bash
+pytest tests/bench -q
+acg context --db … --namespace demo --task "payments auth" --depth 2
+```
+
+---
+
+## Phase B — Temporal correctness `[x]`
+
+### Deliverables
+
+- [x] `node_revisions` on content-changing upserts
+- [x] Events store `detail_json` with prop diffs where applicable
+- [x] `acg history --id NODE`
+- [x] `acg as-of --ts ISO --id NODE`
+- [x] Validity: respect `valid_from` / `valid_to` when present
+- [x] MCP `contextgraph_temporal_summary`, `contextgraph_as_of`
+- [x] `tests/test_temporal.py`
+
+---
+
+## Phase C — Schema & ingest hardening `[x]`
+
+### Deliverables
+
+- [x] `schemas/node_kinds.json`, `schemas/edge_rules.json`
+- [x] `acg validate path.jsonl [--strict-edges]`
+- [x] Ingest `--strict-edges`, `--dry-run`, props/line limits
+- [x] `tests/test_validate.py`, `tests/fixtures/bad_edge.jsonl`
+
+---
+
+## Phase D — Portfolio integration `[x]`
+
+### Deliverables
+
+- [x] `fixtures/tracebench/acg-auth-middleware-need-graph.json`
+- [x] `eval/build_portfolio_discover_summary.py`
+- [x] `docs/CURSOR_AGENT.md`
+
+---
+
+## Phase E — Access & operations `[x]`
+
+### Deliverables
+
+- [x] `acg_meta` migration runner (version 2)
+- [x] `acg import-bundle --in DIR`
+- [x] `acg serve` read-only HTTP
+- [x] `docker-compose.yml` + `Dockerfile`
+- [x] `docs/OPERATIONS.md`
+- [x] `tests/test_bundle_roundtrip.py`
+
+---
+
+## Phase F — v0.3 visibility `[x]`
+
+- [x] Published recall numbers in README + [BENCH.md](BENCH.md) (`acg bench`)
+- [x] Optional embedding column + `--hybrid-embedding` (`acg-hash-v1`, explicit weights)
+- [x] User-owned S3 sync script `scripts/sync_bundle_to_s3.py`
+- [x] Hub `TREND_LEDGER.jsonl` row (github-portfolio)
+
+---
+
+## Execution log
+
+| Date | Phase | Notes |
+|------|-------|-------|
+| 2026-12-21 | v0.1 | Initial ship (SQLite, traverse, LIKE search, MCP, TraceBench export sketch) |
+| 2026-12-21 | A–E | v0.2.0: FTS, context, temporal revisions, validate, fixture, HTTP, Docker, bundle import |
+| 2026-12-21 | F | v0.3.0: `acg bench`, hybrid embedding, S3 bundle sync, portfolio ledger |
+| 2026-12-21 | G | TraceBench `acg-discover-import`, `acg export-discover`, smoke 19 |
+| 2026-12-21 | H | HTTP bearer auth, decision-chain bench, openapi.yaml; KGA #185 + TraceBench RELAI docs |
+| 2026-12-21 | I | `data/benchmarks/manifest.json`, CI `acg bench`, MCP hybrid_embedding |
+| 2026-12-21 | I+ | `validate_discover_summary.py`, OpenAPI bearer; portfolio doc PRs (#62, …) |
+| 2026-12-21 | I done | Provider registry + namespace isolation test; Phase F–I checklist complete |
+| 2026-12-21 | J | service-mesh bench, baselines.json, TraceBench sketch golden test, KGA row builder |
+| 2026-12-21 | J | Portfolio discover export (4 fixtures, 12 tasks, fixture_need_graphs) |
+| 2026-12-21 | J→K | published_metrics.json gate; PRIMITIVES review checklist; Phase K upstream TraceBench |
+| 2026-12-21 | K | TraceBench #152 + KGA #186 merged; incident-ladder 22-node bench |
+| 2026-12-21 | K | 5-profile portfolio discover golden + TraceBench sketch sync |
+| 2026-12-21 | L | data-platform-stress bench + per-fixture hybrid embedding published metrics |
+| 2026-12-21 | M | 6-profile portfolio discover + CI bench artifact |
+| 2026-12-21 | O | Deterministic synthetic bench generator (40-node hub fixture) |
+| 2026-12-21 | P | Scale tier hub-60/100 + 21-task portfolio discover |
+
+## Phase G — TraceBench smoke `[x]`
+
+- [x] `acg export-discover` portable summary (`schema_version` 1)
+- [x] TraceBench `acg-discover-import` + `examples/acg/summary-sketch.json` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150) merged)
+- [x] Portfolio smoke **19** importers
+
+## Phase H — Hardening `[x]`
+
+- [x] `docs/openapi.yaml` for `acg serve`
+- [x] Second bench fixture `examples/benchmark/decision-chain.jsonl`
+- [x] HTTP auth token (`ACG_READ_TOKEN` / `--read-token`) for `acg serve`
+- [x] Top-six doc parity (KGA #185; ds-decision / Alerts / gemma / Credit-Card / profile README)
+
+## Phase I — Bench manifest & CI gates `[x]`
+
+- [x] `data/benchmarks/manifest.json` (gold IDs, min recall)
+- [x] `acg bench` + pytest manifest gate; CI runs `acg bench` + `export-discover`
+- [x] MCP `contextgraph_context(hybrid_embedding=…)` aligned with CLI
+- [x] Embedding provider registry (`acg providers`, `ACG_EMBEDDING_PROVIDER`, BYO via `props-supplied-v1`) — [EMBEDDINGS.md](EMBEDDINGS.md)
+
+## Phase J — Continuous improvement `[x]`
+
+- [x] Third bench fixture `multi-tenant` (namespace isolation in one DB)
+- [x] `service-mesh` larger fixture + `data/benchmarks/baselines.json` regression gate
+- [x] Portfolio hub companion row + profile README ACG spotlight
+- [x] KGA `eval/build_acg_discover_summary.py` + `ACG_DISCOVER_CI.md` builder path
+- [x] Golden TraceBench sketch parity (`fixtures/tracebench/summary-sketch-golden.json`, optional `tracebench` CLI gate)
+- [x] Multi-fixture `export-discover --portfolio` + `data/discover/profiles.json` + golden `examples/discover/summary-portfolio.json`
+- [x] `published_metrics.json` + pytest gate + `eval/refresh_published_metrics.py`
+- [x] Review-grade primitive checklist in [PRIMITIVES.md](PRIMITIVES.md)
+
+## Phase K — Portfolio upstream & scale `[x]`
+
+- [x] TraceBench `examples/acg/summary-portfolio.json` ([#152](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/152) merged)
+- [x] `incident-ladder` fixture (22 nodes) in manifest + `published_metrics.json`
+- [x] KGA `build_acg_discover_summary.py --portfolio` (post-#186 on KGA main)
+
+- [x] Fifth discover profile (`incident-ladder`) + regenerated `summary-portfolio.json` (15 tasks)
+
+## Phase L — Stress & hybrid regression `[x]`
+
+- [x] TraceBench `summary-portfolio.json` synced (15 tasks; TraceBench `749a794`)
+- [x] `data-platform-stress` (33 nodes) + `fixtures_hybrid_embedding` in `published_metrics.json` (schema v2)
+
+## Phase M — Portfolio parity with bench scale `[x]`
+
+- [x] Sixth discover profile (`data-platform-stress`) + **18-task** `summary-portfolio.json`
+- [x] CI uploads `bench-ci-report.json` artifact on each run
+
+## Phase N — Hub sync `[x]`
+
+- [x] TraceBench `summary-portfolio.json` sync (18 tasks; TraceBench `c8924ec`)
+- [x] Hub `TREND_LEDGER.jsonl` row (local github-portfolio)
+
+## Phase O — Synthetic stress harness `[x]`
+
+- [x] `synthetic_bench.py` + `scripts/generate_synthetic_bench.py` + `synthetic-hub-40` manifest fixture
+
+## Phase P — Scale presets & portfolio parity `[x]`
+
+- [x] `hub-60` / `hub-100` presets (`tier: scale`, `acg bench --include-scale`)
+- [x] Seventh discover profile (`synthetic-hub-40`) + **21-task** portfolio golden
+
+## Phase Q — Continuous improvement `[ongoing]`
+
+- [x] TraceBench portfolio sketch sync (21 tasks; TraceBench `0aeefd4`)
