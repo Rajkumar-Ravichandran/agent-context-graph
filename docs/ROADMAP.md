@@ -131,6 +131,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | A–E | v0.2.0: FTS, context, temporal revisions, validate, fixture, HTTP, Docker, bundle import |
 | 2026-12-21 | F | v0.3.0: `acg bench`, hybrid embedding, S3 bundle sync, portfolio ledger |
 | 2026-12-21 | G | TraceBench `acg-discover-import`, `acg export-discover`, smoke 19 |
+| 2026-12-21 | H | HTTP bearer auth, decision-chain bench, openapi.yaml; KGA #185 + TraceBench RELAI docs |
 
 ## Phase G — TraceBench smoke `[x]`
 
