@@ -18,7 +18,7 @@ JSONL ingest: set `record_type` to `node` or `edge`. All rows share one `namespa
 
 - **Validate before ingest:** `acg validate --strict-edges` against `schemas/node_kinds.json` and `edge_rules.json`.
 - **Namespace isolation:** FTS and traverse never return nodes outside the requested namespace (see `tests/test_namespace_isolation.py`).
-- **Explicit fusion:** `acg context` returns per-node `scores` (FTS, graph, optional `embedding`) plus top-level `weights` — no hidden reranker (`tests/test_context_fusion_contract.py`).
+- **Explicit fusion:** `acg context` and HTTP `GET /v1/context` return per-node `scores` (FTS, graph, optional `embedding`) plus top-level `weights` — no hidden reranker (`tests/test_context_fusion_contract.py`, `tests/test_http_context_fusion.py`).
 - **Temporal reads:** `as-of` uses revision history, not silent overwrites.
 - **Eval artifacts:** `acg bench`, `export-discover`, and TraceBench `acg-discover-import` share the same gold-path semantics documented in [BENCH.md](BENCH.md) and [TRACE_BENCH.md](TRACE_BENCH.md).
 - **Eval gates (CI):** `published_metrics.json` parity via `check_bench_report.py` (FTS + hybrid); optional `published_metrics_props.json` via `bench-props`; portfolio golden + [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md); forbidden naming policy — [CI.md](CI.md). Local parity: [`ci_smoke.sh`](../scripts/ci_smoke.sh).

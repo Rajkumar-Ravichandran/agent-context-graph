@@ -4,14 +4,15 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.20**)
+## Current snapshot (**v0.3.21**)
 
 | Area | Evidence |
 |------|----------|
 | Bench recall | 7 default fixtures (+ scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
 | Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **68+** pytest ([CI.md](CI.md)); fusion contract test + published-metrics hybrid key parity |
+| Primitives | Explicit fusion gated in pytest (CLI + HTTP `/v1/context`) — [PRIMITIVES.md](PRIMITIVES.md) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **69+** pytest ([CI.md](CI.md)) |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase AY below.
@@ -194,6 +195,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BA | diff_bench_reports hybrid fix; published_metrics JSON sanity in eval_spine |
 | 2026-12-21 | BC | v0.3.20 — CI published_metrics check; bundle AZ+BA release |
 | 2026-12-21 | BD | context fusion contract pytest; hybrid key parity in published_metrics checker |
+| 2026-12-21 | BE | HTTP context fusion test; **v0.3.21** tag |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -401,6 +403,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase BD — Review-grade fusion contract `[x]`
 
 - [x] `tests/test_context_fusion_contract.py` — `combined` equals weighted `scores`; hybrid keys parity in `check_published_metrics_files.py`
+
+## Phase BE — Release v0.3.21 `[x]`
+
+- [x] `tests/test_http_context_fusion.py`; **v0.3.21** tag + [RELEASE_v0.3.21.md](RELEASE_v0.3.21.md)
 
 ## Phase AY — Continuous improvement `[ongoing]`
 

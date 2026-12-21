@@ -2,13 +2,9 @@
 
 ## [Unreleased]
 
-### Added
+## [0.3.21] — 2026-12-21
 
-- `tests/test_context_fusion_contract.py` — explicit fusion weights/scores regression.
-
-### Changed
-
-- `check_published_metrics_files.py` — `fixtures` ↔ `fixtures_hybrid_embedding` key parity + `use_embedding: true`.
+Review-grade fusion contract tests (CLI + HTTP); stricter `check_published_metrics_files` hybrid key parity — [RELEASE_v0.3.21.md](docs/RELEASE_v0.3.21.md).
 
 ## [0.3.20] — 2026-12-21
 
