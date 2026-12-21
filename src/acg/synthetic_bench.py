@@ -1,0 +1,166 @@
+"""Deterministic synthetic JSONL graphs for stress/recall benches."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True)
+class SyntheticBenchSpec:
+    fixture_id: str
+    namespace: str
+    seed: int
+    distractor_entities: int
+    distractor_knowledge: int
+
+    @property
+    def node_count(self) -> int:
+        return 5 + self.distractor_entities + self.distractor_knowledge
+
+    @property
+    def task(self) -> str:
+        return "oncall service hub runbook policy trace"
+
+    @property
+    def gold_ids(self) -> list[str]:
+        return [
+            "entity:service-hub",
+            "decision:policy",
+            "trace:run-log",
+            "doc:runbook",
+            "memory:oncall",
+        ]
+
+
+def _slug(seed: int, label: str) -> str:
+    digest = hashlib.sha256(f"{seed}:{label}".encode()).hexdigest()[:8]
+    return digest
+
+
+def generate_rows(spec: SyntheticBenchSpec) -> list[dict[str, Any]]:
+    ns = spec.namespace
+    rows: list[dict[str, Any]] = []
+    rows.append({
+        "record_type": "node",
+        "id": "entity:service-hub",
+        "kind": "entity",
+        "label": "service hub API",
+        "props": {"seed": spec.seed},
+        "namespace": ns,
+    })
+    rows.append({
+        "record_type": "node",
+        "id": "memory:oncall",
+        "kind": "memory",
+        "label": "platform oncall rotation",
+        "props": {},
+        "namespace": ns,
+    })
+    rows.append({
+        "record_type": "node",
+        "id": "decision:policy",
+        "kind": "decision",
+        "label": "Hub error budget under 1%",
+        "props": {"status": "active"},
+        "namespace": ns,
+        "valid_from": "2025-06-01T00:00:00Z",
+    })
+    rows.append({
+        "record_type": "node",
+        "id": "trace:run-log",
+        "kind": "trace",
+        "label": "hub deploy trace log",
+        "props": {},
+        "namespace": ns,
+    })
+    rows.append({
+        "record_type": "node",
+        "id": "doc:runbook",
+        "kind": "doc",
+        "label": "service hub oncall runbook",
+        "props": {"path": "runbooks/hub.md"},
+        "namespace": ns,
+    })
+    for index in range(spec.distractor_entities):
+        node_id = f"entity:distractor-{index:03d}"
+        rows.append({
+            "record_type": "node",
+            "id": node_id,
+            "kind": "entity",
+            "label": f"aux worker {index}",
+            "props": {"tag": _slug(spec.seed, node_id)},
+            "namespace": ns,
+        })
+    for index in range(spec.distractor_knowledge):
+        node_id = f"knowledge:noise-{index:03d}"
+        rows.append({
+            "record_type": "node",
+            "id": node_id,
+            "kind": "knowledge",
+            "label": f"policy note {index}",
+            "props": {},
+            "namespace": ns,
+        })
+    rows.append({
+        "record_type": "edge",
+        "id": "owns:hub",
+        "src_id": "memory:oncall",
+        "dst_id": "entity:service-hub",
+        "rel_type": "OWNS",
+        "namespace": ns,
+    })
+    rows.append({
+        "record_type": "edge",
+        "id": "doc:policy",
+        "src_id": "doc:runbook",
+        "dst_id": "decision:policy",
+        "rel_type": "DOCUMENTS",
+        "namespace": ns,
+    })
+    rows.append({
+        "record_type": "edge",
+        "id": "informed:policy",
+        "src_id": "decision:policy",
+        "dst_id": "trace:run-log",
+        "rel_type": "INFORMED_BY",
+        "namespace": ns,
+    })
+    if spec.distractor_entities > 0:
+        rows.append({
+            "record_type": "edge",
+            "id": "calls:hub-first",
+            "src_id": "entity:service-hub",
+            "dst_id": "entity:distractor-000",
+            "rel_type": "CALLS",
+            "namespace": ns,
+        })
+    for index in range(1, spec.distractor_entities):
+        rows.append({
+            "record_type": "edge",
+            "id": f"calls:chain-{index}",
+            "src_id": f"entity:distractor-{index - 1:03d}",
+            "dst_id": f"entity:distractor-{index:03d}",
+            "rel_type": "CALLS",
+            "namespace": ns,
+        })
+    return rows
+
+
+def render_jsonl(rows: list[dict[str, Any]]) -> str:
+    return "\n".join(json.dumps(row, sort_keys=True) for row in rows) + "\n"
+
+
+def manifest_snippet(spec: SyntheticBenchSpec, *, path: str) -> dict[str, Any]:
+    return {
+        "id": spec.fixture_id,
+        "path": path,
+        "namespace": spec.namespace,
+        "task": spec.task,
+        "max_depth": 2,
+        "gold_ids": spec.gold_ids,
+        "synthetic": True,
+        "seed": spec.seed,
+    }

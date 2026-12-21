@@ -52,4 +52,4 @@ All four bench fixtures: **recall@gold = 1.0** (FTS+graph) as of 2026-12-21 — 
 
 ## Status
 
-**0.3.6** — Phases **A–M** on [ROADMAP](docs/ROADMAP.md): six bench fixtures, **18-task** `export-discover --portfolio`, hybrid embedding metrics (schema v2), CI bench artifact.
+**0.3.7** — Phases **A–O** on [ROADMAP](docs/ROADMAP.md): seven bench fixtures (incl. synthetic generator), **18-task** portfolio discover, hybrid embedding metrics, CI bench artifact.

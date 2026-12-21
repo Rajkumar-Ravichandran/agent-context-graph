@@ -77,6 +77,22 @@
         "decision:lineage-sla",
         "doc:lineage-oncall-runbook"
       ]
+    },
+    {
+      "id": "synthetic-hub-40",
+      "path": "examples/benchmark/synthetic-hub-40.jsonl",
+      "namespace": "synth",
+      "task": "oncall service hub runbook policy trace",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:service-hub",
+        "decision:policy",
+        "trace:run-log",
+        "doc:runbook",
+        "memory:oncall"
+      ],
+      "synthetic": true,
+      "seed": 40
     }
   ]
 }

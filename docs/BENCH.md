@@ -23,6 +23,7 @@ python eval/refresh_published_metrics.py
 | `service-mesh` | 4 | **1.0** | 6 | checkout latency observability trace |
 | `incident-ladder` | 4 | **1.0** | 10 | fraud detection oncall pipeline |
 | `data-platform-stress` | 4 | **1.0** | 10 | lineage catalog oncall runbook backfill |
+| `synthetic-hub-40` | 5 | **1.0** | 12 | oncall service hub runbook policy trace |
 
 **Hybrid embedding (`acg-hash-v1`):** every fixture has `fixtures_hybrid_embedding` rows in [`published_metrics.json`](../data/benchmarks/published_metrics.json) (schema v2); all **1.0** as of 2026-12-21. Sketch-only column: `acg bench` → `with_embedding`.
 
@@ -53,6 +54,20 @@ Namespace `bench` — decision / doc / entity chain for rollback and oncall voca
 ### `data-platform-stress`
 
 33 nodes (data-platform distractors); stress-tests FTS+graph and hybrid embedding recall gates.
+
+### `synthetic-hub-40` (generator)
+
+**40 nodes** from `scripts/generate_synthetic_bench.py` (`src/acg/synthetic_bench.py`). Regenerate:
+
+```bash
+python scripts/generate_synthetic_bench.py \
+  --out examples/benchmark/synthetic-hub-40.jsonl \
+  --distractor-entities 30 --distractor-knowledge 5 --seed 40 \
+  --print-manifest
+python eval/refresh_published_metrics.py
+```
+
+`tests/test_synthetic_bench.py` asserts the checked-in JSONL matches the generator output.
 
 ## Discover portfolio
 

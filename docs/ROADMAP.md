@@ -142,6 +142,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | K | 5-profile portfolio discover golden + TraceBench sketch sync |
 | 2026-12-21 | L | data-platform-stress bench + per-fixture hybrid embedding published metrics |
 | 2026-12-21 | M | 6-profile portfolio discover + CI bench artifact |
+| 2026-12-21 | O | Deterministic synthetic bench generator (40-node hub fixture) |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -197,6 +198,11 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] TraceBench `summary-portfolio.json` sync (18 tasks; TraceBench `c8924ec`)
 - [x] Hub `TREND_LEDGER.jsonl` row (local github-portfolio)
 
-## Phase O — Continuous improvement `[ongoing]`
+## Phase O — Synthetic stress harness `[x]`
 
-- [ ] Larger graph generation harness (synthetic JSONL) for recurring stress benches
+- [x] `synthetic_bench.py` + `scripts/generate_synthetic_bench.py` + `synthetic-hub-40` manifest fixture
+
+## Phase P — Continuous improvement `[ongoing]`
+
+- [ ] Scale generator presets (60/100 nodes) behind manifest opt-in
+- [ ] Optional seventh discover profile when synthetic joins portfolio export
