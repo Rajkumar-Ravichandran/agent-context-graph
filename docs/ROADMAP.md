@@ -158,6 +158,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | Z | publish workflow tag-triggered wheel dry-run + build_wheel_smoke.sh |
 | 2026-12-21 | AA | all_fixtures_hybrid_embedding in bench JSON + CI checker (v0.3.14) |
 | 2026-12-21 | AB | EMBEDDINGS.md / CI.md hybrid published-metrics gates |
+| 2026-12-21 | AC | Hub index v0.3.14; tag v0.3.14 |
 
 ## Phase G — TraceBench smoke `[x]`
 
