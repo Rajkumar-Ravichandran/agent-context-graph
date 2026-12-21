@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scale-tier synthetic benches: manifest fixtures biject with hub-* PRESETS."""
+"""Synthetic hub benches: scale tier bijects with hub-60+ PRESETS; hub-40 JSONL parity."""
 
 from __future__ import annotations
 
@@ -28,6 +28,30 @@ def _preset_fixture_ids() -> set[str]:
     return {spec.fixture_id for name, spec in PRESETS.items() if name.startswith("hub-") and name != "hub-40"}
 
 
+def _default_synthetic_hub40_id(manifest: dict) -> str | None:
+    for fixture in manifest.get("fixtures", []):
+        if (
+            fixture.get("id") == "synthetic-hub-40"
+            and fixture.get("synthetic") is True
+            and fixture.get("tier") != "scale"
+        ):
+            return "synthetic-hub-40"
+    return None
+
+
+def _verify_preset_jsonl(fixture: dict, preset_name: str, spec: object, errors: list[str]) -> None:
+    fid = fixture["id"]
+    if int(fixture.get("seed", -1)) != spec.seed:  # type: ignore[attr-defined]
+        errors.append(f"{fid}: manifest seed {fixture.get('seed')!r} != preset {spec.seed}")  # type: ignore[attr-defined]
+    path = fixture_jsonl_path(fixture, ROOT)
+    if not path.is_file():
+        errors.append(f"{fid}: missing JSONL at {path}")
+        return
+    expected = render_jsonl(generate_rows(spec))
+    if path.read_text(encoding="utf-8") != expected:
+        errors.append(f"{fid}: JSONL stale vs preset {preset_name!r} (regenerate generate_synthetic_bench.py)")
+
+
 def main() -> int:
     manifest = load_manifest()
     scale_ids = _scale_manifest_ids(manifest)
@@ -44,28 +68,25 @@ def main() -> int:
     for fid in sorted(scale_ids):
         fixture = next(f for f in manifest["fixtures"] if f["id"] == fid)
         preset_name, spec = preset_by_fixture[fid]
-        if int(fixture.get("seed", -1)) != spec.seed:
-            errors.append(f"{fid}: manifest seed {fixture.get('seed')!r} != preset {spec.seed}")
-        path = fixture_jsonl_path(fixture, ROOT)
-        if not path.is_file():
-            errors.append(f"{fid}: missing JSONL at {path}")
-            continue
-        expected = render_jsonl(generate_rows(spec))
-        if path.read_text(encoding="utf-8") != expected:
-            errors.append(f"{fid}: JSONL stale vs preset {preset_name!r} (regenerate generate_synthetic_bench.py)")
+        _verify_preset_jsonl(fixture, preset_name, spec, errors)
+
+    default_hub40 = _default_synthetic_hub40_id(manifest)
+    if default_hub40:
+        fixture = next(f for f in manifest["fixtures"] if f["id"] == default_hub40)
+        spec = PRESETS["hub-40"]
+        _verify_preset_jsonl(fixture, "hub-40", spec, errors)
 
     if errors:
         print(json.dumps({"status": "error", "errors": errors}), file=sys.stderr)
         return 1
-    print(
-        json.dumps(
-            {
-                "status": "ok",
-                "scale_synthetic_fixtures": len(scale_ids),
-                "fixture_ids": sorted(scale_ids),
-            }
-        )
-    )
+    payload: dict[str, object] = {
+        "status": "ok",
+        "scale_synthetic_fixtures": len(scale_ids),
+        "fixture_ids": sorted(scale_ids),
+    }
+    if default_hub40:
+        payload["default_synthetic_hub40"] = default_hub40
+    print(json.dumps(payload))
     return 0
 
 

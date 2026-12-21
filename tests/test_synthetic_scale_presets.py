@@ -19,3 +19,4 @@ def test_check_synthetic_scale_presets_py_exits_ok() -> None:
     payload = json.loads(proc.stdout)
     assert payload["status"] == "ok"
     assert payload["scale_synthetic_fixtures"] == 6
+    assert payload.get("default_synthetic_hub40") == "synthetic-hub-40"

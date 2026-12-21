@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.68] — 2026-12-21
+
+Extend synthetic preset checker to `synthetic-hub-40` — [RELEASE_v0.3.68.md](docs/RELEASE_v0.3.68.md).
+
 ## [0.3.67] — 2026-12-21
 
 Scale synthetic PRESETS ↔ manifest CI gate — [RELEASE_v0.3.67.md](docs/RELEASE_v0.3.67.md).

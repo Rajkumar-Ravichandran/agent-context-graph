@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.67**)
+## Current snapshot (**v0.3.68**)
 
 | Area | Evidence |
 |------|----------|
@@ -288,6 +288,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | EQ | **v0.3.66** scale hub-160 release |
 | 2026-12-21 | ER | Scale PRESETS ↔ manifest gate (`check_synthetic_scale_presets.py`) |
 | 2026-12-21 | ES | **v0.3.67** scale generator parity release |
+| 2026-12-21 | ET | `synthetic-hub-40` ↔ `hub-40` preset in scale checker |
+| 2026-12-21 | EU | **v0.3.68** default synthetic preset parity release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -865,6 +867,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship ER under **v0.3.67** tag
 
+## Phase ET — Default synthetic hub-40 gate `[x]`
+
+- [x] `check_synthetic_scale_presets.py` covers `synthetic-hub-40` / `hub-40` JSONL parity
+
+## Phase EU — Release v0.3.68 `[x]`
+
+- [x] Ship ET under **v0.3.68** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -904,4 +914,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Twenty-first manifest fixture / seventeenth default-tier `vendor-review-ladder` (vendor security eval slice)
 - [x] Twenty-second manifest fixture / eighteenth default-tier `model-governance-ladder` (ML governance eval slice)
 - [x] Scale synthetic PRESETS ↔ manifest bijection + stale JSONL detector in CI
+- [x] Default-tier `synthetic-hub-40` generator preset parity in same checker
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)
