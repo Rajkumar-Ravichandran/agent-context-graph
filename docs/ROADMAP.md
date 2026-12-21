@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.55**)
+## Current snapshot (**v0.3.56**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **51** tasks (17 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **125+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **126+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -264,6 +264,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | DS | **v0.3.54** + CI `check_baselines_tiers` |
 | 2026-12-21 | DT | Scale `synthetic-hub-120` → **51-task** portfolio; MCP.md parity test |
 | 2026-12-21 | DU | **v0.3.55** scale ladder release |
+| 2026-12-21 | DV | Hub-120 namespace pytest + README portfolio count gate |
+| 2026-12-21 | DW | **v0.3.56** namespace/doc parity release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -745,6 +747,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship DT under **v0.3.55** tag
 
+## Phase DV — Hub-120 namespace + README portfolio gate `[x]`
+
+- [x] `test_discover_portfolio_namespace` covers hub-120; `test_readme_feature_map_portfolio.py`
+
+## Phase DW — Release v0.3.56 `[x]`
+
+- [x] Ship DV under **v0.3.56** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -773,4 +783,6 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] `check_baselines_tiers.py` gates all `baselines*.json` without pytest
 - [x] Scale tier `synthetic-hub-120` + manifest-driven `refresh_published_metrics` scale ids
 - [x] MCP.md tool ↔ pytest parity gate
+- [x] Scale hub-120 `portfolio_namespace` isolation gated in pytest
+- [x] README portfolio task/profile counts ↔ `discover_profiles.json`
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)
