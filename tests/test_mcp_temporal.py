@@ -7,7 +7,8 @@ import pytest
 
 from acg.ingest import ingest_jsonl
 from acg.store import GraphStore
-from acg.temporal import as_of_payload, history_payload
+from acg.models import SCHEMA_VERSION
+from acg.temporal import as_of_payload, history_payload, temporal_summary_text
 
 pytest.importorskip("mcp")
 
@@ -47,3 +48,20 @@ def test_mcp_as_of_matches_as_of_payload(tmp_path: Path) -> None:
     assert _mcp_as_of(store, "demo", "decision:auth-middleware", at_ts) == _mcp_json(
         as_of_payload(store, "demo", "decision:auth-middleware", at_ts)
     )
+
+
+def _mcp_temporal_summary(store: GraphStore, namespace: str, entity_id: str) -> dict:
+    """Same JSON path as MCP contextgraph_temporal_summary."""
+    text = temporal_summary_text(store, namespace, entity_id)
+    return _mcp_json({"schema_version": SCHEMA_VERSION, "summary": text})
+
+
+def test_mcp_temporal_summary_matches_helper(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "mcp-tsum.db")
+    store.init_schema()
+    ingest_jsonl(store, SKETCH, namespace="demo", strict_edges=True)
+    entity_id = "function:auth-middleware"
+    body = _mcp_temporal_summary(store, "demo", entity_id)
+    assert body["schema_version"] == SCHEMA_VERSION
+    assert entity_id in body["summary"]
+    assert "Current label:" in body["summary"]

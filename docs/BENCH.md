@@ -5,7 +5,7 @@ Fixtures: [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) ·
 ```bash
 acg bench | tee /tmp/bench.json
 python eval/check_bench_report.py /tmp/bench.json   # CI parity (FTS + hybrid)
-pytest tests/test_bench_manifest.py tests/test_bench_baselines.py tests/test_baselines_manifest.py tests/test_bench_baselines_scale.py tests/test_baselines_scale_manifest.py tests/test_bench_baselines_props.py tests/test_baselines_props_manifest.py tests/test_published_metrics.py -q
+pytest tests/test_bench_manifest.py tests/test_bench_baselines.py tests/test_bench_baselines_hybrid.py tests/test_baselines_manifest.py tests/test_bench_baselines_scale.py tests/test_baselines_scale_manifest.py tests/test_bench_baselines_props.py tests/test_baselines_props_manifest.py tests/test_published_metrics.py -q
 ```
 
 Faster local FTS-only (not full CI): `acg bench --fts-only` + `check_bench_report.py --fts-only` — see [EMBEDDINGS.md](EMBEDDINGS.md).

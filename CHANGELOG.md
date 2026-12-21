@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.51] — 2026-12-21
+
+Hybrid recall baseline pytest + MCP temporal summary parity — [RELEASE_v0.3.51.md](docs/RELEASE_v0.3.51.md).
+
 ## [0.3.50] — 2026-12-21
 
 Props-tier `baselines_props.json` completes manifest baseline trilogy — [RELEASE_v0.3.50.md](docs/RELEASE_v0.3.50.md).

@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.50**)
+## Current snapshot (**v0.3.51**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **42** tasks (14 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **119+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **123+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -254,6 +254,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | DI | **v0.3.49** scale baselines release; hub sync |
 | 2026-12-21 | DJ | `baselines_props.json` ↔ props manifest |
 | 2026-12-21 | DK | **v0.3.50** props baselines release |
+| 2026-12-21 | DL | Hybrid recall baselines pytest; MCP `temporal_summary` gate |
+| 2026-12-21 | DM | **v0.3.51** hybrid baseline release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -695,6 +697,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship DJ under **v0.3.50** tag
 
+## Phase DL — Hybrid baselines + MCP temporal summary `[x]`
+
+- [x] `tests/test_bench_baselines_hybrid.py` per tier; MCP `contextgraph_temporal_summary` in `test_mcp_temporal.py`
+
+## Phase DM — Release v0.3.51 `[x]`
+
+- [x] Ship DL under **v0.3.51** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -715,4 +725,6 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] `baselines_scale.json` 1:1 scale-tier recall floors
 - [x] MCP `ingest_batch` parity test
 - [x] `baselines_props.json` 1:1 props_embedding-tier recall floors
+- [x] Hybrid embedding recall gated by same `baselines*.json` floors (`test_bench_baselines_hybrid.py`)
+- [x] MCP `contextgraph_temporal_summary` parity test
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)
