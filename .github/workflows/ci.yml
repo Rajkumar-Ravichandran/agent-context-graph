@@ -16,7 +16,8 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
       - run: acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
+      - run: acg bench
       - run: |
           acg init /tmp/acg.db
           acg ingest --db /tmp/acg.db --namespace demo --strict-edges examples/sketch/nodes.jsonl
-          acg context --db /tmp/acg.db --namespace demo --task "payments auth" --depth 2
+          acg export-discover --db /tmp/acg.db --out /tmp/acg-discover.json

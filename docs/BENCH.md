@@ -1,9 +1,12 @@
 # Local benchmarks
 
+Fixtures are declared in [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) (`min_recall_at_gold`: 0.66).
+
 Reproduce with:
 
 ```bash
 acg bench
+pytest tests/test_bench_manifest.py -q
 ```
 
 ## `acg-sketch-context-recall` (checked in 2026-12-21)

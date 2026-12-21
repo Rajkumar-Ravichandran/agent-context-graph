@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -9,18 +10,34 @@ from .context import build_context
 from .ingest import ingest_jsonl
 from .store import GraphStore
 
+def _manifest_path() -> Path:
+    root = Path(__file__).resolve().parents[2]
+    for candidate in (
+        root / "data" / "benchmarks" / "manifest.json",
+        Path(__file__).resolve().parent / "benchmark_manifest.json",
+    ):
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError("benchmark manifest not found")
+
+# Legacy constants for tests importing directly
 SKETCH_GOLD_IDS = frozenset({
     "function:auth-middleware",
-    "team:payments",
     "service:checkout-api",
+    "team:payments",
 })
-
-
 DECISION_CHAIN_GOLD = frozenset({
     "decision:rollback-threshold",
     "doc:runbook-oncall",
     "entity:api-gateway",
 })
+
+
+def load_manifest() -> dict[str, Any]:
+    data = json.loads(_manifest_path().read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1:
+        raise ValueError("benchmark manifest schema_version must be 1")
+    return data
 
 
 def sketch_recall_metrics(
@@ -30,6 +47,7 @@ def sketch_recall_metrics(
     task: str = "payments auth middleware",
     max_depth: int = 2,
     use_embedding: bool = False,
+    gold_ids: frozenset[str] | None = None,
 ) -> dict[str, Any]:
     payload = build_context(
         store,
@@ -39,56 +57,71 @@ def sketch_recall_metrics(
         use_embedding=use_embedding,
     )
     found = {row["node"]["id"] for row in payload["nodes"]}
-    gold = DECISION_CHAIN_GOLD if namespace == "bench" else SKETCH_GOLD_IDS
-    hit = found & gold
-    recall = len(hit) / len(gold) if gold else 0.0
+    if gold_ids is None:
+        gold_ids = DECISION_CHAIN_GOLD if namespace == "bench" else SKETCH_GOLD_IDS
+    hit = found & gold_ids
+    recall = len(hit) / len(gold_ids) if gold_ids else 0.0
     return {
         "benchmark": "acg-sketch-context-recall",
         "task": task,
         "max_depth": max_depth,
         "use_embedding": use_embedding,
-        "gold_count": len(gold),
+        "gold_count": len(gold_ids),
         "hits": sorted(hit),
-        "misses": sorted(gold - hit),
+        "misses": sorted(gold_ids - hit),
         "recall_at_gold": round(recall, 4),
         "node_count": len(payload["nodes"]),
     }
 
 
-BENCH_FIXTURES = (
-    ("auth-middleware", "examples/sketch/nodes.jsonl", "demo", "payments auth middleware"),
-    ("decision-chain", "examples/benchmark/decision-chain.jsonl", "bench", "rollback oncall gateway"),
-)
+def run_fixture(
+    fixture: dict[str, Any],
+    *,
+    db: Path,
+    use_embedding: bool = False,
+) -> dict[str, Any]:
+    root = Path(__file__).resolve().parents[2]
+    store = GraphStore(db)
+    store.init_schema()
+    ingest_jsonl(
+        store,
+        root / fixture["path"],
+        namespace=fixture["namespace"],
+        strict_edges=True,
+    )
+    return sketch_recall_metrics(
+        store,
+        namespace=fixture["namespace"],
+        task=fixture["task"],
+        max_depth=int(fixture.get("max_depth", 2)),
+        use_embedding=use_embedding,
+        gold_ids=frozenset(fixture["gold_ids"]),
+    )
 
 
 def run_all_fixtures_bench() -> dict[str, Any]:
     import tempfile
 
+    manifest = load_manifest()
+    min_recall = float(manifest["min_recall_at_gold"])
     results: dict[str, Any] = {}
-    for name, rel_path, namespace, task in BENCH_FIXTURES:
-        db = Path(tempfile.mkdtemp()) / f"{name}.db"
-        store = GraphStore(db)
-        store.init_schema()
-        root = Path(__file__).resolve().parents[2]
-        ingest_jsonl(store, root / rel_path, namespace=namespace, strict_edges=True)
-        metrics = sketch_recall_metrics(store, namespace=namespace, task=task)
-        results[name] = metrics
-    return {"fixtures": results}
+    for fixture in manifest["fixtures"]:
+        db = Path(tempfile.mkdtemp()) / f"{fixture['id']}.db"
+        metrics = run_fixture(fixture, db=db, use_embedding=False)
+        if metrics["recall_at_gold"] < min_recall:
+            raise ValueError(
+                f"fixture {fixture['id']!r} recall {metrics['recall_at_gold']} < {min_recall}"
+            )
+        results[fixture["id"]] = metrics
+    return {"min_recall_at_gold": min_recall, "fixtures": results}
 
 
 def run_sketch_bench(db: Path | None = None) -> dict[str, Any]:
     import tempfile
 
+    manifest = load_manifest()
+    sketch = manifest["fixtures"][0]
     path = db or Path(tempfile.mkdtemp()) / "bench.db"
-    store = GraphStore(path)
-    store.init_schema()
-    root = Path(__file__).resolve().parents[2]
-    ingest_jsonl(
-        store,
-        root / "examples" / "sketch" / "nodes.jsonl",
-        namespace="demo",
-        strict_edges=True,
-    )
-    base = sketch_recall_metrics(store)
-    emb = sketch_recall_metrics(store, use_embedding=True)
-    return {"fts_graph": base, "with_embedding": emb}
+    fts = run_fixture(sketch, db=path, use_embedding=False)
+    emb = run_fixture(sketch, db=path, use_embedding=True)
+    return {"fts_graph": fts, "with_embedding": emb}

@@ -10,7 +10,7 @@ acg mcp --db ./acg.db --namespace demo
 |------|---------|
 | `contextgraph_search` | FTS search (scores in payload) |
 | `contextgraph_traverse` | BFS from a node |
-| `contextgraph_context` | Hybrid task context (FTS seeds + traverse) |
+| `contextgraph_context` | Hybrid task context; set `hybrid_embedding=true` for `acg-hash-v1` fusion |
 | `contextgraph_get_node` | Node + incident edges |
 | `contextgraph_temporal_summary` | Recent what/when/why text |
 | `contextgraph_as_of` | Node at ISO timestamp |

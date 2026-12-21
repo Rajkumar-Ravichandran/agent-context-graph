@@ -49,6 +49,7 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
         task: str,
         start_node_id: str | None = None,
         max_depth: int = 2,
+        hybrid_embedding: bool = False,
     ) -> str:
         """Hybrid FTS + traverse context for an agent task string."""
         payload = build_context(
@@ -57,6 +58,7 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
             task=task,
             start_id=start_node_id,
             max_depth=max_depth,
+            use_embedding=hybrid_embedding,
         )
         return json.dumps(payload, sort_keys=True)
 

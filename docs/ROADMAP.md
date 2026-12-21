@@ -139,9 +139,16 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] TraceBench `acg-discover-import` + `examples/acg/summary-sketch.json` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150) merged)
 - [x] Portfolio smoke **19** importers
 
-## Phase H — Hardening (in flight)
+## Phase H — Hardening `[x]`
 
 - [x] `docs/openapi.yaml` for `acg serve`
 - [x] Second bench fixture `examples/benchmark/decision-chain.jsonl`
 - [x] HTTP auth token (`ACG_READ_TOKEN` / `--read-token`) for `acg serve`
-- [ ] Top-six doc parity PRs (KGA started locally)
+- [x] Top-six doc parity (KGA #185; ds-decision / Alerts / gemma / Credit-Card / profile README)
+
+## Phase I — Bench manifest & CI gates `[x]`
+
+- [x] `data/benchmarks/manifest.json` (gold IDs, min recall)
+- [x] `acg bench` + pytest manifest gate; CI runs `acg bench` + `export-discover`
+- [x] MCP `contextgraph_context(hybrid_embedding=…)` aligned with CLI
+- [ ] External embedding providers (explicit fusion only)
