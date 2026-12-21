@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.45**)
+## Current snapshot (**v0.3.46**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **39** tasks (13 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **100+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **110+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -244,6 +244,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | CY | **v0.3.44** portfolio graph-ref release |
 | 2026-12-21 | CZ | Bench `access-audit-ladder` → **39-task** portfolio |
 | 2026-12-21 | DA | **v0.3.45** thirteenth fixture release |
+| 2026-12-21 | DB | Golden need_graph ↔ discover profiles parity gate |
+| 2026-12-21 | DC | **v0.3.46** portfolio golden spine release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -644,6 +646,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship CZ under **v0.3.45** tag
 
+## Phase DB — Golden need_graph parity `[x]`
+
+- [x] `check_discover_portfolio_profiles` matches golden `fixture_need_graphs` to profile `need_graph`; `acg_verified` on golden
+
+## Phase DC — Release v0.3.46 `[x]`
+
+- [x] Ship DB under **v0.3.46** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -658,4 +668,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Manifest `gold_ids` ⊆ fixture nodes (recall gate sanity)
 - [x] Discover need_graph `start_id` / evidence ⊆ fixture nodes
 - [x] Thirteenth fixture `access-audit-ladder` (IAM audit eval slice)
+- [x] Golden `fixture_need_graphs` locked to discover profile `need_graph` fields
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

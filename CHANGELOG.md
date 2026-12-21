@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.46] — 2026-12-21
+
+Golden fixture_need_graphs parity with discover profiles — [RELEASE_v0.3.46.md](docs/RELEASE_v0.3.46.md).
+
 ## [0.3.45] — 2026-12-21
 
 Thirteenth fixture `access-audit-ladder`; 39-task discover portfolio — [RELEASE_v0.3.45.md](docs/RELEASE_v0.3.45.md).

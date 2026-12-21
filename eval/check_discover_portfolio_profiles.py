@@ -69,6 +69,10 @@ def main() -> int:
     hybrid_scale = _published_hybrid_ids(METRICS_SCALE)
     hybrid_props = _published_hybrid_ids(METRICS_PROPS)
     errors: list[str] = []
+    if not golden.get("acg_verified"):
+        errors.append("golden acg_verified must be true")
+    if golden.get("summary", {}).get("failed_tasks", 1) != 0:
+        errors.append("golden summary.failed_tasks must be 0")
     seen_portfolio_ns: dict[str, str] = {}
     all_manifest_ids = {
         f["id"]
@@ -107,6 +111,28 @@ def main() -> int:
         profile_ids = [p["fixture_id"] for p in profiles]
         if graph_ids != profile_ids:
             errors.append(f"fixture_need_graphs fixture_id order {graph_ids!r} != profiles {profile_ids!r}")
+        graphs_by_id = {
+            g["fixture_id"]: g
+            for g in graphs
+            if isinstance(g, dict) and isinstance(g.get("fixture_id"), str)
+        }
+        for profile in profiles:
+            fid = profile["fixture_id"]
+            need = profile.get("need_graph")
+            gsum = graphs_by_id.get(fid)
+            if not isinstance(need, dict) or not isinstance(gsum, dict):
+                continue
+            if gsum.get("case_id") != need.get("case_id"):
+                errors.append(
+                    f"golden fixture_need_graphs case_id for {fid!r} "
+                    f"{gsum.get('case_id')!r} != profile {need.get('case_id')!r}"
+                )
+            ev_g = sorted(gsum.get("required_evidence") or [])
+            ev_p = sorted(need.get("required_evidence") or [])
+            if ev_g != ev_p:
+                errors.append(
+                    f"golden required_evidence for {fid!r} {ev_g!r} != profile {ev_p!r}"
+                )
 
     tasks = golden.get("task_results")
     if isinstance(tasks, list):
