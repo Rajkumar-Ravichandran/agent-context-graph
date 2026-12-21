@@ -34,7 +34,7 @@ def test_manifest_gold_ids_must_exist_in_fixture_nodes() -> None:
 
     checked, errors = checker.collect_fixture_validation_errors(load_manifest(), ROOT)
     assert not errors, errors
-    assert len(checked) == 21
+    assert len(checked) == 22
 
 
 def test_gold_id_missing_is_reported(tmp_path: Path) -> None:

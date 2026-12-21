@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     bench_p.add_argument(
         "--include-scale",
         action="store_true",
-        help="include manifest tier=scale synthetic fixtures (hub-60/80/100/120)",
+        help="include manifest tier=scale synthetic fixtures (hub-60/80/100/120/140)",
     )
     bench_p.add_argument(
         "--fts-only",

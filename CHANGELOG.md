@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.61] — 2026-12-21
+
+Scale `synthetic-hub-140`; 66-task discover portfolio — [RELEASE_v0.3.61.md](docs/RELEASE_v0.3.61.md).
+
 ## [0.3.60] — 2026-12-21
 
 Sixteenth default fixture `change-freeze-ladder`; 63-task discover portfolio — [RELEASE_v0.3.60.md](docs/RELEASE_v0.3.60.md).
