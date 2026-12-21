@@ -7,11 +7,14 @@ import json
 import sys
 from pathlib import Path
 
-from .export import export_tracebench_need_graph, write_bundle
+from .context import build_context
+from .export import export_tracebench_need_graph, import_bundle, write_bundle
 from .ingest import ingest_jsonl
 from .models import SCHEMA_VERSION
 from .query import traverse
 from .store import GraphStore
+from .temporal import as_of_payload, history_payload
+from .validate import validate_jsonl_file
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -25,7 +28,15 @@ def main(argv: list[str] | None = None) -> int:
     ingest_p = sub.add_parser("ingest", help="ingest JSONL nodes/edges")
     ingest_p.add_argument("--db", type=Path, required=True)
     ingest_p.add_argument("--namespace", required=True)
+    ingest_p.add_argument("--strict-edges", action="store_true")
+    ingest_p.add_argument("--dry-run", action="store_true")
+    ingest_p.add_argument("--no-schema-validate", action="store_true")
     ingest_p.add_argument("path", type=Path)
+
+    val_p = sub.add_parser("validate", help="validate JSONL without writing")
+    val_p.add_argument("--namespace", required=True)
+    val_p.add_argument("--strict-edges", action="store_true")
+    val_p.add_argument("path", type=Path)
 
     trav_p = sub.add_parser("traverse", help="BFS traverse from a node")
     trav_p.add_argument("--db", type=Path, required=True)
@@ -34,16 +45,41 @@ def main(argv: list[str] | None = None) -> int:
     trav_p.add_argument("--depth", type=int, default=2)
     trav_p.add_argument("--rel-type", action="append", dest="rel_types")
 
-    search_p = sub.add_parser("search", help="keyword search nodes")
+    search_p = sub.add_parser("search", help="search nodes (FTS5)")
     search_p.add_argument("--db", type=Path, required=True)
     search_p.add_argument("--namespace", required=True)
     search_p.add_argument("--query", required=True)
     search_p.add_argument("--kind", default=None)
 
+    ctx_p = sub.add_parser("context", help="hybrid task context (FTS + traverse)")
+    ctx_p.add_argument("--db", type=Path, required=True)
+    ctx_p.add_argument("--namespace", required=True)
+    ctx_p.add_argument("--task", default="")
+    ctx_p.add_argument("--from", dest="start", default=None)
+    ctx_p.add_argument("--depth", type=int, default=2)
+    ctx_p.add_argument("--rel-type", action="append", dest="rel_types")
+    ctx_p.add_argument("--kind", default=None)
+
+    hist_p = sub.add_parser("history", help="entity event + revision history")
+    hist_p.add_argument("--db", type=Path, required=True)
+    hist_p.add_argument("--namespace", required=True)
+    hist_p.add_argument("--id", dest="entity_id", required=True)
+
+    asof_p = sub.add_parser("as-of", help="node view at timestamp")
+    asof_p.add_argument("--db", type=Path, required=True)
+    asof_p.add_argument("--namespace", required=True)
+    asof_p.add_argument("--id", dest="entity_id", required=True)
+    asof_p.add_argument("--ts", required=True)
+
     bundle_p = sub.add_parser("export-bundle", help="write portable JSONL bundle")
     bundle_p.add_argument("--db", type=Path, required=True)
     bundle_p.add_argument("--namespace", required=True)
     bundle_p.add_argument("--out", type=Path, required=True)
+
+    imp_p = sub.add_parser("import-bundle", help="restore from portable bundle")
+    imp_p.add_argument("--db", type=Path, required=True)
+    imp_p.add_argument("--in", dest="in_dir", type=Path, required=True)
+    imp_p.add_argument("--namespace", default=None)
 
     tb_p = sub.add_parser("export-tracebench", help="emit need-graph JSON for TraceBench")
     tb_p.add_argument("--db", type=Path, required=True)
@@ -53,6 +89,12 @@ def main(argv: list[str] | None = None) -> int:
     tb_p.add_argument("--from", dest="start", required=True)
     tb_p.add_argument("--evidence", action="append", required=True)
     tb_p.add_argument("--out", type=Path, required=True)
+
+    serve_p = sub.add_parser("serve", help="read-only HTTP API")
+    serve_p.add_argument("--db", type=Path, required=True)
+    serve_p.add_argument("--namespace", required=True)
+    serve_p.add_argument("--host", default="127.0.0.1")
+    serve_p.add_argument("--port", type=int, default=8791)
 
     mcp_p = sub.add_parser("mcp", help="stdio MCP server")
     mcp_p.add_argument("--db", type=Path, required=True)
@@ -65,10 +107,25 @@ def main(argv: list[str] | None = None) -> int:
             store.init_schema()
             print(json.dumps({"status": "ok", "db": str(args.db)}))
             return 0
+        if args.command == "validate":
+            counts = validate_jsonl_file(
+                args.path,
+                namespace=args.namespace,
+                strict_edges=args.strict_edges,
+            )
+            print(json.dumps({"status": "ok", **counts}, sort_keys=True))
+            return 0
         store = GraphStore(args.db)
         store.init_schema()
         if args.command == "ingest":
-            counts = ingest_jsonl(store, args.path, namespace=args.namespace)
+            counts = ingest_jsonl(
+                store,
+                args.path,
+                namespace=args.namespace,
+                strict_edges=args.strict_edges,
+                dry_run=args.dry_run,
+                schema_validate=not args.no_schema_validate,
+            )
             print(json.dumps({"status": "ok", **counts}, sort_keys=True))
             return 0
         if args.command == "traverse":
@@ -82,15 +139,39 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(payload, indent=2, sort_keys=True))
             return 0
         if args.command == "search":
-            hits = store.search_keyword(args.namespace, args.query, kind=args.kind)
+            hits = store.search_fts(args.namespace, args.query, kind=args.kind)
             print(json.dumps({
                 "schema_version": SCHEMA_VERSION,
                 "hits": hits,
             }, indent=2, sort_keys=True))
             return 0
+        if args.command == "context":
+            payload = build_context(
+                store,
+                namespace=args.namespace,
+                task=args.task,
+                start_id=args.start,
+                max_depth=args.depth,
+                rel_types=args.rel_types,
+                kind=args.kind,
+            )
+            print(json.dumps(payload, indent=2, sort_keys=True))
+            return 0
+        if args.command == "history":
+            payload = history_payload(store, args.namespace, args.entity_id)
+            print(json.dumps(payload, indent=2, sort_keys=True))
+            return 0
+        if args.command == "as-of":
+            payload = as_of_payload(store, args.namespace, args.entity_id, args.ts)
+            print(json.dumps(payload, indent=2, sort_keys=True))
+            return 0
         if args.command == "export-bundle":
             write_bundle(store, args.namespace, args.out)
             print(json.dumps({"status": "ok", "out": str(args.out)}))
+            return 0
+        if args.command == "import-bundle":
+            result = import_bundle(store, args.in_dir, namespace=args.namespace)
+            print(json.dumps(result, sort_keys=True))
             return 0
         if args.command == "export-tracebench":
             payload = export_tracebench_need_graph(
@@ -103,6 +184,16 @@ def main(argv: list[str] | None = None) -> int:
             )
             args.out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             print(json.dumps({"status": "ok", "out": str(args.out)}))
+            return 0
+        if args.command == "serve":
+            from .http_server import run_http
+
+            run_http(
+                store,
+                host=args.host,
+                port=args.port,
+                default_namespace=args.namespace,
+            )
             return 0
         if args.command == "mcp":
             from .mcp_server import run_stdio

@@ -2,7 +2,7 @@
 {"record_type": "node", "id": "service:checkout-api", "kind": "entity", "label": "Checkout API", "props": {"team": "payments"}, "namespace": "demo"}
 {"record_type": "node", "id": "service:admin-routes", "kind": "entity", "label": "Admin routes", "props": {"team": "platform"}, "namespace": "demo"}
 {"record_type": "node", "id": "team:payments", "kind": "knowledge", "label": "Payments team", "props": {"owns": "checkout-api"}, "namespace": "demo"}
-{"record_type": "node", "id": "decision:auth-middleware", "kind": "decision", "label": "Require auth middleware on public routes", "props": {"status": "active"}, "namespace": "demo", "valid_from": "2025-11-02T00:00:00Z"}
+{"record_type": "node", "id": "decision:auth-middleware", "kind": "decision", "label": "Require auth middleware on public routes", "props": {"status": "active", "owner": "platform"}, "namespace": "demo", "valid_from": "2025-11-02T00:00:00Z"}
 {"record_type": "edge", "id": "calls:checkout-auth", "src_id": "service:checkout-api", "dst_id": "function:auth-middleware", "rel_type": "CALLS", "namespace": "demo"}
 {"record_type": "edge", "id": "calls:admin-auth", "src_id": "service:admin-routes", "dst_id": "function:auth-middleware", "rel_type": "CALLS", "namespace": "demo"}
 {"record_type": "edge", "id": "owns:payments-checkout", "src_id": "team:payments", "dst_id": "service:checkout-api", "rel_type": "OWNS", "namespace": "demo"}

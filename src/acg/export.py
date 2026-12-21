@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .migrations import DB_SCHEMA_VERSION
 from .models import SCHEMA_VERSION
 from .store import GraphStore
 
@@ -15,7 +16,8 @@ def write_bundle(store: GraphStore, namespace: str, out_dir: Path) -> None:
     data = store.dump_namespace(namespace)
     manifest = {
         "schema_version": SCHEMA_VERSION,
-        "format": "acg-portable-bundle-v1",
+        "db_schema_version": DB_SCHEMA_VERSION,
+        "format": "acg-portable-bundle-v2",
         "namespace": namespace,
         "counts": {k: len(v) for k, v in data.items()},
     }
@@ -23,9 +25,45 @@ def write_bundle(store: GraphStore, namespace: str, out_dir: Path) -> None:
         json.dumps(manifest, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
-    for key, fname in (("nodes", "nodes.jsonl"), ("edges", "edges.jsonl"), ("events", "events.jsonl")):
-        lines = [json.dumps(row, sort_keys=True) for row in data[key]]
+    files = (
+        ("nodes", "nodes.jsonl"),
+        ("edges", "edges.jsonl"),
+        ("events", "events.jsonl"),
+        ("revisions", "revisions.jsonl"),
+    )
+    for key, fname in files:
+        lines = [json.dumps(row, sort_keys=True) for row in data.get(key, [])]
         (out_dir / fname).write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+
+
+def import_bundle(store: GraphStore, in_dir: Path, *, namespace: str | None = None) -> dict[str, Any]:
+    manifest_path = in_dir / "manifest.json"
+    if not manifest_path.exists():
+        raise ValueError("bundle missing manifest.json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    ns = namespace or manifest.get("namespace")
+    if not isinstance(ns, str) or not ns.strip():
+        raise ValueError("namespace required")
+    counts = {"nodes": 0, "edges": 0}
+    nodes_path = in_dir / "nodes.jsonl"
+    if nodes_path.exists():
+        for line in nodes_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            row["namespace"] = ns
+            store.upsert_node(row, why="import-bundle", record_revision=False)
+            counts["nodes"] += 1
+    edges_path = in_dir / "edges.jsonl"
+    if edges_path.exists():
+        for line in edges_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            row["namespace"] = ns
+            store.upsert_edge(row, why="import-bundle")
+            counts["edges"] += 1
+    return {"status": "ok", "namespace": ns, "format": manifest.get("format"), **counts}
 
 
 def export_tracebench_need_graph(

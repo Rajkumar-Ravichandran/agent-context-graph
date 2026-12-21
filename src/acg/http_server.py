@@ -1,0 +1,90 @@
+"""Read-only JSON HTTP API (stdlib)."""
+
+from __future__ import annotations
+
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+from urllib.parse import parse_qs, urlparse
+
+from .context import build_context
+from .query import traverse
+from .store import GraphStore
+
+
+def run_http(
+    store: GraphStore,
+    *,
+    host: str = "127.0.0.1",
+    port: int = 8791,
+    default_namespace: str | None = None,
+) -> None:
+    ns_default = default_namespace
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+        def _json(self, status: int, payload: dict[str, Any]) -> None:
+            body = json.dumps(payload, sort_keys=True).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            parsed = urlparse(self.path)
+            qs = parse_qs(parsed.query)
+            if parsed.path == "/health":
+                self._json(200, {"status": "ok"})
+                return
+            ns = (qs.get("namespace") or [None])[0] or ns_default
+            if not ns:
+                self._json(400, {"error": "namespace query param required"})
+                return
+            try:
+                if parsed.path == "/v1/search":
+                    query = (qs.get("q") or [""])[0]
+                    kind = (qs.get("kind") or [None])[0]
+                    hits = store.search_fts(ns, query, kind=kind)
+                    self._json(200, {"hits": hits})
+                    return
+                if parsed.path == "/v1/traverse":
+                    start = (qs.get("from") or [None])[0]
+                    depth = int((qs.get("depth") or ["2"])[0])
+                    if not start:
+                        self._json(400, {"error": "from required"})
+                        return
+                    payload = traverse(
+                        store, namespace=ns, start_id=start, max_depth=depth
+                    )
+                    self._json(200, payload)
+                    return
+                if parsed.path == "/v1/context":
+                    task = (qs.get("task") or [""])[0]
+                    start = (qs.get("from") or [None])[0]
+                    depth = int((qs.get("depth") or ["2"])[0])
+                    payload = build_context(
+                        store,
+                        namespace=ns,
+                        task=task,
+                        start_id=start,
+                        max_depth=depth,
+                    )
+                    self._json(200, payload)
+                    return
+                if parsed.path == "/v1/node":
+                    node_id = (qs.get("id") or [None])[0]
+                    if not node_id:
+                        self._json(400, {"error": "id required"})
+                        return
+                    node = store.get_node(ns, node_id)
+                    self._json(200, {"node": node})
+                    return
+                self._json(404, {"error": "not found"})
+            except ValueError as exc:
+                self._json(400, {"error": str(exc)})
+
+    server = ThreadingHTTPServer((host, port), Handler)
+    server.serve_forever()

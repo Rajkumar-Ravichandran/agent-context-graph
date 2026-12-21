@@ -3,16 +3,17 @@
 Run:
 
 ```bash
-acg mcp --db ./acg-demo.db --namespace demo
+acg mcp --db ./acg.db --namespace demo
 ```
-
-Configure in Cursor / Claude Desktop as a stdio MCP server.
 
 | Tool | Purpose |
 |------|---------|
-| `contextgraph_search` | Keyword search nodes in namespace (`query`, optional `kind`) |
-| `contextgraph_traverse` | BFS from `node_id`, `max_depth`, optional `rel_types[]` |
-| `contextgraph_get_node` | Fetch one node + incident edges |
-| `contextgraph_ingest_batch` | Insert nodes/edges from JSON array (validated) |
+| `contextgraph_search` | FTS search (scores in payload) |
+| `contextgraph_traverse` | BFS from a node |
+| `contextgraph_context` | Hybrid task context (FTS seeds + traverse) |
+| `contextgraph_get_node` | Node + incident edges |
+| `contextgraph_temporal_summary` | Recent what/when/why text |
+| `contextgraph_as_of` | Node at ISO timestamp |
+| `contextgraph_ingest_batch` | JSON array of `record_type` rows |
 
-All tools return JSON text with `schema_version: 1`.
+Requires `pip install 'agent-context-graph[mcp]'`.

@@ -19,7 +19,7 @@ def demo_db(tmp_path: Path) -> tuple[GraphStore, str]:
     db = tmp_path / "test.db"
     store = GraphStore(db)
     store.init_schema()
-    ingest_jsonl(store, SKETCH, namespace="demo")
+    ingest_jsonl(store, SKETCH, namespace="demo", strict_edges=True)
     return store, "demo"
 
 

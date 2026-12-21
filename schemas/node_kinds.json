@@ -1,0 +1,14 @@
+{
+  "kinds": [
+    "decision",
+    "trace",
+    "doc",
+    "relationship",
+    "memory",
+    "knowledge",
+    "entity"
+  ],
+  "required_props": {
+    "decision": ["status"]
+  }
+}

@@ -1,0 +1,11 @@
+services:
+  acg:
+    build: .
+    ports:
+      - "8791:8791"
+    volumes:
+      - ./data:/data
+      - ./examples/sketch:/seed:ro
+    environment:
+      ACG_DB: /data/acg.db
+      ACG_NAMESPACE: demo

@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
-from typing import Any
 
+from .context import build_context
 from .ingest import ingest_batch
 from .models import SCHEMA_VERSION
 from .query import traverse
 from .store import GraphStore
+from .temporal import as_of_payload, temporal_summary_text
 
 
 def run_stdio(store: GraphStore, *, namespace: str) -> None:
@@ -23,8 +24,8 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
 
     @mcp.tool()
     def contextgraph_search(query: str, kind: str | None = None) -> str:
-        """Keyword search over nodes in the configured namespace."""
-        hits = store.search_keyword(namespace, query, kind=kind)
+        """Keyword FTS search over nodes in the configured namespace."""
+        hits = store.search_fts(namespace, query, kind=kind)
         return json.dumps({"schema_version": SCHEMA_VERSION, "hits": hits}, sort_keys=True)
 
     @mcp.tool()
@@ -44,6 +45,22 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
         return json.dumps(payload, sort_keys=True)
 
     @mcp.tool()
+    def contextgraph_context(
+        task: str,
+        start_node_id: str | None = None,
+        max_depth: int = 2,
+    ) -> str:
+        """Hybrid FTS + traverse context for an agent task string."""
+        payload = build_context(
+            store,
+            namespace=namespace,
+            task=task,
+            start_id=start_node_id,
+            max_depth=max_depth,
+        )
+        return json.dumps(payload, sort_keys=True)
+
+    @mcp.tool()
     def contextgraph_get_node(node_id: str) -> str:
         """Fetch one node and incident edges."""
         node = store.get_node(namespace, node_id)
@@ -54,6 +71,21 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
             "node": node,
             "edges": store.incident_edges(namespace, node_id),
         }, sort_keys=True)
+
+    @mcp.tool()
+    def contextgraph_temporal_summary(entity_id: str) -> str:
+        """Recent what/when/why lines for an entity."""
+        text = temporal_summary_text(store, namespace, entity_id)
+        return json.dumps({
+            "schema_version": SCHEMA_VERSION,
+            "summary": text,
+        }, sort_keys=True)
+
+    @mcp.tool()
+    def contextgraph_as_of(entity_id: str, at_ts: str) -> str:
+        """Node snapshot valid at ISO timestamp."""
+        payload = as_of_payload(store, namespace, entity_id, at_ts)
+        return json.dumps(payload, sort_keys=True)
 
     @mcp.tool()
     def contextgraph_ingest_batch(records_json: str) -> str:

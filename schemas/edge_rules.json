@@ -1,0 +1,6 @@
+{
+  "allowed": [
+    {"rel_type": "CALLS", "src_kind": "entity", "dst_kind": "entity"},
+    {"rel_type": "OWNS", "src_kind": "knowledge", "dst_kind": "entity"}
+  ]
+}

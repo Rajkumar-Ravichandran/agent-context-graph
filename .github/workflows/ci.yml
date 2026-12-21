@@ -15,7 +15,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - run: pytest -q
+      - run: acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
       - run: |
-          acg init --namespace demo /tmp/acg.db
-          acg ingest --db /tmp/acg.db --namespace demo examples/sketch/nodes.jsonl
-          acg traverse --db /tmp/acg.db --namespace demo --from function:auth-middleware --depth 2
+          acg init /tmp/acg.db
+          acg ingest --db /tmp/acg.db --namespace demo --strict-edges examples/sketch/nodes.jsonl
+          acg context --db /tmp/acg.db --namespace demo --task "payments auth" --depth 2

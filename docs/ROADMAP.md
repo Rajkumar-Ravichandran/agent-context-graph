@@ -1,0 +1,131 @@
+# ACG comprehensive roadmap (v0.1 → v0.3+)
+
+This document is the **authoritative execution plan** for turning ACG from a v0.1 vertical slice into a review-grade, portfolio-integrated agent context graph. Phases are ordered by dependency; each phase ends with **verifiable acceptance checks**.
+
+**Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
+
+---
+
+## Design principles (non-negotiable)
+
+1. **Local-first & deterministic** — same ingest + query → same JSON (modulo explicit timestamps in ingest metadata).
+2. **Explicit relevance** — fused rankings return **decomposed scores** (FTS, graph depth, optional embedding), never opaque blending.
+3. **Temporal honesty** — `as-of` reads use **revisions**, not “whatever row is latest.”
+4. **Namespace isolation** — every API path carries `namespace`; no cross-tenant leakage in SQL.
+5. **Apache-2.0** — no source-available engine forks; portable bundles over proprietary crawlers.
+6. **Portfolio eval hooks** — TraceBench need-graph fixtures and KGA-style discover summaries are first-class artifacts.
+7. **Operational realism** — WAL mode, busy timeouts, size limits, schema migrations, bundle round-trip.
+
+---
+
+## Additional robust enhancements (built into phases)
+
+| Enhancement | Why | Phase |
+|-------------|-----|-------|
+| `acg_meta` + DB migration version | Safe schema upgrades in CI/user DBs | E |
+| SQLite WAL + `busy_timeout` | Fewer “database is locked” flakes | E |
+| `node_revisions` table | True historical `as-of` / audit | B |
+| Prop-level JSON diff in events | Agents answer *what changed* | B |
+| FTS5 `nodes_fts` synced on upsert | Production-ish search without external deps | A |
+| `acg context` hybrid query | One agent entrypoint (search → seed → traverse) | A |
+| Recall micro-bench (`tests/bench/`) | Gold-path metrics on sketch graph | A |
+| JSON Schema per `NodeKind` | CI gate before ingest | C |
+| Optional strict edge triples | Catch bad graphs early | C |
+| `acg validate` + `--strict-edges` on ingest | Fail fast with line numbers | C |
+| Checked-in TraceBench fixture | Repro eval without manual export | D |
+| `eval/build_portfolio_discover_summary.py` | KGA/hub parity with other trends | D |
+| Read-only HTTP API + `/health` | IDE/agents without MCP | E |
+| `acg import-bundle` | Cold storage / DR round-trip | E |
+| Docker Compose + volume | One-command demo | E |
+| Ingest payload limits | DoS guard (max line / max props size) | C |
+| MCP: `contextgraph_context`, temporal tools | Agent protocol completeness | A/B |
+
+**Deferred (honest non-goals for now):** OpenCypher/Bolt, distributed LSM graph engine, managed ACG cloud, automatic ontology induction.
+
+---
+
+## Phase A — Query & retrieval `[x]`
+
+**Goal:** Search and context assembly match user expectations of “agent graph memory.”
+
+### Deliverables
+
+- [x] FTS5 virtual table `nodes_fts` maintained on node upsert/delete
+- [x] `acg search` with `fts_score`, `snippet`, `kind` filter
+- [x] `acg context --task "..."` optional `--from`, `--depth`, `--rel-type`, weights documented ([QUERY.md](QUERY.md))
+- [x] Ranking payload includes `scores: { fts, graph_proximity, combined }` per node
+- [x] `tests/bench/test_sketch_recall.py` — recall@k on fixed labels/paths
+- [x] MCP `contextgraph_context`
+
+### Acceptance
+
+```bash
+pytest tests/bench -q
+acg context --db … --namespace demo --task "payments auth" --depth 2
+```
+
+---
+
+## Phase B — Temporal correctness `[x]`
+
+### Deliverables
+
+- [x] `node_revisions` on content-changing upserts
+- [x] Events store `detail_json` with prop diffs where applicable
+- [x] `acg history --id NODE`
+- [x] `acg as-of --ts ISO --id NODE`
+- [x] Validity: respect `valid_from` / `valid_to` when present
+- [x] MCP `contextgraph_temporal_summary`, `contextgraph_as_of`
+- [x] `tests/test_temporal.py`
+
+---
+
+## Phase C — Schema & ingest hardening `[x]`
+
+### Deliverables
+
+- [x] `schemas/node_kinds.json`, `schemas/edge_rules.json`
+- [x] `acg validate path.jsonl [--strict-edges]`
+- [x] Ingest `--strict-edges`, `--dry-run`, props/line limits
+- [x] `tests/test_validate.py`, `tests/fixtures/bad_edge.jsonl`
+
+---
+
+## Phase D — Portfolio integration `[x]`
+
+### Deliverables
+
+- [x] `fixtures/tracebench/acg-auth-middleware-need-graph.json`
+- [x] `eval/build_portfolio_discover_summary.py`
+- [x] `docs/CURSOR_AGENT.md`
+
+---
+
+## Phase E — Access & operations `[x]`
+
+### Deliverables
+
+- [x] `acg_meta` migration runner (version 2)
+- [x] `acg import-bundle --in DIR`
+- [x] `acg serve` read-only HTTP
+- [x] `docker-compose.yml` + `Dockerfile`
+- [x] `docs/OPERATIONS.md`
+- [x] `tests/test_bundle_roundtrip.py`
+
+---
+
+## Phase F — v0.3 visibility `[ ]`
+
+- [ ] Published recall numbers in README (from bench)
+- [ ] Optional embedding column + `--hybrid-embedding` (explicit weight)
+- [ ] User-owned S3 sync script (manifest only; no ACG-hosted bucket)
+- [ ] Hub `TREND_LEDGER.jsonl` row (optional manual)
+
+---
+
+## Execution log
+
+| Date | Phase | Notes |
+|------|-------|-------|
+| 2026-12-21 | v0.1 | Initial ship (SQLite, traverse, LIKE search, MCP, TraceBench export sketch) |
+| 2026-12-21 | A–E | v0.2.0: FTS, context, temporal revisions, validate, fixture, HTTP, Docker, bundle import |

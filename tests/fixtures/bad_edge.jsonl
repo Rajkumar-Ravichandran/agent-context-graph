@@ -1,0 +1,3 @@
+{"record_type": "node", "id": "entity:a", "kind": "entity", "label": "A", "props": {}, "namespace": "demo"}
+{"record_type": "node", "id": "entity:b", "kind": "entity", "label": "B", "props": {}, "namespace": "demo"}
+{"record_type": "edge", "id": "bad:1", "src_id": "entity:a", "dst_id": "entity:b", "rel_type": "INVALID_REL", "namespace": "demo"}

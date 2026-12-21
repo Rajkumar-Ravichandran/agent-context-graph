@@ -3,15 +3,23 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
+from .diff_util import prop_diff
+from .migrations import ensure_schema
+from .temporal_util import node_valid_at, parse_ts
+
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+_MAX_PROPS_BYTES = 64_000
 
 
 class GraphStore:
@@ -21,9 +29,11 @@ class GraphStore:
 
     @contextmanager
     def _conn(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path, timeout=30.0)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute("PRAGMA busy_timeout = 30000")
         try:
             yield conn
             conn.commit()
@@ -32,44 +42,7 @@ class GraphStore:
 
     def init_schema(self) -> None:
         with self._conn() as conn:
-            conn.executescript("""
-                CREATE TABLE IF NOT EXISTS nodes (
-                    id TEXT NOT NULL,
-                    namespace TEXT NOT NULL,
-                    kind TEXT NOT NULL,
-                    label TEXT NOT NULL,
-                    props_json TEXT NOT NULL DEFAULT '{}',
-                    valid_from TEXT,
-                    valid_to TEXT,
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY (namespace, id)
-                );
-                CREATE INDEX IF NOT EXISTS idx_nodes_ns_kind ON nodes(namespace, kind);
-                CREATE TABLE IF NOT EXISTS edges (
-                    id TEXT NOT NULL,
-                    namespace TEXT NOT NULL,
-                    src_id TEXT NOT NULL,
-                    dst_id TEXT NOT NULL,
-                    rel_type TEXT NOT NULL,
-                    props_json TEXT NOT NULL DEFAULT '{}',
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY (namespace, id),
-                    FOREIGN KEY (namespace, src_id) REFERENCES nodes(namespace, id),
-                    FOREIGN KEY (namespace, dst_id) REFERENCES nodes(namespace, id)
-                );
-                CREATE INDEX IF NOT EXISTS idx_edges_ns_src ON edges(namespace, src_id);
-                CREATE INDEX IF NOT EXISTS idx_edges_ns_dst ON edges(namespace, dst_id);
-                CREATE TABLE IF NOT EXISTS events (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    namespace TEXT NOT NULL,
-                    entity_id TEXT NOT NULL,
-                    change_type TEXT NOT NULL,
-                    what_changed TEXT NOT NULL,
-                    when_ts TEXT NOT NULL,
-                    why_text TEXT NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS idx_events_ns_entity ON events(namespace, entity_id);
-            """)
+            ensure_schema(conn)
 
     def upsert_node(
         self,
@@ -77,9 +50,57 @@ class GraphStore:
         *,
         why: str = "ingest",
         change_type: str = "upsert",
+        record_revision: bool = True,
     ) -> None:
+        props = node.get("props", {})
+        props_bytes = len(json.dumps(props, sort_keys=True).encode("utf-8"))
+        if props_bytes > _MAX_PROPS_BYTES:
+            raise ValueError(f"node props exceed {_MAX_PROPS_BYTES} bytes")
         created = _utc_now()
+        props_json = json.dumps(props, sort_keys=True)
         with self._conn() as conn:
+            old = conn.execute(
+                "SELECT * FROM nodes WHERE namespace = ? AND id = ?",
+                (node["namespace"], node["id"]),
+            ).fetchone()
+            detail: dict[str, Any] | None = None
+            if old and record_revision:
+                old_props = json.loads(old["props_json"])
+                if (
+                    old["kind"] != node["kind"]
+                    or old["label"] != node["label"]
+                    or old_props != props
+                    or old["valid_from"] != node.get("valid_from")
+                    or old["valid_to"] != node.get("valid_to")
+                ):
+                    detail = {
+                        "kind": {"from": old["kind"], "to": node["kind"]}
+                        if old["kind"] != node["kind"]
+                        else None,
+                        "label": {"from": old["label"], "to": node["label"]}
+                        if old["label"] != node["label"]
+                        else None,
+                        "props": prop_diff(old_props, props),
+                    }
+                    detail = {k: v for k, v in detail.items() if v}
+                    conn.execute(
+                        """
+                        INSERT INTO node_revisions (
+                            namespace, node_id, kind, label, props_json,
+                            valid_from, valid_to, revision_ts
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            old["namespace"],
+                            old["id"],
+                            old["kind"],
+                            old["label"],
+                            old["props_json"],
+                            old["valid_from"],
+                            old["valid_to"],
+                            created,
+                        ),
+                    )
             conn.execute(
                 """
                 INSERT INTO nodes (id, namespace, kind, label, props_json,
@@ -97,17 +118,17 @@ class GraphStore:
                     node["namespace"],
                     node["kind"],
                     node["label"],
-                    json.dumps(node.get("props", {}), sort_keys=True),
+                    props_json,
                     node.get("valid_from"),
                     node.get("valid_to"),
-                    created,
+                    created if not old else old["created_at"],
                 ),
             )
             conn.execute(
                 """
                 INSERT INTO events (namespace, entity_id, change_type,
-                    what_changed, when_ts, why_text)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    what_changed, when_ts, why_text, detail_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     node["namespace"],
@@ -116,10 +137,39 @@ class GraphStore:
                     f"node:{node['kind']}:{node['label'][:120]}",
                     created,
                     why,
+                    json.dumps(detail, sort_keys=True) if detail else None,
                 ),
             )
+            self._sync_fts_conn(conn, node["namespace"], node["id"], node["label"], props_json)
+
+    def delete_node_fts(self, namespace: str, node_id: str) -> None:
+        with self._conn() as conn:
+            conn.execute(
+                "DELETE FROM nodes_fts WHERE namespace = ? AND node_id = ?",
+                (namespace, node_id),
+            )
+
+    def _sync_fts_conn(
+        self,
+        conn: sqlite3.Connection,
+        namespace: str,
+        node_id: str,
+        label: str,
+        props_json: str,
+    ) -> None:
+        conn.execute(
+            "DELETE FROM nodes_fts WHERE namespace = ? AND node_id = ?",
+            (namespace, node_id),
+        )
+        conn.execute(
+            "INSERT INTO nodes_fts (namespace, node_id, label, props_text) VALUES (?, ?, ?, ?)",
+            (namespace, node_id, label, props_json),
+        )
 
     def upsert_edge(self, edge: dict[str, Any], *, why: str = "ingest") -> None:
+        props = edge.get("props", {})
+        if len(json.dumps(props).encode("utf-8")) > _MAX_PROPS_BYTES:
+            raise ValueError(f"edge props exceed {_MAX_PROPS_BYTES} bytes")
         created = _utc_now()
         with self._conn() as conn:
             conn.execute(
@@ -139,15 +189,15 @@ class GraphStore:
                     edge["src_id"],
                     edge["dst_id"],
                     edge["rel_type"],
-                    json.dumps(edge.get("props", {}), sort_keys=True),
+                    json.dumps(props, sort_keys=True),
                     created,
                 ),
             )
             conn.execute(
                 """
                 INSERT INTO events (namespace, entity_id, change_type,
-                    what_changed, when_ts, why_text)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    what_changed, when_ts, why_text, detail_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     edge["namespace"],
@@ -156,6 +206,7 @@ class GraphStore:
                     f"edge:{edge['rel_type']}:{edge['src_id']}->{edge['dst_id']}",
                     created,
                     why,
+                    None,
                 ),
             )
 
@@ -185,6 +236,9 @@ class GraphStore:
         kind: str | None = None,
         limit: int = 24,
     ) -> list[dict[str, Any]]:
+        hits = self.search_fts(namespace, query, kind=kind, limit=limit)
+        if hits:
+            return [h["node"] for h in hits]
         pattern = f"%{query}%"
         sql = """
             SELECT * FROM nodes WHERE namespace = ?
@@ -200,6 +254,109 @@ class GraphStore:
             rows = conn.execute(sql, params).fetchall()
         return [_node_row(r) for r in rows]
 
+    def search_fts(
+        self,
+        namespace: str,
+        query: str,
+        *,
+        kind: str | None = None,
+        limit: int = 24,
+    ) -> list[dict[str, Any]]:
+        fts_q = _fts_query(query)
+        if not fts_q:
+            return []
+        sql = """
+            SELECT f.node_id, bm25(nodes_fts) AS rank
+            FROM nodes_fts f
+            WHERE f.namespace = ? AND nodes_fts MATCH ?
+            ORDER BY rank
+            LIMIT ?
+        """
+        with self._conn() as conn:
+            try:
+                rows = conn.execute(sql, (namespace, fts_q, limit * 3)).fetchall()
+            except sqlite3.OperationalError:
+                return []
+            out: list[dict[str, Any]] = []
+            for row in rows:
+                nrow = conn.execute(
+                    "SELECT * FROM nodes WHERE namespace = ? AND id = ?",
+                    (namespace, row["node_id"]),
+                ).fetchone()
+                if not nrow:
+                    continue
+                node = _node_row(nrow)
+                if kind and node["kind"] != kind:
+                    continue
+                # bm25 lower is better in sqlite; invert for score in (0,1]
+                rank = float(row["rank"])
+                fts_score = 1.0 / (1.0 + max(rank, 0.0))
+                snippet = node["label"]
+                out.append({
+                    "node": node,
+                    "fts_score": round(fts_score, 6),
+                    "snippet": snippet,
+                })
+                if len(out) >= limit:
+                    break
+            return out
+
+    def list_events(self, namespace: str, entity_id: str) -> list[dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM events WHERE namespace = ? AND entity_id = ?
+                ORDER BY when_ts ASC, id ASC
+                """,
+                (namespace, entity_id),
+            ).fetchall()
+        return [_event_row(r) for r in rows]
+
+    def list_revisions(self, namespace: str, node_id: str) -> list[dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM node_revisions
+                WHERE namespace = ? AND node_id = ?
+                ORDER BY revision_ts ASC, revision_id ASC
+                """,
+                (namespace, node_id),
+            ).fetchall()
+        return [_revision_row(r) for r in rows]
+
+    def get_node_as_of(
+        self,
+        namespace: str,
+        node_id: str,
+        at_ts: str,
+    ) -> dict[str, Any] | None:
+        parse_ts(at_ts)
+        with self._conn() as conn:
+            row = conn.execute(
+                """
+                SELECT * FROM node_revisions
+                WHERE namespace = ? AND node_id = ? AND revision_ts <= ?
+                ORDER BY revision_ts DESC, revision_id DESC
+                LIMIT 1
+                """,
+                (namespace, node_id, at_ts),
+            ).fetchone()
+            if row:
+                node = _revision_as_node(row)
+                if node_valid_at(node, at_ts):
+                    return node
+                return None
+            row = conn.execute(
+                "SELECT * FROM nodes WHERE namespace = ? AND id = ?",
+                (namespace, node_id),
+            ).fetchone()
+        if not row:
+            return None
+        node = _node_row(row)
+        if node_valid_at(node, at_ts):
+            return node
+        return None
+
     def neighbors(
         self,
         namespace: str,
@@ -207,7 +364,6 @@ class GraphStore:
         *,
         rel_types: frozenset[str] | None = None,
     ) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-        """Return (edge, other_node) pairs from node_id."""
         out: list[tuple[dict[str, Any], dict[str, Any]]] = []
         with self._conn() as conn:
             edges = conn.execute(
@@ -251,7 +407,22 @@ class GraphStore:
             events = [_event_row(r) for r in conn.execute(
                 "SELECT * FROM events WHERE namespace = ?", (namespace,)
             ).fetchall()]
-        return {"nodes": nodes, "edges": edges, "events": events}
+            revisions = [_revision_row(r) for r in conn.execute(
+                "SELECT * FROM node_revisions WHERE namespace = ?", (namespace,)
+            ).fetchall()]
+        return {
+            "nodes": nodes,
+            "edges": edges,
+            "events": events,
+            "revisions": revisions,
+        }
+
+
+def _fts_query(user: str) -> str:
+    tokens = re.findall(r"[A-Za-z0-9_]+", user)
+    if not tokens:
+        return ""
+    return " ".join(f'"{t}"' for t in tokens[:12])
 
 
 def _node_row(row: sqlite3.Row) -> dict[str, Any]:
@@ -264,6 +435,34 @@ def _node_row(row: sqlite3.Row) -> dict[str, Any]:
         "valid_from": row["valid_from"],
         "valid_to": row["valid_to"],
         "created_at": row["created_at"],
+    }
+
+
+def _revision_row(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "revision_id": row["revision_id"],
+        "namespace": row["namespace"],
+        "node_id": row["node_id"],
+        "kind": row["kind"],
+        "label": row["label"],
+        "props": json.loads(row["props_json"]),
+        "valid_from": row["valid_from"],
+        "valid_to": row["valid_to"],
+        "revision_ts": row["revision_ts"],
+    }
+
+
+def _revision_as_node(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": row["node_id"],
+        "namespace": row["namespace"],
+        "kind": row["kind"],
+        "label": row["label"],
+        "props": json.loads(row["props_json"]),
+        "valid_from": row["valid_from"],
+        "valid_to": row["valid_to"],
+        "created_at": row["revision_ts"],
+        "as_of_revision_ts": row["revision_ts"],
     }
 
 
@@ -280,6 +479,7 @@ def _edge_row(row: sqlite3.Row) -> dict[str, Any]:
 
 
 def _event_row(row: sqlite3.Row) -> dict[str, Any]:
+    detail = row["detail_json"]
     return {
         "namespace": row["namespace"],
         "entity_id": row["entity_id"],
@@ -287,4 +487,5 @@ def _event_row(row: sqlite3.Row) -> dict[str, Any]:
         "what_changed": row["what_changed"],
         "when_ts": row["when_ts"],
         "why_text": row["why_text"],
+        "detail": json.loads(detail) if detail else None,
     }

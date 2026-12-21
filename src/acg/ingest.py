@@ -8,6 +8,7 @@ from typing import Any
 
 from .models import validate_edge, validate_node
 from .store import GraphStore
+from .validate import validate_jsonl_file, validate_jsonl_line
 
 
 def ingest_jsonl(
@@ -15,8 +16,16 @@ def ingest_jsonl(
     path: Path,
     *,
     namespace: str,
+    strict_edges: bool = False,
+    dry_run: bool = False,
+    schema_validate: bool = True,
 ) -> dict[str, int]:
+    if schema_validate or strict_edges:
+        counts = validate_jsonl_file(path, namespace=namespace, strict_edges=strict_edges)
+        if dry_run:
+            return counts
     counts = {"nodes": 0, "edges": 0}
+    known_nodes: dict[str, str] = {}
     for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         line = line.strip()
         if not line or line.startswith("#"):
@@ -27,14 +36,25 @@ def ingest_jsonl(
             raise ValueError(f"line {lineno}: invalid JSON") from exc
         if not isinstance(row, dict):
             raise ValueError(f"line {lineno}: must be a JSON object")
+        if schema_validate or strict_edges:
+            validate_jsonl_line(
+                row,
+                namespace=namespace,
+                lineno=lineno,
+                strict_edges=strict_edges,
+                known_nodes=known_nodes,
+            )
         kind = row.get("record_type", "node")
         if kind == "node":
             node = validate_node(row, namespace=namespace)
-            store.upsert_node(node)
+            if not dry_run:
+                store.upsert_node(node)
+            known_nodes[node["id"]] = node["kind"]
             counts["nodes"] += 1
         elif kind == "edge":
             edge = validate_edge(row, namespace=namespace)
-            store.upsert_edge(edge)
+            if not dry_run:
+                store.upsert_edge(edge)
             counts["edges"] += 1
         else:
             raise ValueError(f"line {lineno}: record_type must be node or edge")

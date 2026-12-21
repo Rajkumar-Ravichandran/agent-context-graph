@@ -1,0 +1,52 @@
+{
+  "benchmark_id": "acg-agent-context-v1",
+  "case_id": "auth-middleware-blast",
+  "namespace": "demo",
+  "need_graph": {
+    "edges": [
+      {
+        "dst": "function:auth-middleware",
+        "rel": "CALLS",
+        "src": "service:checkout-api"
+      },
+      {
+        "dst": "function:auth-middleware",
+        "rel": "CALLS",
+        "src": "service:admin-routes"
+      },
+      {
+        "dst": "service:checkout-api",
+        "rel": "OWNS",
+        "src": "team:payments"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "service:checkout-api",
+        "kind": "entity",
+        "label": "Checkout API"
+      },
+      {
+        "id": "service:admin-routes",
+        "kind": "entity",
+        "label": "Admin routes"
+      },
+      {
+        "id": "function:auth-middleware",
+        "kind": "entity",
+        "label": "auth middleware"
+      },
+      {
+        "id": "team:payments",
+        "kind": "knowledge",
+        "label": "Payments team"
+      }
+    ]
+  },
+  "required_evidence": [
+    "service:checkout-api",
+    "team:payments"
+  ],
+  "schema_version": 1,
+  "start_id": "function:auth-middleware"
+}
