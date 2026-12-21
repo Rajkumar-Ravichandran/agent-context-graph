@@ -1,13 +1,14 @@
 # ACG plan (summary)
 
-**Authoritative roadmap:** [docs/ROADMAP.md](ROADMAP.md) — phases A–X, execution log, acceptance checks.
+**Authoritative roadmap:** [docs/ROADMAP.md](ROADMAP.md) — phases A–AO, execution log, maintenance table (AD–AM).
 
-## Current (v0.3.13+)
+## Current (v0.3.16+)
 
-- **Seven default** bench fixtures + **scale tier** synthetics (`tier: scale`, `acg bench --include-scale`).
-- Published recall: [`published_metrics.json`](../data/benchmarks/published_metrics.json) pinned in CI via [`eval/check_bench_report.py`](../eval/check_bench_report.py); scale job uses [`published_metrics_scale.json`](../data/benchmarks/published_metrics_scale.json).
-- Portfolio: **21-task** `acg export-discover --portfolio` → TraceBench `acg-discover-import`.
-- Primitives: validation, namespaces, explicit hybrid fusion, temporal revisions — [PRIMITIVES.md](PRIMITIVES.md).
+- **Seven default** bench fixtures + **scale tier** (`acg bench --include-scale`); FTS-only fast path: `--fts-only`.
+- Published recall: FTS + hybrid embedding JSON gated in CI via [`check_bench_report.py`](../eval/check_bench_report.py) + [`published_metrics.json`](../data/benchmarks/published_metrics.json).
+- Portfolio: **21-task** `export-discover --portfolio`; upstream parity [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md); `portfolio-upstream` workflow on **`v*` tags**.
+- Release ops: [`tag_release_checklist.sh`](../scripts/tag_release_checklist.sh), [HUB_SYNC.md](HUB_SYNC.md), [CI.md](CI.md) (ci / publish / portfolio-upstream).
+- Primitives: [PRIMITIVES.md](PRIMITIVES.md).
 
 ## Non-goals
 

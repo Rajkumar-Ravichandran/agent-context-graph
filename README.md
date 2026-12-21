@@ -53,4 +53,4 @@ Seven default bench fixtures (+ scale tier): published recalls in [`data/benchma
 
 ## Status
 
-**v0.3.16** — [CHANGELOG](CHANGELOG.md) · [ROADMAP](docs/ROADMAP.md): eval-gated bench/discover, hybrid CI parity, portfolio upstream on tags. Releases: [v0.3.15](docs/RELEASE_v0.3.15.md), [v0.3.14](docs/RELEASE_v0.3.14.md), [v0.3.11](docs/RELEASE_v0.3.11.md).
+**v0.3.16** — [CHANGELOG](CHANGELOG.md) · [ROADMAP](docs/ROADMAP.md): eval-gated bench/discover, hybrid CI parity, portfolio upstream on tags. Latest release notes: [RELEASE_v0.3.16.md](docs/RELEASE_v0.3.16.md).

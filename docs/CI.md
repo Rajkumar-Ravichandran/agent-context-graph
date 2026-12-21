@@ -6,7 +6,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on `main`, p
 
 | Step | Purpose |
 |------|---------|
-| `pytest -q` | Unit/integration tests (36+), bench manifests, discover golden, naming policy |
+| `pytest -q` | Unit/integration tests (49+), bench manifests, discover golden, naming policy |
 | `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |
 | `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |
 | `acg bench` | Default-tier recall gates; artifact `bench-ci-report.json` uploaded |
@@ -23,6 +23,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on `main`, p
 ```bash
 pip install -e ".[dev]"
 ./scripts/ci_smoke.sh
+./scripts/tag_release_checklist.sh   # after cutting a v* tag
 ```
 
 Scale-tier benches (optional): `ACG_BENCH_INCLUDE_SCALE=1 pytest tests/test_scale_fixtures.py -q`
@@ -35,4 +36,4 @@ Scale-tier benches (optional): `ACG_BENCH_INCLUDE_SCALE=1 pytest tests/test_scal
 | `publish` | `v*` tags (+ manual upload) | `build` + `twine check` on every tag; PyPI upload only on `workflow_dispatch` |
 | `portfolio-upstream` | `v*` tags, `workflow_dispatch` | Clone TraceBench + KGA; `--require-tracebench --require-kga` |
 
-Latest `main` pushes should show green **ci** before tagging ([`docs/RELEASE_v0.3.13.md`](RELEASE_v0.3.13.md)).
+Latest `main` should be green before tagging; on **`v*` tags** expect **ci**, **publish**, and **portfolio-upstream** — see [`RELEASE_v0.3.16.md`](RELEASE_v0.3.16.md).
