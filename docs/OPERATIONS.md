@@ -35,6 +35,14 @@ Requires AWS CLI credentials; ACG does not host storage.
 
 Read-only routes are documented in [`openapi.yaml`](openapi.yaml) (`acg serve`).
 
+Optional bearer auth (all routes except `/health`):
+
+```bash
+export ACG_READ_TOKEN=your-token
+acg serve --db ./acg.db --namespace demo
+# curl -H "Authorization: Bearer your-token" 'http://127.0.0.1:8791/v1/search?q=auth&namespace=demo'
+```
+
 ## Docker
 
 ```bash

@@ -107,6 +107,11 @@ def main(argv: list[str] | None = None) -> int:
     serve_p.add_argument("--namespace", required=True)
     serve_p.add_argument("--host", default="127.0.0.1")
     serve_p.add_argument("--port", type=int, default=8791)
+    serve_p.add_argument(
+        "--read-token",
+        default=None,
+        help="optional bearer token (or set ACG_READ_TOKEN); /health stays public",
+    )
 
     mcp_p = sub.add_parser("mcp", help="stdio MCP server")
     mcp_p.add_argument("--db", type=Path, required=True)
@@ -228,6 +233,7 @@ def main(argv: list[str] | None = None) -> int:
                 host=args.host,
                 port=args.port,
                 default_namespace=args.namespace,
+                read_token=args.read_token,
             )
             return 0
         if args.command == "mcp":

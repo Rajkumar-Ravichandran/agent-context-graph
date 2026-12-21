@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -18,8 +19,12 @@ def run_http(
     host: str = "127.0.0.1",
     port: int = 8791,
     default_namespace: str | None = None,
+    read_token: str | None = None,
 ) -> None:
     ns_default = default_namespace
+    token = read_token or os.environ.get("ACG_READ_TOKEN") or None
+    if token is not None and not token.strip():
+        token = None
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
@@ -33,11 +38,22 @@ def run_http(
             self.end_headers()
             self.wfile.write(body)
 
+        def _authorized(self, path: str) -> bool:
+            if not token or path == "/health":
+                return True
+            header = self.headers.get("Authorization", "")
+            if not header.startswith("Bearer "):
+                return False
+            return header[7:].strip() == token
+
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
+            if not self._authorized(parsed.path):
+                self._json(401, {"error": "unauthorized"})
+                return
             qs = parse_qs(parsed.query)
             if parsed.path == "/health":
-                self._json(200, {"status": "ok"})
+                self._json(200, {"status": "ok", "auth_required": bool(token)})
                 return
             ns = (qs.get("namespace") or [None])[0] or ns_default
             if not ns:

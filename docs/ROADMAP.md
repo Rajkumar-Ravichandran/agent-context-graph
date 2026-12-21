@@ -142,5 +142,5 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] `docs/openapi.yaml` for `acg serve`
 - [x] Second bench fixture `examples/benchmark/decision-chain.jsonl`
-- [ ] HTTP auth token (optional env) for `acg serve`
+- [x] HTTP auth token (`ACG_READ_TOKEN` / `--read-token`) for `acg serve`
 - [ ] Top-six doc parity PRs (KGA started locally)
