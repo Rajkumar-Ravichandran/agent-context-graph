@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.81] — 2026-12-21
+
+Scale `synthetic-hub-200`; 87-task discover portfolio — [RELEASE_v0.3.81.md](docs/RELEASE_v0.3.81.md).
+
 ## [0.3.80] — 2026-12-21
 
 Twentieth default fixture `identity-federation-ladder`; 84-task discover portfolio — [RELEASE_v0.3.80.md](docs/RELEASE_v0.3.80.md).

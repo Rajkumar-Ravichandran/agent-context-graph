@@ -155,15 +155,15 @@ python eval/refresh_published_metrics.py
 
 `tests/test_synthetic_bench.py` asserts the checked-in JSONL matches the generator output.
 
-**Scale tier (opt-in):** `synthetic-hub-60` / `synthetic-hub-80` / `synthetic-hub-100` / `synthetic-hub-120` / `synthetic-hub-140` / `synthetic-hub-160` / `synthetic-hub-180` (`tier: scale` in manifest). Run:
+**Scale tier (opt-in):** `synthetic-hub-60` / `synthetic-hub-80` / `synthetic-hub-100` / `synthetic-hub-120` / `synthetic-hub-140` / `synthetic-hub-160` / `synthetic-hub-180` / `synthetic-hub-200` (`tier: scale` in manifest). Run:
 
 ```bash
 acg bench --include-scale
 # or: ACG_BENCH_INCLUDE_SCALE=1 pytest tests/test_scale_fixtures.py -q
 ```
 
-Presets: `hub-60`, `hub-80`, `hub-100`, `hub-120`, `hub-140`, `hub-160`, `hub-180` — e.g. `python scripts/generate_synthetic_bench.py --preset hub-180 --out examples/benchmark/synthetic-hub-180.jsonl --tier scale`
+Presets: `hub-60`, `hub-80`, `hub-100`, `hub-120`, `hub-140`, `hub-160`, `hub-180`, `hub-200` — e.g. `python scripts/generate_synthetic_bench.py --preset hub-200 --out examples/benchmark/synthetic-hub-200.jsonl --tier scale`
 
 ## Discover portfolio
 
-Multi-fixture portable summary (**28** discover profiles / **84** tasks: full bench manifest; props + scale tiers use `portfolio_namespace`): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio`. CI gates: `check_discover_portfolio_golden.py`, `check_discover_portfolio_profiles.py` — see [TRACE_BENCH.md](TRACE_BENCH.md) and [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).
+Multi-fixture portable summary (**29** discover profiles / **87** tasks: full bench manifest; props + scale tiers use `portfolio_namespace`): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio`. CI gates: `check_discover_portfolio_golden.py`, `check_discover_portfolio_profiles.py` — see [TRACE_BENCH.md](TRACE_BENCH.md) and [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).

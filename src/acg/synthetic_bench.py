@@ -226,4 +226,11 @@ PRESETS: dict[str, SyntheticBenchSpec] = {
         distractor_entities=150,
         distractor_knowledge=15,
     ),
+    "hub-200": SyntheticBenchSpec(
+        fixture_id="synthetic-hub-200",
+        namespace="synth",
+        seed=200,
+        distractor_entities=170,
+        distractor_knowledge=15,
+    ),
 }
