@@ -6,7 +6,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on `main`, p
 
 | Step | Purpose |
 |------|---------|
-| `pytest -q` | Unit/integration tests (49+), bench manifests, discover golden, naming policy |
+| `pytest -q` | Unit/integration tests (50+), bench manifests, discover golden, naming policy |
 | `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |
 | `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |
 | `acg bench` | Default-tier recall gates; artifact `bench-ci-report.json` uploaded |
