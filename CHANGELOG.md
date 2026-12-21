@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.48] — 2026-12-21
+
+Fourteenth fixture `config-drift-ladder`; 42-task discover portfolio — [RELEASE_v0.3.48.md](docs/RELEASE_v0.3.48.md).
+
 ## [0.3.47] — 2026-12-21
 
 Baselines.json aligned with nine default manifest fixtures — [RELEASE_v0.3.47.md](docs/RELEASE_v0.3.47.md).

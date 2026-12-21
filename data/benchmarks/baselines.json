@@ -10,6 +10,7 @@
     "data-platform-stress": 1.0,
     "synthetic-hub-40": 1.0,
     "release-train": 1.0,
-    "access-audit-ladder": 1.0
+    "access-audit-ladder": 1.0,
+    "config-drift-ladder": 1.0
   }
 }

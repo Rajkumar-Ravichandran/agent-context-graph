@@ -4,13 +4,13 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.47**)
+## Current snapshot (**v0.3.48**)
 
 | Area | Evidence |
 |------|----------|
-| Bench recall | **9** default fixtures (+ scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
+| Bench recall | **10** default fixtures (+ scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **39** tasks (13 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **42** tasks (14 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
 | Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **110+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
@@ -248,6 +248,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | DC | **v0.3.46** portfolio golden spine release |
 | 2026-12-21 | DD | `baselines.json` ↔ default manifest bijection gate |
 | 2026-12-21 | DE | **v0.3.47** baselines spine release |
+| 2026-12-21 | DF | Bench `config-drift-ladder` → **42-task** portfolio |
+| 2026-12-21 | DG | **v0.3.48** fourteenth fixture release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -664,11 +666,19 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship DD under **v0.3.47** tag
 
+## Phase DF — Fourteenth fixture (config-drift-ladder) `[x]`
+
+- [x] Default-tier config drift bench + discover profile; **42-task** golden + published_metrics
+
+## Phase DG — Release v0.3.48 `[x]`
+
+- [x] Ship DF under **v0.3.48** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
 - [x] Bench scale tier represented in discover portfolio (`synthetic-hub-60` + `synthetic-hub-100`)
-- [x] Discover profiles bijection with full bench manifest (13/13 fixtures)
+- [x] Discover profiles bijection with full bench manifest (14/14 fixtures)
 - [x] Scale ladder extended (`synthetic-hub-80`) in bench + discover
 - [x] Temporal reads exposed on HTTP (review-grade primitive depth)
 - [x] Default-tier `release-train` bench + portfolio eval expansion
@@ -680,4 +690,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Thirteenth fixture `access-audit-ladder` (IAM audit eval slice)
 - [x] Golden `fixture_need_graphs` locked to discover profile `need_graph` fields
 - [x] `baselines.json` 1:1 default-tier recall floors
+- [x] Fourteenth fixture `config-drift-ladder` (config / feature-flag drift eval slice)
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

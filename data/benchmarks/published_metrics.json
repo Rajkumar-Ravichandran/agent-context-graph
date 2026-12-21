@@ -14,6 +14,13 @@
       "task": "payments auth middleware",
       "use_embedding": false
     },
+    "config-drift-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "feature flag drift oncall rollback runbook",
+      "use_embedding": false
+    },
     "data-platform-stress": {
       "gold_count": 4,
       "node_count": 9,
@@ -77,6 +84,13 @@
       "node_count": 5,
       "recall_at_gold": 1.0,
       "task": "payments auth middleware",
+      "use_embedding": true
+    },
+    "config-drift-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "feature flag drift oncall rollback runbook",
       "use_embedding": true
     },
     "data-platform-stress": {

@@ -1,51 +1,21 @@
 {
   "fixtures": {
     "synthetic-hub-100": {
-      "benchmark": "acg-sketch-context-recall",
       "gold_count": 5,
-      "hits": [
-        "decision:policy",
-        "doc:runbook",
-        "entity:service-hub",
-        "memory:oncall",
-        "trace:run-log"
-      ],
-      "max_depth": 2,
-      "misses": [],
       "node_count": 12,
       "recall_at_gold": 1.0,
       "task": "oncall service hub runbook policy trace",
       "use_embedding": false
     },
     "synthetic-hub-60": {
-      "benchmark": "acg-sketch-context-recall",
       "gold_count": 5,
-      "hits": [
-        "decision:policy",
-        "doc:runbook",
-        "entity:service-hub",
-        "memory:oncall",
-        "trace:run-log"
-      ],
-      "max_depth": 2,
-      "misses": [],
       "node_count": 12,
       "recall_at_gold": 1.0,
       "task": "oncall service hub runbook policy trace",
       "use_embedding": false
     },
     "synthetic-hub-80": {
-      "benchmark": "acg-sketch-context-recall",
       "gold_count": 5,
-      "hits": [
-        "decision:policy",
-        "doc:runbook",
-        "entity:service-hub",
-        "memory:oncall",
-        "trace:run-log"
-      ],
-      "max_depth": 2,
-      "misses": [],
       "node_count": 12,
       "recall_at_gold": 1.0,
       "task": "oncall service hub runbook policy trace",
@@ -54,51 +24,21 @@
   },
   "fixtures_hybrid_embedding": {
     "synthetic-hub-100": {
-      "benchmark": "acg-sketch-context-recall",
       "gold_count": 5,
-      "hits": [
-        "decision:policy",
-        "doc:runbook",
-        "entity:service-hub",
-        "memory:oncall",
-        "trace:run-log"
-      ],
-      "max_depth": 2,
-      "misses": [],
       "node_count": 12,
       "recall_at_gold": 1.0,
       "task": "oncall service hub runbook policy trace",
       "use_embedding": true
     },
     "synthetic-hub-60": {
-      "benchmark": "acg-sketch-context-recall",
       "gold_count": 5,
-      "hits": [
-        "decision:policy",
-        "doc:runbook",
-        "entity:service-hub",
-        "memory:oncall",
-        "trace:run-log"
-      ],
-      "max_depth": 2,
-      "misses": [],
       "node_count": 12,
       "recall_at_gold": 1.0,
       "task": "oncall service hub runbook policy trace",
       "use_embedding": true
     },
     "synthetic-hub-80": {
-      "benchmark": "acg-sketch-context-recall",
       "gold_count": 5,
-      "hits": [
-        "decision:policy",
-        "doc:runbook",
-        "entity:service-hub",
-        "memory:oncall",
-        "trace:run-log"
-      ],
-      "max_depth": 2,
-      "misses": [],
       "node_count": 12,
       "recall_at_gold": 1.0,
       "task": "oncall service hub runbook policy trace",

@@ -93,6 +93,19 @@
       ]
     },
     {
+      "id": "config-drift-ladder",
+      "path": "examples/benchmark/config-drift-ladder.jsonl",
+      "namespace": "config",
+      "task": "feature flag drift oncall rollback runbook",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:config-api",
+        "trace:config-drift-2025-12",
+        "decision:flag-governance",
+        "doc:config-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

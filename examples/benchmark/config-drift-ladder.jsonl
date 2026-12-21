@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:config-api", "kind": "entity", "label": "Config API", "props": {"tier": "critical"}, "namespace": "config"}
+{"record_type": "node", "id": "entity:checkout-ui", "kind": "entity", "label": "Checkout UI", "props": {}, "namespace": "config"}
+{"record_type": "node", "id": "entity:analytics-pipeline", "kind": "entity", "label": "Analytics pipeline", "props": {}, "namespace": "config"}
+{"record_type": "node", "id": "trace:config-drift-2025-12", "kind": "trace", "label": "feature flag drift review December", "props": {"scope": "production"}, "namespace": "config"}
+{"record_type": "node", "id": "trace:analytics-backfill", "kind": "trace", "label": "analytics backfill trace", "props": {}, "namespace": "config"}
+{"record_type": "node", "id": "decision:flag-governance", "kind": "decision", "label": "Rollback flag if off-template values in production", "props": {"status": "active"}, "namespace": "config", "valid_from": "2025-06-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:checkout-experiment", "kind": "decision", "label": "Enable checkout A/B experiment banner", "props": {"status": "active"}, "namespace": "config"}
+{"record_type": "node", "id": "doc:config-runbook", "kind": "doc", "label": "Config drift oncall runbook", "props": {"path": "docs/config-drift.md"}, "namespace": "config"}
+{"record_type": "node", "id": "doc:analytics-guide", "kind": "doc", "label": "Analytics ingestion guide", "props": {}, "namespace": "config"}
+{"record_type": "node", "id": "memory:config-oncall", "kind": "memory", "label": "Config platform oncall rotation", "props": {}, "namespace": "config"}
+{"record_type": "node", "id": "knowledge:flag-standards", "kind": "knowledge", "label": "Feature flag standards handbook", "props": {}, "namespace": "config"}
+{"record_type": "edge", "id": "informed:drift-review", "src_id": "decision:flag-governance", "dst_id": "trace:config-drift-2025-12", "rel_type": "INFORMED_BY", "namespace": "config"}
+{"record_type": "edge", "id": "doc:flag-governance", "src_id": "doc:config-runbook", "dst_id": "decision:flag-governance", "rel_type": "DOCUMENTS", "namespace": "config"}
+{"record_type": "edge", "id": "owns:config-api", "src_id": "memory:config-oncall", "dst_id": "entity:config-api", "rel_type": "OWNS", "namespace": "config"}
+{"record_type": "edge", "id": "doc:analytics", "src_id": "doc:analytics-guide", "dst_id": "decision:checkout-experiment", "rel_type": "DOCUMENTS", "namespace": "config"}
+{"record_type": "edge", "id": "calls:checkout", "src_id": "entity:checkout-ui", "dst_id": "entity:config-api", "rel_type": "CALLS", "namespace": "config"}
