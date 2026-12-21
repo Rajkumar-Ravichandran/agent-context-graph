@@ -95,6 +95,19 @@
       }
     },
     {
+      "fixture_id": "supply-chain-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "supply-chain-ladder",
+        "start_id": "decision:third-party-policy",
+        "required_evidence": [
+          "trace:sbom-audit-2025-12",
+          "doc:supply-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

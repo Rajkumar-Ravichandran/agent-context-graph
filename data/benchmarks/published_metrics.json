@@ -63,6 +63,13 @@
       "task": "checkout latency observability trace",
       "use_embedding": false
     },
+    "supply-chain-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "third party dependency audit oncall sbom trail",
+      "use_embedding": false
+    },
     "synthetic-hub-40": {
       "gold_count": 5,
       "node_count": 12,
@@ -133,6 +140,13 @@
       "node_count": 6,
       "recall_at_gold": 1.0,
       "task": "checkout latency observability trace",
+      "use_embedding": true
+    },
+    "supply-chain-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "third party dependency audit oncall sbom trail",
       "use_embedding": true
     },
     "synthetic-hub-40": {

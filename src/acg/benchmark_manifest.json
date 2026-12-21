@@ -106,6 +106,19 @@
       ]
     },
     {
+      "id": "supply-chain-ladder",
+      "path": "examples/benchmark/supply-chain-ladder.jsonl",
+      "namespace": "supply",
+      "task": "third party dependency audit oncall sbom trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:artifact-registry",
+        "trace:sbom-audit-2025-12",
+        "decision:third-party-policy",
+        "doc:supply-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

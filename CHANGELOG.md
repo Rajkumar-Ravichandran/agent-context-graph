@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.52] — 2026-12-21
+
+Fifteenth fixture `supply-chain-ladder`; 45-task discover portfolio — [RELEASE_v0.3.52.md](docs/RELEASE_v0.3.52.md).
+
 ## [0.3.51] — 2026-12-21
 
 Hybrid recall baseline pytest + MCP temporal summary parity — [RELEASE_v0.3.51.md](docs/RELEASE_v0.3.51.md).

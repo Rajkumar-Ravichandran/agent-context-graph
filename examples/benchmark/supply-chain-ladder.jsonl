@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:artifact-registry", "kind": "entity", "label": "Artifact registry", "props": {"tier": "critical"}, "namespace": "supply"}
+{"record_type": "node", "id": "entity:mobile-app", "kind": "entity", "label": "Mobile app", "props": {}, "namespace": "supply"}
+{"record_type": "node", "id": "entity:docs-portal", "kind": "entity", "label": "Docs portal", "props": {}, "namespace": "supply"}
+{"record_type": "node", "id": "trace:sbom-audit-2025-12", "kind": "trace", "label": "third party SBOM audit December", "props": {"scope": "production"}, "namespace": "supply"}
+{"record_type": "node", "id": "trace:docs-refresh", "kind": "trace", "label": "docs portal refresh trace", "props": {}, "namespace": "supply"}
+{"record_type": "node", "id": "decision:third-party-policy", "kind": "decision", "label": "Block deploy on critical CVE in SBOM", "props": {"status": "active"}, "namespace": "supply", "valid_from": "2025-05-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:mobile-push", "kind": "decision", "label": "Enable mobile push notifications beta", "props": {"status": "active"}, "namespace": "supply"}
+{"record_type": "node", "id": "doc:supply-runbook", "kind": "doc", "label": "Supply chain oncall runbook", "props": {"path": "docs/supply-chain.md"}, "namespace": "supply"}
+{"record_type": "node", "id": "doc:mobile-style-guide", "kind": "doc", "label": "Mobile style guide", "props": {}, "namespace": "supply"}
+{"record_type": "node", "id": "memory:supply-oncall", "kind": "memory", "label": "Supply chain oncall rotation", "props": {}, "namespace": "supply"}
+{"record_type": "node", "id": "knowledge:vendor-risk", "kind": "knowledge", "label": "Vendor risk standards handbook", "props": {}, "namespace": "supply"}
+{"record_type": "edge", "id": "informed:sbom-audit", "src_id": "decision:third-party-policy", "dst_id": "trace:sbom-audit-2025-12", "rel_type": "INFORMED_BY", "namespace": "supply"}
+{"record_type": "edge", "id": "doc:third-party", "src_id": "doc:supply-runbook", "dst_id": "decision:third-party-policy", "rel_type": "DOCUMENTS", "namespace": "supply"}
+{"record_type": "edge", "id": "owns:registry", "src_id": "memory:supply-oncall", "dst_id": "entity:artifact-registry", "rel_type": "OWNS", "namespace": "supply"}
+{"record_type": "edge", "id": "doc:mobile", "src_id": "doc:mobile-style-guide", "dst_id": "decision:mobile-push", "rel_type": "DOCUMENTS", "namespace": "supply"}
+{"record_type": "edge", "id": "calls:registry", "src_id": "entity:mobile-app", "dst_id": "entity:artifact-registry", "rel_type": "CALLS", "namespace": "supply"}
