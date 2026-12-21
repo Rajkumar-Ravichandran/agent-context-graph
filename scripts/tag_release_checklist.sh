@@ -6,9 +6,12 @@ cd "$ROOT"
 echo "== ACG tag release checklist =="
 echo "Version: $(grep -E '^version' pyproject.toml | head -1)"
 ./scripts/ci_smoke.sh
+if git describe --tags --exact-match HEAD &>/dev/null; then
+  ./scripts/gh_verify_tag_workflows.sh || true
+fi
 echo ""
 echo "Next (manual):"
-echo "  - GitHub Actions: ci + publish + portfolio-upstream on the v* tag"
+echo "  - Re-run ./scripts/gh_verify_tag_workflows.sh after Actions finish (ci + publish + portfolio-upstream)"
 echo "  - gh release create (if not already)"
 echo "  - Local github-portfolio/: docs/HUB_SYNC.md"
 echo "tag_release_checklist: ok"

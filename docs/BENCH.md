@@ -3,9 +3,12 @@
 Fixtures: [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) · frozen recall floors: [`baselines.json`](../data/benchmarks/baselines.json) · published snapshot: [`published_metrics.json`](../data/benchmarks/published_metrics.json) (CI-gated).
 
 ```bash
-acg bench
+acg bench | tee /tmp/bench.json
+python eval/check_bench_report.py /tmp/bench.json   # CI parity (FTS + hybrid)
 pytest tests/test_bench_manifest.py tests/test_bench_baselines.py tests/test_published_metrics.py -q
 ```
+
+Faster local FTS-only (not full CI): `acg bench --fts-only` + `check_bench_report.py --fts-only` — see [EMBEDDINGS.md](EMBEDDINGS.md).
 
 Refresh the published snapshot after intentional recall changes:
 
@@ -25,12 +28,12 @@ Scale tier snapshot: [`published_metrics_scale.json`](../data/benchmarks/publish
 | `multi-tenant` | 3 | **1.0** | 4 | gateway rate limit runbook |
 | `service-mesh` | 4 | **1.0** | 6 | checkout latency observability trace |
 | `incident-ladder` | 4 | **1.0** | 10 | fraud detection oncall pipeline |
-| `data-platform-stress` | 4 | **1.0** | 10 | lineage catalog oncall runbook backfill |
+| `data-platform-stress` | 4 | **1.0** | 9 | lineage catalog oncall runbook backfill |
 | `synthetic-hub-40` | 5 | **1.0** | 12 | oncall service hub runbook policy trace |
 
-**Hybrid embedding (`acg-hash-v1`):** every fixture has `fixtures_hybrid_embedding` rows in [`published_metrics.json`](../data/benchmarks/published_metrics.json) (schema v2); all **1.0** as of 2026-12-21. Sketch-only column: `acg bench` → `with_embedding`.
+**Hybrid embedding (`acg-hash-v1`):** `acg bench` emits `all_fixtures_hybrid_embedding`; every fixture has matching rows in `fixtures_hybrid_embedding` inside [`published_metrics.json`](../data/benchmarks/published_metrics.json) (schema v2); all **1.0** as of 2026-12-21. Sketch column: `with_embedding`.
 
-**Gate:** `min_recall_at_gold` **0.66** per fixture; `published_metrics.json` must match live `acg bench` in pytest.
+**Gates:** `min_recall_at_gold` **0.66** per fixture; pytest + CI [`eval/check_bench_report.py`](../eval/check_bench_report.py) pin live bench JSON to `published_metrics` (default **14** recall rows). Scale tier: `published_metrics_scale.json` via `acg bench --include-scale` and the `bench-scale` workflow job. Cross-tag diff: [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py).
 
 ## Fixture notes
 

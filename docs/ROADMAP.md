@@ -170,6 +170,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AN | ROADMAP maintenance table AD–AM; tag_release_checklist.sh |
 | 2026-12-21 | AO | v0.3.16 tag — ci + publish + portfolio-upstream all green |
 | 2026-12-21 | AP | RELEASE_v0.3.16, PLAN/CI sync, pytest floor test |
+| 2026-12-21 | AQ | BENCH.md CI parity docs; gh_verify_tag_workflows.sh |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -328,6 +329,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] `RELEASE_v0.3.16.md`; PLAN/CI/README synced; `test_pytest_floor.py` guards CI.md count
 
-## Phase AQ — Continuous improvement `[ongoing]`
+## Phase AQ — Bench docs & tag workflow helper `[x]`
+
+- [x] BENCH.md CI gates (`check_bench_report`, scale job, diff script); `gh_verify_tag_workflows.sh`
+
+## Phase AR — Continuous improvement `[ongoing]`
 
 - [ ] Next feature tranche: new bench fixture or discover profile (only when eval story expands)
