@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.70**)
+## Current snapshot (**v0.3.71**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **75** tasks (25 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **130+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **132+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -294,6 +294,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | EW | **v0.3.69** HTTP bench temporal release |
 | 2026-12-21 | EX | MCP as-of parity on bench policy fixture |
 | 2026-12-21 | EY | **v0.3.70** MCP bench temporal release |
+| 2026-12-21 | EZ | props-supplied hybrid context HTTP/MCP on bench fixture |
+| 2026-12-21 | FA | **v0.3.71** BYO hybrid surface parity release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -895,6 +897,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship EX under **v0.3.70** tag
 
+## Phase EZ — props-supplied hybrid surfaces `[x]`
+
+- [x] HTTP/MCP hybrid `build_context` parity on `auth-middleware-props-supplied` with `props-supplied-v1`
+
+## Phase FA — Release v0.3.71 `[x]`
+
+- [x] Ship EZ under **v0.3.71** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -937,4 +947,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Default-tier `synthetic-hub-40` generator preset parity in same checker
 - [x] HTTP `/v1/as-of` parity on ingested bench policy fixture (not sketch-only)
 - [x] MCP as-of parity on same bench policy fixture (HTTP/MCP symmetry)
+- [x] HTTP/MCP hybrid fusion on `props-supplied-v1` bench fixture (not sketch hash-only)
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)
