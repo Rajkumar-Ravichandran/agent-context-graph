@@ -154,6 +154,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | X | v0.3.13 release + __version__ parity |
 | 2026-12-21 | X | bench-scale CI job + --include-scale report checker |
 | 2026-12-21 | Y | RELEASE_v0.3.13, GitHub release, hub index refresh, version pytest |
+| 2026-12-21 | Z | diff_bench_reports.py for cross-tag artifact compare |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -266,4 +267,4 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 ## Phase Z — Continuous improvement `[ongoing]`
 
 - [ ] PyPI publish dry-run on release tags (optional; needs repository secrets)
-- [ ] Cross-release bench artifact diff script (compare uploaded CI artifacts between tags)
+- [x] `eval/diff_bench_reports.py` for comparing downloaded CI bench artifacts between tags
