@@ -8,7 +8,7 @@ Run this checklist after **`main` is green**, you have cut a **`v*`** tag, and (
 
 | Step | Action |
 |------|--------|
-| 1 | `./scripts/ci_smoke.sh` on the tag commit |
+| 1 | `./scripts/tag_release_checklist.sh` on the tag commit (includes `ci_smoke.sh`) |
 | 2 | Confirm **`ci`** + **`publish`** (wheel dry-run) succeeded on the tag |
 | 3 | If discover profiles changed: [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md) + **`portfolio-upstream`** workflow (runs automatically on `v*` tags when enabled in CI) |
 | 4 | Update hub files below |

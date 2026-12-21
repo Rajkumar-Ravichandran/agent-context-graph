@@ -167,6 +167,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AJ | RELEASE_v0.3.15.md |
 | 2026-12-21 | AL | HUB_SYNC tagging playbook + print_hub_trend_row release URL |
 | 2026-12-21 | AM | portfolio-upstream on v* tags |
+| 2026-12-21 | AN | ROADMAP maintenance table AD–AM; tag_release_checklist.sh |
+| 2026-12-21 | AO | v0.3.16 tag chain verification (in progress) |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -294,46 +296,29 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] Portfolio hub index/EVAL_STACK v0.3.14 hybrid bench gate (local `github-portfolio/`)
 
-## Phase AD — Maintainer ergonomics `[x]`
+## Maintenance & portfolio ops (phases AD–AM) `[x]`
 
-- [x] `acg bench --fts-only` + `check_bench_report.py --fts-only` for faster local FTS parity
+Consolidated release/maintenance spine after hybrid CI (AA–AB). Detail remains in the execution log above.
 
-## Phase AE — Release notes `[x]`
+| Phase | Outcome |
+|-------|---------|
+| AD | `acg bench --fts-only` + `check_bench_report.py --fts-only` |
+| AE | [RELEASE_v0.3.14.md](RELEASE_v0.3.14.md) |
+| AF | [PUBLISHING.md](PUBLISHING.md) install pin → v0.3.15+ |
+| AG | [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md) + `check_portfolio_upstream.py` |
+| AH | `portfolio-upstream` workflow (TraceBench `--require-tracebench`) |
+| AI | KGA builder `--require-kga` in checker + workflow |
+| AJ | [RELEASE_v0.3.15.md](RELEASE_v0.3.15.md) |
+| AK | README → `PORTFOLIO_UPSTREAM.md` |
+| AL | [HUB_SYNC.md](HUB_SYNC.md) tagging playbook; trend row → release URL |
+| AM | `portfolio-upstream` on every `v*` tag push |
 
-- [x] `docs/RELEASE_v0.3.14.md` hybrid CI gate summary
+Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md](HUB_SYNC.md).
 
-## Phase AF — Publishing pointer `[x]`
+## Phase AN — ROADMAP hygiene `[x]`
 
-- [x] `docs/PUBLISHING.md` install pin → v0.3.15
+- [x] Collapse phases AD–AM into maintenance table (execution log preserved)
 
-## Phase AG — Portfolio upstream parity `[x]`
+## Phase AO — Tag chain verification `[~]`
 
-- [x] `docs/PORTFOLIO_UPSTREAM.md` + `eval/check_portfolio_upstream.py` + README task-count pointer
-
-## Phase AH — TraceBench workflow parity `[x]`
-
-- [x] `portfolio-upstream` GitHub workflow (`workflow_dispatch`, TraceBench checkout + `--require-tracebench`)
-
-## Phase AI — KGA upstream parity `[x]`
-
-- [x] `check_portfolio_upstream.py --kga-root` / `--require-kga`; workflow checks out KGA + runs builder
-
-## Phase AJ — Release notes `[x]`
-
-- [x] `docs/RELEASE_v0.3.15.md` (`--fts-only`, portfolio upstream tooling)
-
-## Phase AK — README navigation `[x]`
-
-- [x] README links `PORTFOLIO_UPSTREAM.md` beside CI docs
-
-## Phase AL — Hub tagging playbook `[x]`
-
-- [x] Expanded [HUB_SYNC.md](HUB_SYNC.md) (tag checklist, gate phrases, trend row helper)
-
-## Phase AM — Release-tag upstream gate `[x]`
-
-- [x] `portfolio-upstream` workflow also on `v*` tag push; trend row artifact → release URL
-
-## Phase AN — Continuous improvement `[ongoing]`
-
-- [ ] Collapse micro-phases AD–AM into a single “maintenance” section in ROADMAP when editing next major milestone
+- [~] **v0.3.16** tag — confirm `ci` + `publish` + `portfolio-upstream` green (first tag after AM)

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.16] — 2026-12-21
+
+ROADMAP maintenance table (phases AD–AM), `tag_release_checklist.sh`, PRIMITIVES CI gate pointer; tag exercises `portfolio-upstream` on `v*`.
+
 ## [0.3.15] — 2026-12-21
 
 `acg bench --fts-only` skips hybrid embedding passes; `check_bench_report.py --fts-only` for matching local validation.

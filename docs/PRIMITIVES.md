@@ -21,3 +21,4 @@ JSONL ingest: set `record_type` to `node` or `edge`. All rows share one `namespa
 - **Explicit fusion:** `acg context` returns per-node `scores` (FTS, graph, optional `embedding`) plus top-level `weights` — no hidden reranker.
 - **Temporal reads:** `as-of` uses revision history, not silent overwrites.
 - **Eval artifacts:** `acg bench`, `export-discover`, and TraceBench `acg-discover-import` share the same gold-path semantics documented in [BENCH.md](BENCH.md) and [TRACE_BENCH.md](TRACE_BENCH.md).
+- **Eval gates (CI):** `published_metrics.json` parity via `check_bench_report.py` (FTS + hybrid); portfolio golden + [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md); forbidden naming policy — [CI.md](CI.md).
