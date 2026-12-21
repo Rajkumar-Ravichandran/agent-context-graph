@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.42**)
+## Current snapshot (**v0.3.43**)
 
 | Area | Evidence |
 |------|----------|
@@ -238,6 +238,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | CS | **v0.3.41** MCP query parity release |
 | 2026-12-21 | CT | Manifest fixture strict-validate CI gate |
 | 2026-12-21 | CU | **v0.3.42** fixture validation release |
+| 2026-12-21 | CV | Manifest `gold_ids` ⊆ fixture node ids gate |
+| 2026-12-21 | CW | **v0.3.43** gold-id spine release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -614,6 +616,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship CT under **v0.3.42** tag
 
+## Phase CV — Gold-id fixture gate `[x]`
+
+- [x] `check_manifest_fixtures_validate` ensures manifest `gold_ids` exist as nodes in each JSONL
+
+## Phase CW — Release v0.3.43 `[x]`
+
+- [x] Ship CV under **v0.3.43** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -625,4 +635,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Portable bundle restores temporal ledger (events + revisions)
 - [x] MCP read tools parity-tested (search, traverse, get_node, history, as-of, context)
 - [x] All manifest bench JSONL strict-validated in CI
+- [x] Manifest `gold_ids` ⊆ fixture nodes (recall gate sanity)
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

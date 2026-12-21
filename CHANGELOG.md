@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.43] — 2026-12-21
+
+Manifest gold_ids must exist as fixture nodes — [RELEASE_v0.3.43.md](docs/RELEASE_v0.3.43.md).
+
 ## [0.3.42] — 2026-12-21
 
 CI gate: strict-validate all manifest bench JSONL — [RELEASE_v0.3.42.md](docs/RELEASE_v0.3.42.md).
