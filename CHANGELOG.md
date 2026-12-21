@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.50] — 2026-12-21
+
+Props-tier `baselines_props.json` completes manifest baseline trilogy — [RELEASE_v0.3.50.md](docs/RELEASE_v0.3.50.md).
+
 ## [0.3.49] — 2026-12-21
 
 Scale-tier `baselines_scale.json` + MCP ingest batch parity test — [RELEASE_v0.3.49.md](docs/RELEASE_v0.3.49.md).

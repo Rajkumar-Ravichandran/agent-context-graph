@@ -1,11 +1,11 @@
 # Local benchmarks
 
-Fixtures: [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) · frozen recall floors: [`baselines.json`](../data/benchmarks/baselines.json) (default tier), [`baselines_scale.json`](../data/benchmarks/baselines_scale.json) (scale tier) · published snapshot: [`published_metrics.json`](../data/benchmarks/published_metrics.json) (CI-gated).
+Fixtures: [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) · frozen recall floors: [`baselines.json`](../data/benchmarks/baselines.json) (default), [`baselines_scale.json`](../data/benchmarks/baselines_scale.json) (scale), [`baselines_props.json`](../data/benchmarks/baselines_props.json) (props) · published snapshot: [`published_metrics.json`](../data/benchmarks/published_metrics.json) (CI-gated).
 
 ```bash
 acg bench | tee /tmp/bench.json
 python eval/check_bench_report.py /tmp/bench.json   # CI parity (FTS + hybrid)
-pytest tests/test_bench_manifest.py tests/test_bench_baselines.py tests/test_baselines_manifest.py tests/test_bench_baselines_scale.py tests/test_baselines_scale_manifest.py tests/test_published_metrics.py -q
+pytest tests/test_bench_manifest.py tests/test_bench_baselines.py tests/test_baselines_manifest.py tests/test_bench_baselines_scale.py tests/test_baselines_scale_manifest.py tests/test_bench_baselines_props.py tests/test_baselines_props_manifest.py tests/test_published_metrics.py -q
 ```
 
 Faster local FTS-only (not full CI): `acg bench --fts-only` + `check_bench_report.py --fts-only` — see [EMBEDDINGS.md](EMBEDDINGS.md).

@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.49**)
+## Current snapshot (**v0.3.50**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **42** tasks (14 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **115+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **119+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -252,6 +252,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | DG | **v0.3.48** fourteenth fixture release |
 | 2026-12-21 | DH | `baselines_scale.json` ↔ scale manifest; MCP ingest batch test |
 | 2026-12-21 | DI | **v0.3.49** scale baselines release; hub sync |
+| 2026-12-21 | DJ | `baselines_props.json` ↔ props manifest |
+| 2026-12-21 | DK | **v0.3.50** props baselines release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -685,6 +687,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship DH under **v0.3.49** tag; local hub sync per [HUB_SYNC.md](HUB_SYNC.md)
 
+## Phase DJ — Props baselines gate `[x]`
+
+- [x] `baselines_props.json` for `auth-middleware-props-supplied`; manifest bijection + bench pytest
+
+## Phase DK — Release v0.3.50 `[x]`
+
+- [x] Ship DJ under **v0.3.50** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -704,4 +714,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Fourteenth fixture `config-drift-ladder` (config / feature-flag drift eval slice)
 - [x] `baselines_scale.json` 1:1 scale-tier recall floors
 - [x] MCP `ingest_batch` parity test
+- [x] `baselines_props.json` 1:1 props_embedding-tier recall floors
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

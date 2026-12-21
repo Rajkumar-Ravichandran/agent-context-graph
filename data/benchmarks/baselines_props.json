@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "description": "Frozen recall@gold floors for props_embedding-tier fixtures (pytest test_bench_baselines_props.py).",
+  "fixtures": {
+    "auth-middleware-props-supplied": 1.0
+  }
+}
