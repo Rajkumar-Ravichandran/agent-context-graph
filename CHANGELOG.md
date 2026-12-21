@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.80] — 2026-12-21
+
+Twentieth default fixture `identity-federation-ladder`; 84-task discover portfolio — [RELEASE_v0.3.80.md](docs/RELEASE_v0.3.80.md).
+
 ## [0.3.79] — 2026-12-21
 
 Bench hybrid cases synced to policy cases — [RELEASE_v0.3.79.md](docs/RELEASE_v0.3.79.md).

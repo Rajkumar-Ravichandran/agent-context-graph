@@ -212,6 +212,19 @@
       }
     },
     {
+      "fixture_id": "identity-federation-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "identity-federation-ladder",
+        "start_id": "decision:identity-federation-policy",
+        "required_evidence": [
+          "trace:federation-audit-2025-12",
+          "doc:federation-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

@@ -21,4 +21,12 @@ BENCH_POLICY_CASES = [
         18840,
         id="api-deprecation-ladder",
     ),
+    pytest.param(
+        "identity-federation-ladder",
+        "decision:identity-federation-policy",
+        "2025-08-01T00:00:00Z",
+        "2025-07-31T23:59:59Z",
+        18860,
+        id="identity-federation-ladder",
+    ),
 ]
