@@ -136,7 +136,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "export-discover":
             store = GraphStore(args.db)
             store.init_schema()
-            if args.db.stat().st_size == 0 or store.get_node(args.namespace, "function:auth-middleware") is None:
+            if not args.db.exists() or args.db.stat().st_size == 0 or store.get_node(
+                args.namespace, "function:auth-middleware"
+            ) is None:
                 sketch = Path(__file__).resolve().parents[2] / "examples" / "sketch" / "nodes.jsonl"
                 ingest_jsonl(store, sketch, namespace=args.namespace, strict_edges=True)
             from .discover_export import build_portable_discover_summary

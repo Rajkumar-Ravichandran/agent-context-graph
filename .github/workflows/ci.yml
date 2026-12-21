@@ -21,3 +21,4 @@ jobs:
           acg init /tmp/acg.db
           acg ingest --db /tmp/acg.db --namespace demo --strict-edges examples/sketch/nodes.jsonl
           acg export-discover --db /tmp/acg.db --out /tmp/acg-discover.json
+          python eval/validate_discover_summary.py /tmp/acg-discover.json

@@ -5,10 +5,19 @@ info:
   description: Read-only HTTP surface from `acg serve` (stdlib server).
 servers:
   - url: http://127.0.0.1:8791
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Optional; set ACG_READ_TOKEN or acg serve --read-token. /health is public.
+security:
+  - bearerAuth: []
 paths:
   /health:
     get:
       summary: Liveness
+      security: []
       responses:
         "200":
           description: OK

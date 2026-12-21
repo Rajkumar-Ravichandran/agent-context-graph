@@ -6,7 +6,7 @@
 
 ## Feature map
 
-| Theme | ACG v0.2 |
+| Theme | ACG v0.3+ |
 |-------|----------|
 | Graph primitives | `NodeKind` + `schemas/` validation |
 | Traverse + search | FTS5 + **`acg context`** hybrid (explicit scores) |
@@ -14,7 +14,7 @@
 | Namespaces | All rows isolated by `namespace` |
 | Agents | MCP (7 tools), read-only **HTTP** on `:8791` |
 | Durability | Bundle v2 export/import, Docker demo |
-| Portfolio | [TraceBench fixture](fixtures/tracebench/), [discover summary](eval/build_portfolio_discover_summary.py) |
+| Portfolio | `acg-discover-import` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150)); [fixture](fixtures/tracebench/), [`acg bench`](docs/BENCH.md), [`export-discover`](docs/TRACE_BENCH.md) |
 
 **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Queries:** [docs/QUERY.md](docs/QUERY.md) · **Ops:** [docs/OPERATIONS.md](docs/OPERATIONS.md)
 
