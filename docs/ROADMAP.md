@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.78**)
+## Current snapshot (**v0.3.79**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **81** tasks (27 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of,temporal-summary}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **148+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **149+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -310,6 +310,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | FM | **v0.3.77** hybrid bench context release |
 | 2026-12-21 | FN | MCP bench hybrid context parity |
 | 2026-12-21 | FO | **v0.3.78** MCP hybrid bench release |
+| 2026-12-21 | FP | Bench hybrid cases synced to policy cases |
+| 2026-12-21 | FQ | **v0.3.79** surface case sync release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -975,6 +977,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship FN under **v0.3.78** tag
 
+## Phase FP — Bench surface case sync `[x]`
+
+- [x] `bench_hybrid_cases` derives from `bench_policy_cases`; `test_bench_surface_cases_sync.py`
+
+## Phase FQ — Release v0.3.79 `[x]`
+
+- [x] Ship FP under **v0.3.79** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -1024,4 +1034,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Parametrized bench policy HTTP/MCP temporal gates across multiple default ladders
 - [x] HTTP hybrid `build_context` on default bench ladders (not sketch/props-only)
 - [x] MCP hybrid context parity on same bench ladders (HTTP/MCP symmetry)
+- [x] Single ladder list for bench policy temporal + hybrid pytest (`bench_policy_cases` → `bench_hybrid_cases`)
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

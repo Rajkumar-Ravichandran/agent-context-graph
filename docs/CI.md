@@ -6,7 +6,7 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 
 | Step | Purpose |
 |------|---------|
-| `pytest -q` | Unit/integration tests (148+), bench manifests, discover golden, naming policy |
+| `pytest -q` | Unit/integration tests (149+), bench manifests, discover golden, naming policy |
 | `python eval/check_published_metrics_files.py` | All three `published_metrics*.json` parse + required keys |
 | `python eval/check_baselines_tiers.py` | `baselines*.json` bijection with manifest tiers |
 | `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |

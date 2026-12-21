@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.79] — 2026-12-21
+
+Bench hybrid cases synced to policy cases — [RELEASE_v0.3.79.md](docs/RELEASE_v0.3.79.md).
+
 ## [0.3.78] — 2026-12-21
 
 MCP bench hybrid context parity — [RELEASE_v0.3.78.md](docs/RELEASE_v0.3.78.md).

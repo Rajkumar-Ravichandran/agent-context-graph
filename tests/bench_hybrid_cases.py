@@ -1,15 +1,19 @@
-"""Default-tier bench fixtures for hybrid build_context surface parity."""
+"""Default-tier bench fixtures for hybrid build_context surface parity (synced with bench_policy_cases)."""
 
 from __future__ import annotations
 
 import pytest
 
-BENCH_HYBRID_FIXTURE_IDS = [
-    "model-governance-ladder",
-    "api-deprecation-ladder",
-]
+from bench_policy_cases import BENCH_POLICY_CASES
+
+_HTTP_PORT_BY_FIXTURE: dict[str, int] = {
+    "model-governance-ladder": 18850,
+    "api-deprecation-ladder": 18851,
+}
+
+BENCH_HYBRID_FIXTURE_IDS = [str(case.values[0]) for case in BENCH_POLICY_CASES]
 
 BENCH_HYBRID_HTTP_CASES = [
-    pytest.param("model-governance-ladder", 18850, id="model-governance-ladder"),
-    pytest.param("api-deprecation-ladder", 18851, id="api-deprecation-ladder"),
+    pytest.param(fixture_id, _HTTP_PORT_BY_FIXTURE[fixture_id], id=fixture_id)
+    for fixture_id in BENCH_HYBRID_FIXTURE_IDS
 ]
