@@ -3,7 +3,7 @@
 **Recommended:** install from a release tag or `main`:
 
 ```bash
-pip install "agent-context-graph @ git+https://github.com/Rajkumar-Ravichandran/agent-context-graph@v0.3.16"
+pip install "agent-context-graph @ git+https://github.com/Rajkumar-Ravichandran/agent-context-graph@v0.3.17"
 # dev:
 pip install -e ".[dev]"   # from a clone
 ```

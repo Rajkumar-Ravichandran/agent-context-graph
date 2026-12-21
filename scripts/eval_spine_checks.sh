@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fast eval gates from docs/EVAL_SPINE.md (no pytest, no acg bench).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+export PATH="${ROOT}/.venv/bin:${PATH}"
+python eval/check_forbidden_naming.py
+python eval/check_discover_portfolio_golden.py
+python eval/check_portfolio_upstream.py
+echo "eval_spine_checks: ok"

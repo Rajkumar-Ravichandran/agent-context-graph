@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-- [EVAL_SPINE.md](docs/EVAL_SPINE.md) gate index; BENCH.md ↔ `published_metrics` parity test; `gh_verify_tag_workflows.sh`; portfolio KGA upstream checker.
+## [0.3.17] — 2026-12-21
+
+Eval spine: [EVAL_SPINE.md](docs/EVAL_SPINE.md), `eval_spine_checks.sh`, doc parity tests (`test_bench_md_parity`, `test_eval_spine_doc`); OpenAPI parse smoke test; post-0.3.16 maintainer docs (`gh_verify_tag_workflows`, BENCH CI section).
 
 ## [0.3.16] — 2026-12-21
 

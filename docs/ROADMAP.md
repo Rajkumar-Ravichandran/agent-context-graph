@@ -173,6 +173,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AQ | BENCH.md CI parity docs; gh_verify_tag_workflows.sh |
 | 2026-12-21 | AR | EVAL_SPINE.md + BENCH.md table parity test |
 | 2026-12-21 | AS | eval spine doc path test + discover validator in index |
+| 2026-12-21 | AT | openapi smoke test; eval_spine_checks.sh |
+| 2026-12-21 | AU | v0.3.17 eval spine release tag |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -343,6 +345,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] `test_eval_spine_doc.py` paths exist; EVAL_SPINE lists discover validators; CHANGELOG Unreleased
 
-## Phase AT — Continuous improvement `[ongoing]`
+## Phase AT — API & fast eval checks `[x]`
+
+- [x] `test_openapi.py`; `eval_spine_checks.sh` (naming + discover upstream without bench)
+
+## Phase AU — Release `[~]`
+
+- [~] **v0.3.17** tag — eval spine consolidation (CHANGELOG + version bump)
+
+## Phase AV — Continuous improvement `[ongoing]`
 
 - [ ] Next feature tranche: new bench fixture or discover profile (only when eval story expands)
