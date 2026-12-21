@@ -31,6 +31,7 @@ def check_file(path: Path) -> list[str]:
         if key not in doc:
             errors.append(f"{path.name}: missing {key!r}")
     fixtures = doc.get("fixtures")
+    hybrid = doc.get("fixtures_hybrid_embedding")
     if isinstance(fixtures, dict):
         for fixture_id, row in fixtures.items():
             if not isinstance(row, dict):
@@ -38,6 +39,28 @@ def check_file(path: Path) -> list[str]:
                 continue
             if "recall_at_gold" not in row:
                 errors.append(f"{path.name}: fixtures[{fixture_id!r}] missing recall_at_gold")
+    if hybrid is not None:
+        if not isinstance(hybrid, dict):
+            errors.append(f"{path.name}: fixtures_hybrid_embedding must be object")
+        elif isinstance(fixtures, dict):
+            base_ids = set(fixtures)
+            hybrid_ids = set(hybrid)
+            if base_ids != hybrid_ids:
+                errors.append(
+                    f"{path.name}: fixtures keys {sorted(base_ids)} != "
+                    f"fixtures_hybrid_embedding keys {sorted(hybrid_ids)}"
+                )
+            for fixture_id, row in hybrid.items():
+                if not isinstance(row, dict):
+                    errors.append(
+                        f"{path.name}: fixtures_hybrid_embedding[{fixture_id!r}] not object"
+                    )
+                    continue
+                if row.get("use_embedding") is not True:
+                    errors.append(
+                        f"{path.name}: fixtures_hybrid_embedding[{fixture_id!r}] "
+                        "must set use_embedding true"
+                    )
     return errors
 
 

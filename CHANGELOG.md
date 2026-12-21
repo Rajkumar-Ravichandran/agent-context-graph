@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- `tests/test_context_fusion_contract.py` — explicit fusion weights/scores regression.
+
+### Changed
+
+- `check_published_metrics_files.py` — `fixtures` ↔ `fixtures_hybrid_embedding` key parity + `use_embedding: true`.
+
 ## [0.3.20] — 2026-12-21
 
 Eval spine: `ci_smoke` props bench; fixed `diff_bench_reports` hybrid comparison; `check_published_metrics_files.py` in CI + `eval_spine_checks.sh`; [RELEASE_v0.3.20.md](docs/RELEASE_v0.3.20.md).
