@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:kms-gateway", "kind": "entity", "label": "Enterprise KMS gateway", "props": {"tier": "critical"}, "namespace": "enckey"}
+{"record_type": "node", "id": "entity:batch-etl", "kind": "entity", "label": "Nightly batch ETL", "props": {}, "namespace": "enckey"}
+{"record_type": "node", "id": "entity:status-page", "kind": "entity", "label": "Public status page", "props": {}, "namespace": "enckey"}
+{"record_type": "node", "id": "trace:key-rotation-audit-2025-12", "kind": "trace", "label": "Encryption key rotation compliance audit December", "props": {"scope": "production"}, "namespace": "enckey"}
+{"record_type": "node", "id": "trace:etl-rerun", "kind": "trace", "label": "batch ETL rerun trace", "props": {}, "namespace": "enckey"}
+{"record_type": "node", "id": "decision:encryption-key-policy", "kind": "decision", "label": "Rotate data encryption keys only after dual-control approval and customer impact review", "props": {"status": "active"}, "namespace": "enckey", "valid_from": "2025-10-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:status-banner", "kind": "decision", "label": "Show maintenance banner on public status page", "props": {"status": "active"}, "namespace": "enckey"}
+{"record_type": "node", "id": "doc:encryption-runbook", "kind": "doc", "label": "Encryption key oncall runbook", "props": {"path": "docs/encryption-keys.md"}, "namespace": "enckey"}
+{"record_type": "node", "id": "doc:status-copy", "kind": "doc", "label": "Status page copy guide", "props": {}, "namespace": "enckey"}
+{"record_type": "node", "id": "memory:encryption-oncall", "kind": "memory", "label": "Encryption key oncall rotation", "props": {}, "namespace": "enckey"}
+{"record_type": "node", "id": "knowledge:crypto-standards", "kind": "knowledge", "label": "Enterprise cryptography standards", "props": {}, "namespace": "enckey"}
+{"record_type": "edge", "id": "informed:rotation", "src_id": "decision:encryption-key-policy", "dst_id": "trace:key-rotation-audit-2025-12", "rel_type": "INFORMED_BY", "namespace": "enckey"}
+{"record_type": "edge", "id": "doc:encryption", "src_id": "doc:encryption-runbook", "dst_id": "decision:encryption-key-policy", "rel_type": "DOCUMENTS", "namespace": "enckey"}
+{"record_type": "edge", "id": "owns:kms", "src_id": "memory:encryption-oncall", "dst_id": "entity:kms-gateway", "rel_type": "OWNS", "namespace": "enckey"}
+{"record_type": "edge", "id": "doc:status", "src_id": "doc:status-copy", "dst_id": "decision:status-banner", "rel_type": "DOCUMENTS", "namespace": "enckey"}
+{"record_type": "edge", "id": "calls:etl", "src_id": "entity:batch-etl", "dst_id": "entity:kms-gateway", "rel_type": "CALLS", "namespace": "enckey"}

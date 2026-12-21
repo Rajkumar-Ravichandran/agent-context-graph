@@ -37,4 +37,12 @@ BENCH_POLICY_CASES = [
         18870,
         id="data-retention-ladder",
     ),
+    pytest.param(
+        "encryption-key-ladder",
+        "decision:encryption-key-policy",
+        "2025-10-01T00:00:00Z",
+        "2025-09-30T23:59:59Z",
+        18880,
+        id="encryption-key-ladder",
+    ),
 ]

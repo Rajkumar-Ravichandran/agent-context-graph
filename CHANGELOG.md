@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.84] — 2026-12-21
+
+Twenty-second default fixture `encryption-key-ladder`; 96-task discover portfolio — [RELEASE_v0.3.84.md](docs/RELEASE_v0.3.84.md).
+
 ## [0.3.83] — 2026-12-21
 
 Scale `synthetic-hub-220`; 93-task discover portfolio — [RELEASE_v0.3.83.md](docs/RELEASE_v0.3.83.md).

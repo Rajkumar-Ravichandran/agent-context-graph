@@ -249,6 +249,19 @@
       ]
     },
     {
+      "id": "encryption-key-ladder",
+      "path": "examples/benchmark/encryption-key-ladder.jsonl",
+      "namespace": "enckey",
+      "task": "encryption key rotation oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:kms-gateway",
+        "trace:key-rotation-audit-2025-12",
+        "decision:encryption-key-policy",
+        "doc:encryption-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

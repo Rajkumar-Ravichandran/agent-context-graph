@@ -238,6 +238,19 @@
       }
     },
     {
+      "fixture_id": "encryption-key-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "encryption-key-ladder",
+        "start_id": "decision:encryption-key-policy",
+        "required_evidence": [
+          "trace:key-rotation-audit-2025-12",
+          "doc:encryption-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",
