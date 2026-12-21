@@ -17,7 +17,7 @@
 | Assisted modeling services | **Explicit schemas** + portfolio eval hooks—not proprietary crawlers |
 | Public benchmark leaderboards | Honest **local smoke benchmarks** in `tests/`; integrate your own traces |
 
-See [docs/COMPARISON.md](docs/COMPARISON.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+See [docs/COMPARISON.md](docs/COMPARISON.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRIMITIVES.md](docs/PRIMITIVES.md), [docs/TRACE_BENCH.md](docs/TRACE_BENCH.md).
 
 ## Quick start
 
