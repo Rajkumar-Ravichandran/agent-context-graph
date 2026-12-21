@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.61**)
+## Current snapshot (**v0.3.62**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **66** tasks (22 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **126+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **127+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -276,6 +276,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | EE | **v0.3.60** change freeze fixture release |
 | 2026-12-21 | EF | Scale `synthetic-hub-140` → **66-task** portfolio |
 | 2026-12-21 | EG | **v0.3.61** scale hub-140 release |
+| 2026-12-21 | EH | Ladder `valid_from` + as-of eval gate in CI |
+| 2026-12-21 | EI | **v0.3.62** temporal primitive release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -804,6 +806,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase EG — Release v0.3.61 `[x]`
 
 - [x] Ship EF under **v0.3.61** tag
+
+## Phase EH — Ladder temporal eval gate `[x]`
+
+- [x] `check_manifest_ladder_temporal.py` on all `*-ladder` fixtures (static + ingest as-of)
+
+## Phase EI — Release v0.3.62 `[x]`
+
+- [x] Ship EH under **v0.3.62** tag
 
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
