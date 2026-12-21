@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.33] — 2026-12-21
+
+Manifest ↔ discover bijection gate, min_recall spine parity, HTTP FTS fusion parity — [RELEASE_v0.3.33.md](docs/RELEASE_v0.3.33.md).
+
 ## [0.3.32] — 2026-12-21
 
 Discover profiles gated on hybrid published_metrics tiers + props embedding_provider — [RELEASE_v0.3.32.md](docs/RELEASE_v0.3.32.md).

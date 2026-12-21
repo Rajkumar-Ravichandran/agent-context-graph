@@ -65,6 +65,27 @@ def main() -> int:
     hybrid_props = _published_hybrid_ids(METRICS_PROPS)
     errors: list[str] = []
     seen_portfolio_ns: dict[str, str] = {}
+    all_manifest_ids = {
+        f["id"]
+        for f in iter_manifest_fixtures(manifest, include_scale=True, include_props_embedding=True)
+    }
+    profile_id_set = {p["fixture_id"] for p in profiles}
+    if profile_id_set != all_manifest_ids:
+        missing = sorted(all_manifest_ids - profile_id_set)
+        extra = sorted(profile_id_set - all_manifest_ids)
+        errors.append(
+            "discover profiles must equal manifest fixture ids; "
+            f"missing={missing!r} extra={extra!r}"
+        )
+
+    profile_mr = profiles_doc.get("min_recall_at_gold")
+    if profile_mr is not None:
+        for path in (METRICS, METRICS_SCALE, METRICS_PROPS):
+            pub_mr = _published_doc(path).get("min_recall_at_gold")
+            if pub_mr != profile_mr:
+                errors.append(
+                    f"{path.name} min_recall_at_gold {pub_mr!r} != discover profiles {profile_mr!r}"
+                )
 
     expected_tasks = len(profiles) * TASKS_PER_PROFILE
     total = golden.get("summary", {}).get("total_tasks")

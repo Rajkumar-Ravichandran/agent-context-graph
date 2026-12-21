@@ -44,6 +44,37 @@ def test_http_context_returns_explicit_fusion_payload(tmp_path: Path) -> None:
     assert "combined" in body["nodes"][0]["scores"]
 
 
+def test_http_fts_context_matches_build_context(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "fts-parity.db")
+    store.init_schema()
+    ingest_jsonl(store, SKETCH, namespace="demo", strict_edges=True)
+    expected = build_context(
+        store,
+        namespace="demo",
+        task="payments auth middleware",
+        max_depth=2,
+        use_embedding=False,
+    )
+    port = 18796
+    thread = threading.Thread(
+        target=run_http,
+        kwargs={
+            "store": store,
+            "host": "127.0.0.1",
+            "port": port,
+            "default_namespace": "demo",
+        },
+        daemon=True,
+    )
+    thread.start()
+    time.sleep(0.15)
+    body = _get(
+        port,
+        "/v1/context?task=payments+auth+middleware&namespace=demo&depth=2",
+    )
+    assert body == expected
+
+
 def test_http_context_hybrid_embedding_query_flag(tmp_path: Path) -> None:
     store = GraphStore(tmp_path / "hybrid.db")
     store.init_schema()
