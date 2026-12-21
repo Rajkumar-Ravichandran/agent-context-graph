@@ -56,6 +56,19 @@
       }
     },
     {
+      "fixture_id": "release-train",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "canary-release-train",
+        "start_id": "decision:canary-gate",
+        "required_evidence": [
+          "trace:release-pipeline-2025-12",
+          "doc:release-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

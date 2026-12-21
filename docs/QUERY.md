@@ -50,3 +50,5 @@ HTTP (`acg serve`):
 
 - `GET /v1/history?namespace=…&id=…` — same JSON as CLI `acg history`.
 - `GET /v1/as-of?namespace=…&id=…&at_ts=…` — same JSON as CLI `acg as-of` (`ts` accepted as alias for `at_ts`).
+
+MCP: `contextgraph_history` and `contextgraph_as_of` return the same JSON payloads; `contextgraph_temporal_summary` remains a short text rollup.

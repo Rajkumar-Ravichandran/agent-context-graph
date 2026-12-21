@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:payments-api", "kind": "entity", "label": "Payments API", "props": {"tier": "critical"}, "namespace": "release"}
+{"record_type": "node", "id": "entity:billing-ui", "kind": "entity", "label": "Billing UI", "props": {}, "namespace": "release"}
+{"record_type": "node", "id": "entity:marketing-site", "kind": "entity", "label": "Marketing site", "props": {}, "namespace": "release"}
+{"record_type": "node", "id": "trace:release-pipeline-2025-12", "kind": "trace", "label": "release pipeline December canary", "props": {"stage": "canary"}, "namespace": "release"}
+{"record_type": "node", "id": "trace:hr-portal-deploy", "kind": "trace", "label": "HR portal deploy trace", "props": {}, "namespace": "release"}
+{"record_type": "node", "id": "decision:canary-gate", "kind": "decision", "label": "Block release if canary error rate exceeds 1%", "props": {"status": "active"}, "namespace": "release", "valid_from": "2025-08-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:marketing-banner", "kind": "decision", "label": "Show holiday banner on homepage", "props": {"status": "active"}, "namespace": "release"}
+{"record_type": "node", "id": "doc:release-runbook", "kind": "doc", "label": "Release train oncall runbook", "props": {"path": "docs/release-runbook.md"}, "namespace": "release"}
+{"record_type": "node", "id": "doc:hr-handbook", "kind": "doc", "label": "HR handbook", "props": {}, "namespace": "release"}
+{"record_type": "node", "id": "memory:release-oncall", "kind": "memory", "label": "Release oncall rotation", "props": {}, "namespace": "release"}
+{"record_type": "node", "id": "knowledge:release-policy", "kind": "knowledge", "label": "Release policy handbook", "props": {}, "namespace": "release"}
+{"record_type": "edge", "id": "informed:canary-trace", "src_id": "decision:canary-gate", "dst_id": "trace:release-pipeline-2025-12", "rel_type": "INFORMED_BY", "namespace": "release"}
+{"record_type": "edge", "id": "doc:canary-gate", "src_id": "doc:release-runbook", "dst_id": "decision:canary-gate", "rel_type": "DOCUMENTS", "namespace": "release"}
+{"record_type": "edge", "id": "owns:payments", "src_id": "memory:release-oncall", "dst_id": "entity:payments-api", "rel_type": "OWNS", "namespace": "release"}
+{"record_type": "edge", "id": "doc:marketing", "src_id": "doc:hr-handbook", "dst_id": "decision:marketing-banner", "rel_type": "DOCUMENTS", "namespace": "release"}
+{"record_type": "edge", "id": "calls:billing", "src_id": "entity:billing-ui", "dst_id": "entity:payments-api", "rel_type": "CALLS", "namespace": "release"}

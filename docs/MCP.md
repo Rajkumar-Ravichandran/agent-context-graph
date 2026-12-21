@@ -13,6 +13,7 @@ acg mcp --db ./acg.db --namespace demo
 | `contextgraph_context` | Hybrid task context; set `hybrid_embedding=true` for `acg-hash-v1` fusion |
 | `contextgraph_get_node` | Node + incident edges |
 | `contextgraph_temporal_summary` | Recent what/when/why text |
+| `contextgraph_history` | Full events + revisions JSON (parity with CLI/HTTP) |
 | `contextgraph_as_of` | Node at ISO timestamp |
 | `contextgraph_ingest_batch` | JSON array of `record_type` rows |
 

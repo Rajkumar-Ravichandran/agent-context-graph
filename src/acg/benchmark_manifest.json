@@ -67,6 +67,19 @@
       ]
     },
     {
+      "id": "release-train",
+      "path": "examples/benchmark/release-train.jsonl",
+      "namespace": "release",
+      "task": "canary release gate oncall pipeline runbook",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:payments-api",
+        "trace:release-pipeline-2025-12",
+        "decision:canary-gate",
+        "doc:release-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

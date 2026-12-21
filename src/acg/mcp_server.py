@@ -9,7 +9,7 @@ from .ingest import ingest_batch
 from .models import SCHEMA_VERSION
 from .query import traverse
 from .store import GraphStore
-from .temporal import as_of_payload, temporal_summary_text
+from .temporal import as_of_payload, history_payload, temporal_summary_text
 
 
 def run_stdio(store: GraphStore, *, namespace: str) -> None:
@@ -82,6 +82,12 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
             "schema_version": SCHEMA_VERSION,
             "summary": text,
         }, sort_keys=True)
+
+    @mcp.tool()
+    def contextgraph_history(entity_id: str) -> str:
+        """Full revision and event history for an entity (same JSON as acg history / HTTP /v1/history)."""
+        payload = history_payload(store, namespace, entity_id)
+        return json.dumps(payload, sort_keys=True)
 
     @mcp.tool()
     def contextgraph_as_of(entity_id: str, at_ts: str) -> str:
