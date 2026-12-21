@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.46**)
+## Current snapshot (**v0.3.47**)
 
 | Area | Evidence |
 |------|----------|
@@ -246,6 +246,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | DA | **v0.3.45** thirteenth fixture release |
 | 2026-12-21 | DB | Golden need_graph ↔ discover profiles parity gate |
 | 2026-12-21 | DC | **v0.3.46** portfolio golden spine release |
+| 2026-12-21 | DD | `baselines.json` ↔ default manifest bijection gate |
+| 2026-12-21 | DE | **v0.3.47** baselines spine release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -654,6 +656,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship DB under **v0.3.46** tag
 
+## Phase DD — Baselines manifest parity `[x]`
+
+- [x] `baselines.json` covers all **9** default fixtures; `tests/test_baselines_manifest.py`
+
+## Phase DE — Release v0.3.47 `[x]`
+
+- [x] Ship DD under **v0.3.47** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -669,4 +679,5 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Discover need_graph `start_id` / evidence ⊆ fixture nodes
 - [x] Thirteenth fixture `access-audit-ladder` (IAM audit eval slice)
 - [x] Golden `fixture_need_graphs` locked to discover profile `need_graph` fields
+- [x] `baselines.json` 1:1 default-tier recall floors
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)

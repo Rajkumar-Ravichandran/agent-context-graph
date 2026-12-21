@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.47] — 2026-12-21
+
+Baselines.json aligned with nine default manifest fixtures — [RELEASE_v0.3.47.md](docs/RELEASE_v0.3.47.md).
+
 ## [0.3.46] — 2026-12-21
 
 Golden fixture_need_graphs parity with discover profiles — [RELEASE_v0.3.46.md](docs/RELEASE_v0.3.46.md).

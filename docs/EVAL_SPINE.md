@@ -14,6 +14,7 @@ One-page map of **eval-gated** artifacts and gates. Apache-2.0 · local-first ·
 | [`eval/check_published_metrics_files.py`](../eval/check_published_metrics_files.py) | CI + `eval_spine_checks.sh` — hybrid parity; manifest ids/tasks/gold; scale + props tier metadata |
 | [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py) | Compare bench JSON across releases |
 | [`eval/check_manifest_fixtures_validate.py`](../eval/check_manifest_fixtures_validate.py) | All **13** manifest JSONL: `validate --strict-edges` + **`gold_ids` present as nodes** (CI + `ci_smoke`) |
+| [`baselines.json`](../data/benchmarks/baselines.json) | Default-tier recall floors; **1:1** with manifest default fixtures (`tests/test_baselines_manifest.py`, `tests/test_bench_baselines.py`) |
 
 Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 

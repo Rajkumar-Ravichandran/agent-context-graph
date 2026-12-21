@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Agent Context Graph read API
-  version: 0.3.46
+  version: 0.3.47
   description: Read-only HTTP surface from `acg serve` (stdlib server).
 servers:
   - url: http://127.0.0.1:8791
