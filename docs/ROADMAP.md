@@ -150,6 +150,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | T | RELEASE_v0.3.11.md, CHANGELOG, GitHub tag v0.3.11 |
 | 2026-12-21 | U | Tag-triggered CI, docs/CI.md, ci_smoke.sh; verified green main |
 | 2026-12-21 | V | Packaged discover profiles + optional PyPI publish workflow |
+| 2026-12-21 | W | check_bench_report.py ties CI artifacts to published_metrics |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -244,6 +245,10 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] Wheel package-data (`discover_profiles.json`); `docs/PUBLISHING.md`
 - [x] Optional `workflow_dispatch` [`.github/workflows/publish.yml`](../.github/workflows/publish.yml) (TestPyPI/PyPI secrets)
 
-## Phase W — Continuous improvement `[ongoing]`
+## Phase W — Bench CI vs published metrics `[x]`
 
-- [ ] Monitor bench CI artifacts for recall regressions across releases
+- [x] `eval/check_bench_report.py` on `bench-ci-report.json` in CI + `ci_smoke.sh`
+
+## Phase X — Continuous improvement `[ongoing]`
+
+- [ ] Re-tag `v0.3.12` after Phase W CI gate (optional)
