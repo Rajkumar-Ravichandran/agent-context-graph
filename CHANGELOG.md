@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.49] — 2026-12-21
+
+Scale-tier `baselines_scale.json` + MCP ingest batch parity test — [RELEASE_v0.3.49.md](docs/RELEASE_v0.3.49.md).
+
 ## [0.3.48] — 2026-12-21
 
 Fourteenth fixture `config-drift-ladder`; 42-task discover portfolio — [RELEASE_v0.3.48.md](docs/RELEASE_v0.3.48.md).

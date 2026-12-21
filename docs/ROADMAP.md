@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.48**)
+## Current snapshot (**v0.3.49**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **42** tasks (14 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **110+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **115+** pytest ([CI.md](CI.md)); TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -250,6 +250,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | DE | **v0.3.47** baselines spine release |
 | 2026-12-21 | DF | Bench `config-drift-ladder` → **42-task** portfolio |
 | 2026-12-21 | DG | **v0.3.48** fourteenth fixture release |
+| 2026-12-21 | DH | `baselines_scale.json` ↔ scale manifest; MCP ingest batch test |
+| 2026-12-21 | DI | **v0.3.49** scale baselines release; hub sync |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -660,7 +662,7 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 ## Phase DD — Baselines manifest parity `[x]`
 
-- [x] `baselines.json` covers all **9** default fixtures; `tests/test_baselines_manifest.py`
+- [x] `baselines.json` covers all **10** default fixtures; `tests/test_baselines_manifest.py`
 
 ## Phase DE — Release v0.3.47 `[x]`
 
@@ -673,6 +675,15 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase DG — Release v0.3.48 `[x]`
 
 - [x] Ship DF under **v0.3.48** tag
+
+## Phase DH — Scale baselines + MCP ingest gate `[x]`
+
+- [x] `baselines_scale.json` for hub-60/80/100; `tests/test_baselines_scale_manifest.py`
+- [x] `tests/test_mcp_ingest_batch.py` for `contextgraph_ingest_batch`
+
+## Phase DI — Release v0.3.49 `[x]`
+
+- [x] Ship DH under **v0.3.49** tag; local hub sync per [HUB_SYNC.md](HUB_SYNC.md)
 
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
@@ -691,4 +702,6 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Golden `fixture_need_graphs` locked to discover profile `need_graph` fields
 - [x] `baselines.json` 1:1 default-tier recall floors
 - [x] Fourteenth fixture `config-drift-ladder` (config / feature-flag drift eval slice)
+- [x] `baselines_scale.json` 1:1 scale-tier recall floors
+- [x] MCP `ingest_batch` parity test
 - [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)
