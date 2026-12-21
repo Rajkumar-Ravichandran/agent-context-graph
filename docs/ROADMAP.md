@@ -11,7 +11,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Bench recall | 7 default fixtures (+ scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
 | Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **61+** pytest ([CI.md](CI.md)); `ci_smoke.sh` mirrors default + **props** bench |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **64+** pytest ([CI.md](CI.md)); `ci_smoke.sh` + `eval_spine_checks.sh` |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase AY below.
@@ -191,6 +191,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AW | props-supplied bench tier + manifest fixture |
 | 2026-12-21 | AX | published_metrics_props + bench-props CI gate |
 | 2026-12-21 | AZ | ci_smoke bench-props parity; RELEASE_v0.3.19; BENCH props table test |
+| 2026-12-21 | BA | diff_bench_reports hybrid fix; published_metrics JSON sanity in eval_spine |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -385,6 +386,11 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] `ci_smoke.sh` runs props bench + `check_bench_report.py --include-props-embedding`
 - [x] `RELEASE_v0.3.19.md`; BENCH.md props tier table + `test_bench_md_parity` / `test_ci_smoke_parity`
+
+## Phase BA — Bench diff tooling `[x]`
+
+- [x] `diff_bench_reports.py` compares `all_fixtures_hybrid_embedding.fixtures` (was no-op)
+- [x] `eval/check_published_metrics_files.py` in `eval_spine_checks.sh`
 
 ## Phase AY — Continuous improvement `[ongoing]`
 

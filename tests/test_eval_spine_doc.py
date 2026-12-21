@@ -21,6 +21,7 @@ def test_eval_spine_referenced_paths_exist() -> None:
         "eval/check_portfolio_upstream.py",
         "eval/check_forbidden_naming.py",
         "eval/refresh_published_metrics.py",
+        "eval/check_published_metrics_files.py",
     }
     paths |= required
     missing: list[str] = []

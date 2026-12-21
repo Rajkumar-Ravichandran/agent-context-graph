@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Fast sanity check: published_metrics*.json parse and share required keys."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_FILES = (
+    ROOT / "data" / "benchmarks" / "published_metrics.json",
+    ROOT / "data" / "benchmarks" / "published_metrics_scale.json",
+    ROOT / "data" / "benchmarks" / "published_metrics_props.json",
+)
+REQUIRED_TOP = ("schema_version", "min_recall_at_gold", "fixtures")
+
+
+def check_file(path: Path) -> list[str]:
+    errors: list[str] = []
+    if not path.is_file():
+        return [f"missing file: {path.relative_to(ROOT)}"]
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"{path.name}: invalid JSON ({exc})"]
+    if not isinstance(doc, dict):
+        return [f"{path.name}: root must be object"]
+    for key in REQUIRED_TOP:
+        if key not in doc:
+            errors.append(f"{path.name}: missing {key!r}")
+    fixtures = doc.get("fixtures")
+    if isinstance(fixtures, dict):
+        for fixture_id, row in fixtures.items():
+            if not isinstance(row, dict):
+                errors.append(f"{path.name}: fixtures[{fixture_id!r}] not object")
+                continue
+            if "recall_at_gold" not in row:
+                errors.append(f"{path.name}: fixtures[{fixture_id!r}] missing recall_at_gold")
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "paths",
+        nargs="*",
+        type=Path,
+        help="defaults to all published_metrics*.json under data/benchmarks/",
+    )
+    args = parser.parse_args()
+    paths = list(args.paths) if args.paths else list(DEFAULT_FILES)
+    errors: list[str] = []
+    for path in paths:
+        errors.extend(check_file(path))
+    if errors:
+        print(json.dumps({"status": "error", "errors": errors}), file=sys.stderr)
+        return 1
+    print(json.dumps({"status": "ok", "files_checked": len(paths)}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

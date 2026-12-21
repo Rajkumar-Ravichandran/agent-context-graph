@@ -64,3 +64,29 @@ def test_diff_bench_reports_detects_recall_change(tmp_path: Path) -> None:
     assert proc.returncode == 1
     out = json.loads(proc.stdout)
     assert fid in out["changes"]
+
+
+def test_diff_bench_reports_detects_hybrid_recall_change(tmp_path: Path) -> None:
+    base = _report()
+    cand = json.loads(json.dumps(base))
+    fid = next(iter(cand["all_fixtures_hybrid_embedding"]["fixtures"]))
+    cand["all_fixtures_hybrid_embedding"]["fixtures"][fid]["recall_at_gold"] = 0.0
+    a = tmp_path / "base.json"
+    b = tmp_path / "cand.json"
+    a.write_text(json.dumps(base), encoding="utf-8")
+    b.write_text(json.dumps(cand), encoding="utf-8")
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "eval" / "diff_bench_reports.py"),
+            str(a),
+            str(b),
+            "--fail-on-drift",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 1
+    out = json.loads(proc.stdout)
+    assert f"hybrid:{fid}" in out["changes"]

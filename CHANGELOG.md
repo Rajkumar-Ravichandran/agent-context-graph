@@ -6,6 +6,14 @@
 
 - `ci_smoke.sh` props bench gate; `RELEASE_v0.3.19.md`; BENCH props table + parity tests.
 
+### Fixed
+
+- `diff_bench_reports.py` hybrid recall comparison (read `all_fixtures_hybrid_embedding.fixtures`).
+
+### Changed
+
+- `eval_spine_checks.sh` runs `check_published_metrics_files.py` on all three bench snapshots.
+
 ## [0.3.19] — 2026-12-21
 
 `published_metrics_props.json` + `check_bench_report.py --include-props-embedding`; CI job `bench-props`; `refresh_published_metrics.py --include-props-embedding`.

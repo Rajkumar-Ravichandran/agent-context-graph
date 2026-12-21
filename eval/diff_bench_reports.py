@@ -9,27 +9,43 @@ import sys
 from pathlib import Path
 
 
-def _fixtures(report: dict) -> dict:
-    block = report.get("all_fixtures", {}).get("fixtures")
-    return block if isinstance(block, dict) else {}
+def _fixtures_block(block: object) -> dict:
+    if not isinstance(block, dict):
+        return {}
+    fixtures = block.get("fixtures")
+    return fixtures if isinstance(fixtures, dict) else {}
 
 
-def diff(baseline: dict, candidate: dict) -> dict[str, dict]:
-    base_fx = _fixtures(baseline)
-    cand_fx = _fixtures(candidate)
-    changes: dict[str, dict] = {}
+def _default_fixtures(report: dict) -> dict:
+    return _fixtures_block(report.get("all_fixtures"))
+
+
+def _recall_drift(
+    changes: dict[str, dict],
+    base_fx: dict,
+    cand_fx: dict,
+    *,
+    prefix: str = "",
+) -> None:
+    label = f"{prefix}:" if prefix else ""
     for fixture_id in sorted(set(base_fx) | set(cand_fx)):
         b = base_fx.get(fixture_id, {}).get("recall_at_gold")
         c = cand_fx.get(fixture_id, {}).get("recall_at_gold")
         if b != c:
-            changes[fixture_id] = {"baseline": b, "candidate": c}
-    hybrid_b = _fixtures(baseline.get("all_fixtures_hybrid_embedding", {}))
-    hybrid_c = _fixtures(candidate.get("all_fixtures_hybrid_embedding", {}))
-    for fixture_id in sorted(set(hybrid_b) | set(hybrid_c)):
-        b = hybrid_b.get(fixture_id, {}).get("recall_at_gold")
-        c = hybrid_c.get(fixture_id, {}).get("recall_at_gold")
-        if b != c:
-            changes[f"hybrid:{fixture_id}"] = {"baseline": b, "candidate": c}
+            key = f"{label}{fixture_id}" if label else fixture_id
+            changes[key] = {"baseline": b, "candidate": c}
+
+
+def diff(baseline: dict, candidate: dict) -> dict[str, dict]:
+    changes: dict[str, dict] = {}
+    _recall_drift(
+        changes,
+        _default_fixtures(baseline),
+        _default_fixtures(candidate),
+    )
+    hybrid_b = _fixtures_block(baseline.get("all_fixtures_hybrid_embedding"))
+    hybrid_c = _fixtures_block(candidate.get("all_fixtures_hybrid_embedding"))
+    _recall_drift(changes, hybrid_b, hybrid_c, prefix="hybrid")
     sketch_b = baseline.get("with_embedding", {}).get("recall_at_gold")
     sketch_c = candidate.get("with_embedding", {}).get("recall_at_gold")
     if sketch_b != sketch_c:
