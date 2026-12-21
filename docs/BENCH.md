@@ -21,7 +21,9 @@ Scale tier snapshot: [`published_metrics_scale.json`](../data/benchmarks/publish
 
 ## Published recall@gold (2026-12-21)
 
-| Fixture | Gold IDs | recall@gold (FTS+graph) | Nodes returned | Task |
+| Fixture | Gold IDs | recall@gold (FTS+graph) | Nodes returned† | Task |
+
+† **Nodes returned** = bench metric `node_count` (context result size), not total JSONL ingest rows. Fixture notes below describe graph size where different.
 |---------|----------|-------------------------|----------------|------|
 | `auth-middleware` | 3 | **1.0** | 5 | payments auth middleware |
 | `decision-chain` | 3 | **1.0** | 5 | rollback oncall api gateway |

@@ -1,0 +1,41 @@
+# Eval spine (ACG in the portfolio)
+
+One-page map of **eval-gated** artifacts and gates. Apache-2.0 · local-first · no forbidden vendor naming in tracked sources.
+
+## Bench recall
+
+| Artifact | Gate |
+|----------|------|
+| [`data/benchmarks/published_metrics.json`](../data/benchmarks/published_metrics.json) | FTS + `fixtures_hybrid_embedding` recalls |
+| [`published_metrics_scale.json`](../data/benchmarks/published_metrics_scale.json) | Scale-tier optional snapshot |
+| `acg bench` → [`eval/check_bench_report.py`](../eval/check_bench_report.py) | CI + `ci_smoke.sh` |
+| [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py) | Compare bench JSON across releases |
+
+Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
+
+## Discover portfolio
+
+| Artifact | Gate |
+|----------|------|
+| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **21** tasks |
+| `acg export-discover --portfolio` | [`eval/check_discover_portfolio_golden.py`](../eval/check_discover_portfolio_golden.py) |
+| TraceBench + KGA siblings | [`eval/check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) · **`portfolio-upstream`** workflow |
+
+Docs: [TRACE_BENCH.md](TRACE_BENCH.md) · [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md)
+
+## Policy & primitives
+
+| Gate | Doc |
+|------|-----|
+| Forbidden vendor strings | [`eval/check_forbidden_naming.py`](../eval/check_forbidden_naming.py) |
+| Review-grade graph behavior | [PRIMITIVES.md](PRIMITIVES.md) |
+
+## Release ops
+
+```bash
+./scripts/ci_smoke.sh
+./scripts/tag_release_checklist.sh      # on tag commit
+./scripts/gh_verify_tag_workflows.sh    # after GitHub Actions finish
+```
+
+[CI.md](CI.md) · [HUB_SYNC.md](HUB_SYNC.md) · [ROADMAP.md](ROADMAP.md)

@@ -9,6 +9,7 @@
 - Portfolio: **21-task** `export-discover --portfolio`; upstream parity [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md); `portfolio-upstream` workflow on **`v*` tags**.
 - Release ops: [`tag_release_checklist.sh`](../scripts/tag_release_checklist.sh), [HUB_SYNC.md](HUB_SYNC.md), [CI.md](CI.md) (ci / publish / portfolio-upstream).
 - Primitives: [PRIMITIVES.md](PRIMITIVES.md).
+- Eval spine map: [EVAL_SPINE.md](EVAL_SPINE.md).
 
 ## Non-goals
 
