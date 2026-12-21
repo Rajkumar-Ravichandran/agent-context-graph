@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.21**)
+## Current snapshot (**v0.3.22**)
 
 | Area | Evidence |
 |------|----------|
@@ -12,7 +12,8 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
 | Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP `/v1/context`) — [PRIMITIVES.md](PRIMITIVES.md) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **69+** pytest ([CI.md](CI.md)) |
+| Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **70+** pytest ([CI.md](CI.md)) |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase AY below.
@@ -196,6 +197,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BC | v0.3.20 — CI published_metrics check; bundle AZ+BA release |
 | 2026-12-21 | BD | context fusion contract pytest; hybrid key parity in published_metrics checker |
 | 2026-12-21 | BE | HTTP context fusion test; **v0.3.21** tag |
+| 2026-12-21 | BF | HTTP hybrid_embedding query; **v0.3.22** tag |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -407,6 +409,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase BE — Release v0.3.21 `[x]`
 
 - [x] `tests/test_http_context_fusion.py`; **v0.3.21** tag + [RELEASE_v0.3.21.md](RELEASE_v0.3.21.md)
+
+## Phase BF — HTTP hybrid embedding `[x]`
+
+- [x] `/v1/context?hybrid_embedding=`; OpenAPI; **v0.3.22** + [RELEASE_v0.3.22.md](RELEASE_v0.3.22.md)
 
 ## Phase AY — Continuous improvement `[ongoing]`
 

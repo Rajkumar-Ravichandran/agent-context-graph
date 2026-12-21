@@ -74,6 +74,10 @@ paths:
         - name: depth
           in: query
           schema: { type: integer, default: 2 }
+        - name: hybrid_embedding
+          in: query
+          description: When true/1, fuse optional local vectors (same as `acg context --hybrid-embedding`)
+          schema: { type: boolean, default: false }
       responses:
         "200":
           description: ranked nodes with explicit scores

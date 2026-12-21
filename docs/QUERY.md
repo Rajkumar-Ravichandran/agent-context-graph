@@ -37,3 +37,5 @@ acg context --hybrid-embedding --w-embedding 0.15 ...
 ```
 
 Uses deterministic **`acg-hash-v1`** vectors stored on each node (`embedding_json` in DB schema v3). Scores add an `embedding` term; weights are returned in the payload. Not a hosted model — swap vectors later while keeping the same fusion shape.
+
+HTTP (`acg serve`): `GET /v1/context?...&hybrid_embedding=true` — same fusion fields as the CLI flag.

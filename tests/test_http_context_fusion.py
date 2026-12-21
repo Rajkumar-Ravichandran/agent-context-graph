@@ -41,3 +41,29 @@ def test_http_context_returns_explicit_fusion_payload(tmp_path: Path) -> None:
     assert body["nodes"]
     assert "scores" in body["nodes"][0]
     assert "combined" in body["nodes"][0]["scores"]
+
+
+def test_http_context_hybrid_embedding_query_flag(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "hybrid.db")
+    store.init_schema()
+    ingest_jsonl(store, SKETCH, namespace="demo", strict_edges=True)
+    port = 18794
+    thread = threading.Thread(
+        target=run_http,
+        kwargs={
+            "store": store,
+            "host": "127.0.0.1",
+            "port": port,
+            "default_namespace": "demo",
+        },
+        daemon=True,
+    )
+    thread.start()
+    time.sleep(0.15)
+    body = _get(
+        port,
+        "/v1/context?task=payments+auth&namespace=demo&depth=2&hybrid_embedding=true",
+    )
+    assert body["use_embedding"] is True
+    assert "embedding" in body["weights"]
+    assert "embedding" in body["nodes"][0]["scores"]

@@ -10,3 +10,4 @@ def test_openapi_yaml_parses() -> None:
     assert text.lstrip().startswith("openapi:")
     assert "paths:" in text
     assert "/context" in text or "context" in text
+    assert "hybrid_embedding" in text

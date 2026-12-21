@@ -13,6 +13,11 @@ from .query import traverse
 from .store import GraphStore
 
 
+def _query_flag(values: list[str] | None) -> bool:
+    raw = (values or [""])[0].strip().lower()
+    return raw in ("1", "true", "yes", "on")
+
+
 def run_http(
     store: GraphStore,
     *,
@@ -81,12 +86,14 @@ def run_http(
                     task = (qs.get("task") or [""])[0]
                     start = (qs.get("from") or [None])[0]
                     depth = int((qs.get("depth") or ["2"])[0])
+                    hybrid = _query_flag(qs.get("hybrid_embedding"))
                     payload = build_context(
                         store,
                         namespace=ns,
                         task=task,
                         start_id=start,
                         max_depth=depth,
+                        use_embedding=hybrid,
                     )
                     self._json(200, payload)
                     return
