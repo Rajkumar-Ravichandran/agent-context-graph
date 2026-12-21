@@ -4,16 +4,16 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.30**)
+## Current snapshot (**v0.3.31**)
 
 | Area | Evidence |
 |------|----------|
 | Bench recall | 7 default fixtures (+ scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
 | Discover portfolio | **30** tasks (10 profiles); scale hub-60/100 via `portfolio_namespace`; [`check_discover_portfolio_profiles.py`](../eval/check_discover_portfolio_profiles.py); golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
-| Primitives | Explicit fusion gated in pytest (CLI + HTTP `/v1/context`) — [PRIMITIVES.md](PRIMITIVES.md) |
+| Primitives | Explicit fusion gated in pytest (CLI + HTTP + MCP `hybrid_embedding`) — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **84+** pytest ([CI.md](CI.md)); published_metrics tier metadata (scale/props/default sketch) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **87+** pytest ([CI.md](CI.md)); discover profiles ↔ published_metrics tiers |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -214,6 +214,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BT | **v0.3.29** full scale tier discover release |
 | 2026-12-21 | BU | Scale `portfolio_namespace` gate + BENCH.md discover parity + props embedding discover test |
 | 2026-12-21 | BV | **v0.3.30** eval/doc hardening release |
+| 2026-12-21 | BW | CLI/HTTP `build_context` parity tests; discover ↔ published_metrics profile gate |
+| 2026-12-21 | BX | **v0.3.31** fusion + metrics linkage release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -493,6 +495,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase BV — Release v0.3.30 `[x]`
 
 - [x] Ship BU under **v0.3.30** tag
+
+## Phase BW — Fusion access parity `[x]`
+
+- [x] `test_cli_context_fusion.py`; HTTP hybrid payload equals `build_context`; discover profiles ↔ published_metrics files in checker
+
+## Phase BX — Release v0.3.31 `[x]`
+
+- [x] Ship BW under **v0.3.31** tag
 
 ## Phase AY+ — Continuous improvement `[ongoing]`
 

@@ -14,7 +14,18 @@ from acg.bench import iter_manifest_fixtures, load_manifest  # noqa: E402
 from acg.discover_profiles import fixture_for_profile, load_discover_profiles  # noqa: E402
 
 GOLDEN = ROOT / "examples" / "discover" / "summary-portfolio.json"
+METRICS = ROOT / "data" / "benchmarks" / "published_metrics.json"
+METRICS_SCALE = ROOT / "data" / "benchmarks" / "published_metrics_scale.json"
+METRICS_PROPS = ROOT / "data" / "benchmarks" / "published_metrics_props.json"
 TASKS_PER_PROFILE = 3  # fts + embedding + need_graph
+
+
+def _published_fixture_ids(path: Path) -> set[str]:
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    fixtures = doc.get("fixtures")
+    if not isinstance(fixtures, dict):
+        raise ValueError(f"{path}: fixtures must be object")
+    return set(fixtures)
 
 
 def main() -> int:
@@ -30,6 +41,15 @@ def main() -> int:
         for f in iter_manifest_fixtures(manifest, include_scale=True)
         if f.get("tier") == "scale"
     }
+    props_ids = {
+        f["id"]
+        for f in iter_manifest_fixtures(manifest, include_props_embedding=True)
+        if f.get("tier") == "props_embedding"
+    }
+    default_ids = {f["id"] for f in iter_manifest_fixtures(manifest, include_scale=False)}
+    published_default = _published_fixture_ids(METRICS)
+    published_scale = _published_fixture_ids(METRICS_SCALE)
+    published_props = _published_fixture_ids(METRICS_PROPS)
     errors: list[str] = []
     seen_portfolio_ns: dict[str, str] = {}
 
@@ -87,6 +107,20 @@ def main() -> int:
             if prior and prior != fid:
                 errors.append(f"duplicate portfolio_namespace {pns!r} on {prior!r} and {fid!r}")
             seen_portfolio_ns[pns] = fid
+
+    for profile in profiles:
+        fid = profile["fixture_id"]
+        if fid in scale_ids:
+            if fid not in published_scale:
+                errors.append(f"scale profile {fid!r} missing from published_metrics_scale.json")
+        elif fid in props_ids:
+            if fid not in published_props:
+                errors.append(f"props profile {fid!r} missing from published_metrics_props.json")
+        elif fid in default_ids:
+            if fid not in published_default:
+                errors.append(f"default profile {fid!r} missing from published_metrics.json")
+        else:
+            errors.append(f"profile {fid!r} fixture id not in manifest default/scale/props tiers")
 
     if errors:
         print(json.dumps({"status": "error", "errors": errors}, indent=2), file=sys.stderr)

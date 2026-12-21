@@ -21,7 +21,7 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 | Artifact | Gate |
 |----------|------|
 | [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **30** tasks (10 profiles; scale tier via `portfolio_namespace`) |
-| `acg export-discover` / `--portfolio` | [`validate_discover_summary.py`](../eval/validate_discover_summary.py) + [`check_discover_portfolio_golden.py`](../eval/check_discover_portfolio_golden.py) + [`check_discover_portfolio_profiles.py`](../eval/check_discover_portfolio_profiles.py) |
+| `acg export-discover` / `--portfolio` | discover validators above; profiles checker ties each fixture to `published_metrics` / `_scale` / `_props` |
 | TraceBench + KGA siblings | [`eval/check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) · **`portfolio-upstream`** workflow |
 
 Docs: [TRACE_BENCH.md](TRACE_BENCH.md) · [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md)

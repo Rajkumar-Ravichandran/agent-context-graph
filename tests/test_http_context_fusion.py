@@ -6,6 +6,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+from acg.context import build_context
 from acg.http_server import run_http
 from acg.ingest import ingest_jsonl
 from acg.store import GraphStore
@@ -67,3 +68,34 @@ def test_http_context_hybrid_embedding_query_flag(tmp_path: Path) -> None:
     assert body["use_embedding"] is True
     assert "embedding" in body["weights"]
     assert "embedding" in body["nodes"][0]["scores"]
+
+
+def test_http_hybrid_context_matches_build_context(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "parity.db")
+    store.init_schema()
+    ingest_jsonl(store, SKETCH, namespace="demo", strict_edges=True)
+    expected = build_context(
+        store,
+        namespace="demo",
+        task="payments auth middleware",
+        max_depth=2,
+        use_embedding=True,
+    )
+    port = 18795
+    thread = threading.Thread(
+        target=run_http,
+        kwargs={
+            "store": store,
+            "host": "127.0.0.1",
+            "port": port,
+            "default_namespace": "demo",
+        },
+        daemon=True,
+    )
+    thread.start()
+    time.sleep(0.15)
+    body = _get(
+        port,
+        "/v1/context?task=payments+auth+middleware&namespace=demo&depth=2&hybrid_embedding=true",
+    )
+    assert body == expected
