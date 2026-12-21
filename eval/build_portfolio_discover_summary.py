@@ -19,9 +19,19 @@ from acg.discover_export import summary_from_sketch_db  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", type=Path, default=None)
+    parser.add_argument(
+        "--portfolio",
+        action="store_true",
+        help="emit multi-fixture discover summary (all profiles)",
+    )
     args = parser.parse_args()
     db = args.db or Path(tempfile.mkdtemp()) / "acg-discover.db"
-    summary = summary_from_sketch_db(db)
+    if args.portfolio:
+        from acg.discover_export import summary_from_portfolio_db
+
+        summary = summary_from_portfolio_db(db)
+    else:
+        summary = summary_from_sketch_db(db)
     json.dump(summary, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write("\n")
     return 0

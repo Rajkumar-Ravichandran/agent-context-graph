@@ -74,6 +74,12 @@ def main(argv: list[str] | None = None) -> int:
     disc_p.add_argument("--db", type=Path, required=True)
     disc_p.add_argument("--namespace", default="demo")
     disc_p.add_argument("--out", type=Path, required=True)
+    disc_p.add_argument(
+        "--portfolio",
+        action="store_true",
+        help="export all discover profiles (bench fixtures) into one summary",
+    )
+    disc_p.add_argument("--run-id", default=None, help="override run_id in summary JSON")
 
     hist_p = sub.add_parser("history", help="entity event + revision history")
     hist_p.add_argument("--db", type=Path, required=True)
@@ -147,16 +153,40 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0
         if args.command == "export-discover":
-            store = GraphStore(args.db)
-            store.init_schema()
-            if not args.db.exists() or args.db.stat().st_size == 0 or store.get_node(
-                args.namespace, "function:auth-middleware"
-            ) is None:
-                sketch = Path(__file__).resolve().parents[2] / "examples" / "sketch" / "nodes.jsonl"
-                ingest_jsonl(store, sketch, namespace=args.namespace, strict_edges=True)
-            from .discover_export import build_portable_discover_summary
+            from .discover_export import (
+                build_portable_discover_summary,
+                build_portfolio_discover_summary,
+                seed_portfolio_fixtures,
+                summary_from_portfolio_db,
+            )
 
-            payload = build_portable_discover_summary(store, namespace=args.namespace)
+            if args.portfolio:
+                if not args.db.exists() or args.db.stat().st_size == 0:
+                    payload = summary_from_portfolio_db(
+                        args.db,
+                        run_id=args.run_id or "acg-portfolio-v1",
+                    )
+                else:
+                    store = GraphStore(args.db)
+                    store.init_schema()
+                    seed_portfolio_fixtures(store)
+                    payload = build_portfolio_discover_summary(
+                        store,
+                        run_id=args.run_id or "acg-portfolio-v1",
+                    )
+            else:
+                store = GraphStore(args.db)
+                store.init_schema()
+                if not args.db.exists() or args.db.stat().st_size == 0 or store.get_node(
+                    args.namespace, "function:auth-middleware"
+                ) is None:
+                    sketch = Path(__file__).resolve().parents[2] / "examples" / "sketch" / "nodes.jsonl"
+                    ingest_jsonl(store, sketch, namespace=args.namespace, strict_edges=True)
+                payload = build_portable_discover_summary(
+                    store,
+                    namespace=args.namespace,
+                    run_id=args.run_id or "acg-portable-sketch-v1",
+                )
             args.out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             print(json.dumps({"status": "ok", "out": str(args.out)}, sort_keys=True))
             return 0

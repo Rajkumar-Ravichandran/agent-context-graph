@@ -136,6 +136,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | I+ | `validate_discover_summary.py`, OpenAPI bearer; portfolio doc PRs (#62, …) |
 | 2026-12-21 | I done | Provider registry + namespace isolation test; Phase F–I checklist complete |
 | 2026-12-21 | J | service-mesh bench, baselines.json, TraceBench sketch golden test, KGA row builder |
+| 2026-12-21 | J | Portfolio discover export (4 fixtures, 12 tasks, fixture_need_graphs) |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -164,4 +165,4 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] Portfolio hub companion row + profile README ACG spotlight
 - [x] KGA `eval/build_acg_discover_summary.py` + `ACG_DISCOVER_CI.md` builder path
 - [x] Golden TraceBench sketch parity (`fixtures/tracebench/summary-sketch-golden.json`, optional `tracebench` CLI gate)
-- [ ] Live multi-fixture discover export profiles (decision-chain / service-mesh summaries)
+- [x] Multi-fixture `export-discover --portfolio` + `data/discover/profiles.json` + golden `examples/discover/summary-portfolio.json`

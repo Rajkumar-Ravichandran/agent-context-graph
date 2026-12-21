@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "min_recall_at_gold": 0.66,
+  "profiles": [
+    {
+      "fixture_id": "auth-middleware",
+      "legacy_task_prefix": true,
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "auth-middleware-blast",
+        "start_id": "function:auth-middleware",
+        "required_evidence": [
+          "service:checkout-api",
+          "team:payments"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
+      "fixture_id": "decision-chain",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "rollback-blast",
+        "start_id": "decision:rollback-threshold",
+        "required_evidence": [
+          "doc:runbook-oncall",
+          "trace:deploy-2025-12"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
+      "fixture_id": "multi-tenant",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "tenant-a-gateway",
+        "start_id": "entity:shared-gateway",
+        "required_evidence": [
+          "entity:shared-gateway",
+          "function:rate-limit"
+        ],
+        "max_depth": 2
+      }
+    },
+    {
+      "fixture_id": "service-mesh",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "checkout-observability",
+        "start_id": "decision:checkout-slo",
+        "required_evidence": [
+          "trace:checkout-latency-2025-12",
+          "doc:checkout-observability"
+        ],
+        "max_depth": 3
+      }
+    }
+  ]
+}

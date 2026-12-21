@@ -5,10 +5,149 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from .bench import sketch_recall_metrics
+from .bench import load_manifest, sketch_recall_metrics
+from .discover_profiles import fixture_for_profile, load_discover_profiles
 from .export import export_tracebench_need_graph
 from .ingest import ingest_jsonl
 from .store import GraphStore
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def seed_portfolio_fixtures(store: GraphStore) -> None:
+    manifest = load_manifest()
+    profiles = load_discover_profiles()
+    root = _repo_root()
+    seen_paths: set[str] = set()
+    for profile in profiles["profiles"]:
+        fixture = fixture_for_profile(manifest, profile["fixture_id"])
+        path_key = str(fixture["path"])
+        if path_key in seen_paths:
+            continue
+        seen_paths.add(path_key)
+        ingest_jsonl(
+            store,
+            root / fixture["path"],
+            namespace=fixture["namespace"],
+            strict_edges=True,
+            per_line_namespace=bool(fixture.get("multi_namespace")),
+        )
+
+
+def _tasks_for_profile(
+    store: GraphStore,
+    *,
+    fixture: dict[str, Any],
+    profile: dict[str, Any],
+    min_recall: float,
+) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    fid = fixture["id"]
+    legacy = bool(profile.get("legacy_task_prefix"))
+    fts_name = "sketch_context_recall_fts" if legacy else f"{fid}:context_recall_fts"
+    emb_name = "sketch_context_recall_embedding" if legacy else f"{fid}:context_recall_embedding"
+    need_name = "need_graph_required_evidence" if legacy else f"{fid}:need_graph_evidence"
+
+    fts = sketch_recall_metrics(
+        store,
+        namespace=fixture["namespace"],
+        task=fixture["task"],
+        max_depth=int(fixture.get("max_depth", 2)),
+        use_embedding=False,
+        gold_ids=frozenset(fixture["gold_ids"]),
+    )
+    emb = sketch_recall_metrics(
+        store,
+        namespace=fixture["namespace"],
+        task=fixture["task"],
+        max_depth=int(fixture.get("max_depth", 2)),
+        use_embedding=True,
+        gold_ids=frozenset(fixture["gold_ids"]),
+    )
+    tasks: list[dict[str, Any]] = [
+        {
+            "task_name": fts_name,
+            "success": fts["recall_at_gold"] >= min_recall,
+            "category_id": "agent-context-graph",
+        },
+        {
+            "task_name": emb_name,
+            "success": emb["recall_at_gold"] >= min_recall,
+            "category_id": "agent-context-graph",
+        },
+    ]
+    need_summary: dict[str, Any] | None = None
+    need_cfg = profile.get("need_graph")
+    if isinstance(need_cfg, dict):
+        need = export_tracebench_need_graph(
+            store,
+            namespace=fixture["namespace"],
+            benchmark_id=need_cfg["benchmark_id"],
+            case_id=need_cfg["case_id"],
+            start_id=need_cfg["start_id"],
+            required_evidence=list(need_cfg["required_evidence"]),
+            max_depth=int(need_cfg.get("max_depth", 3)),
+        )
+        node_ids = {n["id"] for n in need["need_graph"]["nodes"]}
+        evidence_ok = all(e in node_ids for e in need["required_evidence"])
+        tasks.append({
+            "task_name": need_name,
+            "success": evidence_ok,
+            "category_id": "agent-context-graph",
+        })
+        need_summary = {
+            "fixture_id": fid,
+            "case_id": need["case_id"],
+            "required_evidence": need["required_evidence"],
+            "node_ids": sorted(node_ids),
+        }
+    return tasks, need_summary
+
+
+def build_portfolio_discover_summary(
+    store: GraphStore,
+    *,
+    run_id: str = "acg-portfolio-v1",
+    min_recall: float | None = None,
+) -> dict[str, Any]:
+    manifest = load_manifest()
+    profiles_doc = load_discover_profiles()
+    min_recall = float(min_recall if min_recall is not None else profiles_doc.get("min_recall_at_gold", 0.66))
+
+    all_tasks: list[dict[str, Any]] = []
+    fixture_need_graphs: list[dict[str, Any]] = []
+    primary_need: dict[str, Any] | None = None
+
+    for profile in profiles_doc["profiles"]:
+        fixture = fixture_for_profile(manifest, profile["fixture_id"])
+        tasks, need_summary = _tasks_for_profile(
+            store, fixture=fixture, profile=profile, min_recall=min_recall
+        )
+        all_tasks.extend(tasks)
+        if need_summary:
+            fixture_need_graphs.append(need_summary)
+            if primary_need is None and profile.get("legacy_task_prefix"):
+                primary_need = {
+                    "case_id": need_summary["case_id"],
+                    "required_evidence": need_summary["required_evidence"],
+                    "node_ids": need_summary["node_ids"],
+                }
+
+    failed = sum(1 for t in all_tasks if not t["success"])
+    return {
+        "schema_version": 1,
+        "run_id": run_id,
+        "graph_label": "agent-context-graph",
+        "acg_verified": failed == 0,
+        "summary": {
+            "total_tasks": len(all_tasks),
+            "failed_tasks": failed,
+        },
+        "task_results": all_tasks,
+        "need_graph": primary_need,
+        "fixture_need_graphs": fixture_need_graphs,
+    }
 
 
 def build_portable_discover_summary(
@@ -17,36 +156,24 @@ def build_portable_discover_summary(
     namespace: str = "demo",
     run_id: str = "acg-portable-sketch-v1",
 ) -> dict[str, Any]:
-    fts = sketch_recall_metrics(store, use_embedding=False)
-    emb = sketch_recall_metrics(store, use_embedding=True)
-    need = export_tracebench_need_graph(
-        store,
-        namespace=namespace,
-        benchmark_id="acg-agent-context-v1",
-        case_id="auth-middleware-blast",
-        start_id="function:auth-middleware",
-        required_evidence=["service:checkout-api", "team:payments"],
+    """Single-sketch summary (TraceBench examples/acg/summary-sketch.json shape)."""
+    del namespace  # sketch profile namespace comes from manifest
+    manifest = load_manifest()
+    profiles = load_discover_profiles()
+    sketch_profile = next(p for p in profiles["profiles"] if p.get("legacy_task_prefix"))
+    fixture = fixture_for_profile(manifest, sketch_profile["fixture_id"])
+    min_recall = float(load_discover_profiles().get("min_recall_at_gold", 0.66))
+    tasks, need_summary = _tasks_for_profile(
+        store, fixture=fixture, profile=sketch_profile, min_recall=min_recall
     )
-    node_ids = {n["id"] for n in need["need_graph"]["nodes"]}
-    evidence_ok = all(e in node_ids for e in need["required_evidence"])
-    tasks = [
-        {
-            "task_name": "sketch_context_recall_fts",
-            "success": fts["recall_at_gold"] >= 0.66,
-            "category_id": "agent-context-graph",
-        },
-        {
-            "task_name": "sketch_context_recall_embedding",
-            "success": emb["recall_at_gold"] >= 0.66,
-            "category_id": "agent-context-graph",
-        },
-        {
-            "task_name": "need_graph_required_evidence",
-            "success": evidence_ok,
-            "category_id": "agent-context-graph",
-        },
-    ]
     failed = sum(1 for t in tasks if not t["success"])
+    need_block = None
+    if need_summary:
+        need_block = {
+            "case_id": need_summary["case_id"],
+            "required_evidence": need_summary["required_evidence"],
+            "node_ids": need_summary["node_ids"],
+        }
     return {
         "schema_version": 1,
         "run_id": run_id,
@@ -57,18 +184,14 @@ def build_portable_discover_summary(
             "failed_tasks": failed,
         },
         "task_results": tasks,
-        "need_graph": {
-            "case_id": need["case_id"],
-            "required_evidence": need["required_evidence"],
-            "node_ids": sorted(node_ids),
-        },
+        "need_graph": need_block,
     }
 
 
 def summary_from_sketch_db(db: Path, *, namespace: str = "demo") -> dict[str, Any]:
-    root = Path(__file__).resolve().parents[2]
     store = GraphStore(db)
     store.init_schema()
+    root = _repo_root()
     ingest_jsonl(
         store,
         root / "examples" / "sketch" / "nodes.jsonl",
@@ -76,3 +199,10 @@ def summary_from_sketch_db(db: Path, *, namespace: str = "demo") -> dict[str, An
         strict_edges=True,
     )
     return build_portable_discover_summary(store, namespace=namespace)
+
+
+def summary_from_portfolio_db(db: Path, *, run_id: str = "acg-portfolio-v1") -> dict[str, Any]:
+    store = GraphStore(db)
+    store.init_schema()
+    seed_portfolio_fixtures(store)
+    return build_portfolio_discover_summary(store, run_id=run_id)

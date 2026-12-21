@@ -39,6 +39,18 @@ def validate(summary: dict[str, Any]) -> list[str]:
             for k in ("case_id", "required_evidence", "node_ids"):
                 if k not in need:
                     errors.append(f"need_graph.{k} required")
+    profiles = summary.get("fixture_need_graphs")
+    if profiles is not None:
+        if not isinstance(profiles, list):
+            errors.append("fixture_need_graphs must be array when present")
+        else:
+            for index, block in enumerate(profiles, start=1):
+                if not isinstance(block, dict):
+                    errors.append(f"fixture_need_graphs[{index}] must be object")
+                    continue
+                for k in ("fixture_id", "case_id", "required_evidence", "node_ids"):
+                    if k not in block:
+                        errors.append(f"fixture_need_graphs[{index}].{k} required")
     return errors
 
 

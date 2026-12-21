@@ -23,4 +23,11 @@ acg export-discover --db ./acg-demo.db --out /tmp/acg-summary.json
 tracebench acg-discover-import /tmp/acg-summary.json --json-out /tmp/acg-audit.json
 ```
 
-Or: `python eval/build_portfolio_discover_summary.py`. Sketch checked into TraceBench: `examples/acg/summary-sketch.json`.
+Multi-fixture portfolio roll-up (all bench profiles + per-fixture need graphs):
+
+```bash
+acg export-discover --portfolio --db ./acg-portfolio.db --out /tmp/acg-portfolio.json
+python eval/validate_discover_summary.py /tmp/acg-portfolio.json
+```
+
+Or: `python eval/build_portfolio_discover_summary.py` (sketch) / `--portfolio` (all fixtures). Checked-in golden: [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json). TraceBench sketch: `examples/acg/summary-sketch.json`.
