@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.76] — 2026-12-21
+
+Parametrized bench policy temporal HTTP/MCP gates — [RELEASE_v0.3.76.md](docs/RELEASE_v0.3.76.md).
+
 ## [0.3.75] — 2026-12-21
 
 Scale `synthetic-hub-180`; 81-task discover portfolio — [RELEASE_v0.3.75.md](docs/RELEASE_v0.3.75.md).

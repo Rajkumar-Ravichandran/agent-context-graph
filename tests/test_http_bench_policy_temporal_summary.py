@@ -6,22 +6,24 @@ import time
 import urllib.request
 from pathlib import Path
 
+import pytest
+
 from acg.bench import load_manifest
 from acg.http_server import run_http
 from acg.ingest import ingest_jsonl
 from acg.store import GraphStore
 from acg.temporal import temporal_summary_payload
 
+from bench_policy_cases import BENCH_POLICY_CASES
+
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE_ID = "model-governance-ladder"
-POLICY_ID = "decision:model-approval-policy"
 
 
-def _fixture() -> dict:
+def _fixture(fixture_id: str) -> dict:
     for row in load_manifest()["fixtures"]:
-        if row["id"] == FIXTURE_ID:
+        if row["id"] == fixture_id:
             return row
-    raise AssertionError(f"missing manifest fixture {FIXTURE_ID!r}")
+    raise AssertionError(f"missing manifest fixture {fixture_id!r}")
 
 
 def _get(port: int, path: str) -> dict:
@@ -29,25 +31,36 @@ def _get(port: int, path: str) -> dict:
         return json.loads(resp.read().decode())
 
 
-def test_http_v1_temporal_summary_on_bench_policy_matches_payload(tmp_path: Path) -> None:
-    fixture = _fixture()
+@pytest.mark.parametrize(
+    "fixture_id,policy_id,valid_from,before,port",
+    BENCH_POLICY_CASES,
+)
+def test_http_v1_temporal_summary_on_bench_policy_matches_payload(
+    tmp_path: Path,
+    fixture_id: str,
+    policy_id: str,
+    valid_from: str,
+    before: str,
+    port: int,
+) -> None:
+    del valid_from, before
+    fixture = _fixture(fixture_id)
     ns = str(fixture["namespace"])
     path = ROOT / fixture["path"]
-    store = GraphStore(tmp_path / "bench-policy-tsum.db")
+    store = GraphStore(tmp_path / f"bench-policy-tsum-{fixture_id}.db")
     store.init_schema()
     ingest_jsonl(store, path, namespace=ns, strict_edges=True)
 
-    expected = json.loads(json.dumps(temporal_summary_payload(store, ns, POLICY_ID), sort_keys=True))
+    expected = json.loads(json.dumps(temporal_summary_payload(store, ns, policy_id), sort_keys=True))
 
-    port = 18816
     thread = threading.Thread(
         target=run_http,
-        kwargs={"store": store, "host": "127.0.0.1", "port": port, "default_namespace": ns},
+        kwargs={"store": store, "host": "127.0.0.1", "port": port + 2, "default_namespace": ns},
         daemon=True,
     )
     thread.start()
     time.sleep(0.15)
 
-    body = _get(port, f"/v1/temporal-summary?namespace={ns}&id={POLICY_ID}")
+    body = _get(port + 2, f"/v1/temporal-summary?namespace={ns}&id={policy_id}")
     assert body == expected
-    assert POLICY_ID in body["summary"]
+    assert policy_id in body["summary"]
