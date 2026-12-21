@@ -66,6 +66,14 @@ def check_file(path: Path) -> list[str]:
             errors.append(f"{path.name}: tier must be props_embedding")
         if doc.get("embedding_provider") != "props-supplied-v1":
             errors.append(f"{path.name}: embedding_provider must be props-supplied-v1")
+    if path.name == "published_metrics.json":
+        if not isinstance(doc.get("fixtures_hybrid_embedding"), dict):
+            errors.append(f"{path.name}: missing fixtures_hybrid_embedding object")
+        sketch_emb = doc.get("sketch_with_embedding")
+        if not isinstance(sketch_emb, dict):
+            errors.append(f"{path.name}: missing sketch_with_embedding object")
+        elif sketch_emb.get("use_embedding") is not True:
+            errors.append(f"{path.name}: sketch_with_embedding must set use_embedding true")
     return errors
 
 

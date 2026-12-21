@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.22**)
+## Current snapshot (**v0.3.23**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP `/v1/context`) — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **73+** pytest ([CI.md](CI.md)) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **74+** pytest ([CI.md](CI.md)) |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase AY below.
@@ -199,6 +199,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BE | HTTP context fusion test; **v0.3.21** tag |
 | 2026-12-21 | BF | HTTP hybrid_embedding query; **v0.3.22** tag |
 | 2026-12-21 | BG | temporal as-of revision test; props tier in published_metrics checker |
+| 2026-12-21 | BH | default published_metrics hybrid shape gate; **v0.3.23** tag |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -418,6 +419,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase BG — Primitives hardening `[x]`
 
 - [x] `test_as_of_payload_reads_revision_not_current_label`; props tier gates in `check_published_metrics_files`; MCP fusion import test
+
+## Phase BH — Release v0.3.23 `[x]`
+
+- [x] Require `fixtures_hybrid_embedding` + `sketch_with_embedding` on default published metrics; **v0.3.23** tag
 
 ## Phase AY — Continuous improvement `[ongoing]`
 

@@ -2,9 +2,9 @@
 
 ## [Unreleased]
 
-### Added
+## [0.3.23] — 2026-12-21
 
-- Temporal `as-of` revision regression; MCP fusion import test; props tier validation in `check_published_metrics_files`.
+Temporal/primitives gates + stricter default `published_metrics.json` hybrid shape in `check_published_metrics_files` — [RELEASE_v0.3.23.md](docs/RELEASE_v0.3.23.md).
 
 ## [0.3.22] — 2026-12-21
 
