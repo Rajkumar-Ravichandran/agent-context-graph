@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "published_at": "2026-12-21",
+  "min_recall_at_gold": 0.66,
+  "fixtures": {
+    "auth-middleware": {
+      "gold_count": 3,
+      "node_count": 5,
+      "recall_at_gold": 1.0,
+      "task": "payments auth middleware",
+      "use_embedding": false
+    },
+    "decision-chain": {
+      "gold_count": 3,
+      "node_count": 5,
+      "recall_at_gold": 1.0,
+      "task": "rollback oncall api gateway",
+      "use_embedding": false
+    },
+    "multi-tenant": {
+      "gold_count": 3,
+      "node_count": 4,
+      "recall_at_gold": 1.0,
+      "task": "gateway rate limit runbook",
+      "use_embedding": false
+    },
+    "service-mesh": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "checkout latency observability trace",
+      "use_embedding": false
+    }
+  },
+  "sketch_with_embedding": {
+    "gold_count": 3,
+    "node_count": 5,
+    "recall_at_gold": 1.0,
+    "task": "payments auth middleware",
+    "use_embedding": true
+  }
+}

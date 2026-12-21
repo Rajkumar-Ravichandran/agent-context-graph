@@ -137,6 +137,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | I done | Provider registry + namespace isolation test; Phase F–I checklist complete |
 | 2026-12-21 | J | service-mesh bench, baselines.json, TraceBench sketch golden test, KGA row builder |
 | 2026-12-21 | J | Portfolio discover export (4 fixtures, 12 tasks, fixture_need_graphs) |
+| 2026-12-21 | J→K | published_metrics.json gate; PRIMITIVES review checklist; Phase K upstream TraceBench |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -158,7 +159,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] MCP `contextgraph_context(hybrid_embedding=…)` aligned with CLI
 - [x] Embedding provider registry (`acg providers`, `ACG_EMBEDDING_PROVIDER`, BYO via `props-supplied-v1`) — [EMBEDDINGS.md](EMBEDDINGS.md)
 
-## Phase J — Continuous improvement `[ongoing]`
+## Phase J — Continuous improvement `[x]`
 
 - [x] Third bench fixture `multi-tenant` (namespace isolation in one DB)
 - [x] `service-mesh` larger fixture + `data/benchmarks/baselines.json` regression gate
@@ -166,3 +167,11 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] KGA `eval/build_acg_discover_summary.py` + `ACG_DISCOVER_CI.md` builder path
 - [x] Golden TraceBench sketch parity (`fixtures/tracebench/summary-sketch-golden.json`, optional `tracebench` CLI gate)
 - [x] Multi-fixture `export-discover --portfolio` + `data/discover/profiles.json` + golden `examples/discover/summary-portfolio.json`
+- [x] `published_metrics.json` + pytest gate + `eval/refresh_published_metrics.py`
+- [x] Review-grade primitive checklist in [PRIMITIVES.md](PRIMITIVES.md)
+
+## Phase K — Portfolio upstream & scale `[ongoing]`
+
+- [ ] TraceBench `examples/acg/summary-portfolio.json` + extended `acg-discover-import` smoke
+- [ ] Larger graph fixtures (20+ nodes) with published recall in `published_metrics.json`
+- [ ] Optional `build_acg_discover_summary.py --portfolio` in KGA after [#186](https://github.com/Rajkumar-Ravichandran/knowledge-graph-data-agent/pull/186) merges

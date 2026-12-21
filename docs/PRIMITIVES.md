@@ -12,4 +12,12 @@
 
 Temporal ledger: every upsert appends an `events` row (`what_changed`, `when_ts`, `why_text`).
 
-JSONL ingest: set `record_type` to `node` or `edge`. All rows share one `namespace`.
+JSONL ingest: set `record_type` to `node` or `edge`. All rows share one `namespace` (or per-line namespaces when `multi_namespace` ingest is enabled for benchmark fixtures).
+
+## Review-grade checks
+
+- **Validate before ingest:** `acg validate --strict-edges` against `schemas/node_kinds.json` and `edge_rules.json`.
+- **Namespace isolation:** FTS and traverse never return nodes outside the requested namespace (see `tests/test_namespace_isolation.py`).
+- **Explicit fusion:** `acg context` returns per-node `scores` (FTS, graph, optional `embedding`) plus top-level `weights` — no hidden reranker.
+- **Temporal reads:** `as-of` uses revision history, not silent overwrites.
+- **Eval artifacts:** `acg bench`, `export-discover`, and TraceBench `acg-discover-import` share the same gold-path semantics documented in [BENCH.md](BENCH.md) and [TRACE_BENCH.md](TRACE_BENCH.md).

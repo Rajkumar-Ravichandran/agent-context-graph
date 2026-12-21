@@ -1,39 +1,49 @@
 # Local benchmarks
 
-Fixtures are declared in [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) (`min_recall_at_gold`: 0.66).
-
-Reproduce with:
+Fixtures: [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) · frozen recall floors: [`baselines.json`](../data/benchmarks/baselines.json) · published snapshot: [`published_metrics.json`](../data/benchmarks/published_metrics.json) (CI-gated).
 
 ```bash
 acg bench
-pytest tests/test_bench_manifest.py -q
+pytest tests/test_bench_manifest.py tests/test_bench_baselines.py tests/test_published_metrics.py -q
 ```
 
-## `acg-sketch-context-recall` (checked in 2026-12-21)
-
-Fixture: `examples/sketch/nodes.jsonl` · task: `payments auth middleware` · depth: 2
-
-| Mode | recall@gold (3 IDs) | nodes returned |
-|------|---------------------|----------------|
-| FTS + graph | **1.0** | 5 |
-| + hybrid embedding (`acg-hash-v1`) | **1.0** | 5 |
-
-Gold IDs: `function:auth-middleware`, `service:checkout-api`, `team:payments`.
-
-Gate in CI: `pytest` (`test_bench_manifest.py`, `test_bench_baselines.py`) requires recall ≥ `min_recall_at_gold` (0.66) and frozen floors in [`data/benchmarks/baselines.json`](../data/benchmarks/baselines.json).
-
-## `multi-tenant` fixture
-
-One JSONL with `tenant-a` and `tenant-b` rows (`multi_namespace: true` in manifest). Bench queries **tenant-a** only; gold recall must not pull tenant-b nodes.
-
-## `decision-chain` fixture
+Refresh the published snapshot after intentional recall changes:
 
 ```bash
-acg bench   # includes all_fixtures.decision-chain
+python eval/refresh_published_metrics.py
 ```
 
-Task: `rollback oncall api gateway` · namespace: `bench` · gold: decision, doc, entity nodes.
+## Published recall@gold (2026-12-21)
 
-## `service-mesh` fixture
+| Fixture | Gold IDs | recall@gold (FTS+graph) | Nodes returned | Task |
+|---------|----------|-------------------------|----------------|------|
+| `auth-middleware` | 3 | **1.0** | 5 | payments auth middleware |
+| `decision-chain` | 3 | **1.0** | 5 | rollback oncall api gateway |
+| `multi-tenant` | 3 | **1.0** | 4 | gateway rate limit runbook |
+| `service-mesh` | 4 | **1.0** | 6 | checkout latency observability trace |
 
-~12 nodes with distractors (HR, inventory, unrelated traces). Task: `checkout latency observability trace` · **recall@gold = 1.0** (4/4) as of 2026-12-21.
+Sketch hybrid embedding (`acg-hash-v1`): **recall@gold = 1.0** (3/3), 5 nodes — see `acg bench` → `with_embedding`.
+
+**Gate:** `min_recall_at_gold` **0.66** per fixture; `published_metrics.json` must match live `acg bench` in pytest.
+
+## Fixture notes
+
+### `auth-middleware`
+
+Gold: `function:auth-middleware`, `service:checkout-api`, `team:payments`.
+
+### `multi-tenant`
+
+One JSONL with `tenant-a` and `tenant-b` (`multi_namespace: true`). Bench queries **tenant-a** only.
+
+### `decision-chain`
+
+Namespace `bench` — decision / doc / entity chain for rollback and oncall vocabulary.
+
+### `service-mesh`
+
+~12 nodes with HR/inventory distractors; exercises larger graph recall.
+
+## Discover portfolio
+
+Multi-fixture portable summary: [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio` — see [TRACE_BENCH.md](TRACE_BENCH.md).
