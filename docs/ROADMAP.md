@@ -145,6 +145,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | O | Deterministic synthetic bench generator (40-node hub fixture) |
 | 2026-12-21 | P | Scale tier hub-60/100 + 21-task portfolio discover |
 | 2026-12-21 | Q | Discover/manifest parity, scale published metrics, hub docs |
+| 2026-12-21 | R | CI check_discover_portfolio_golden.py drift gate |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -216,6 +217,10 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 - [x] `published_metrics_scale.json` + `refresh_published_metrics.py --include-scale`
 - [x] Hub `EVAL_STACK.md` + `docs/PLAN.md` current-state pointers
 
-## Phase R — Continuous improvement `[ongoing]`
+## Phase R — Discover golden drift gate `[x]`
 
-- [ ] Auto-regenerate `summary-portfolio.json` in CI when `data/discover/profiles.json` changes
+- [x] `eval/check_discover_portfolio_golden.py` in CI (portfolio summary must match generator)
+
+## Phase S — Continuous improvement `[ongoing]`
+
+- [ ] Periodic hub trend scan row when new ACG milestone ships (github-portfolio)
