@@ -21,6 +21,8 @@ def test_synthetic_hub_40_and_60_coexist_in_portfolio_db() -> None:
     assert graphs["synthetic-hub-120"]["case_id"] == "synthetic-hub-120-policy"
     assert "synthetic-hub-140" in graphs
     assert graphs["synthetic-hub-140"]["case_id"] == "synthetic-hub-140-policy"
+    assert "synthetic-hub-160" in graphs
+    assert graphs["synthetic-hub-160"]["case_id"] == "synthetic-hub-160-policy"
 
 
 def test_portfolio_namespace_isolates_synth_graphs() -> None:
@@ -33,18 +35,21 @@ def test_portfolio_namespace_isolates_synth_graphs() -> None:
     n100 = store.get_node("synth-hub-100", "entity:service-hub")
     n120 = store.get_node("synth-hub-120", "entity:service-hub")
     n140 = store.get_node("synth-hub-140", "entity:service-hub")
+    n160 = store.get_node("synth-hub-160", "entity:service-hub")
     assert n40 is not None
     assert n60 is not None
     assert n80 is not None
     assert n100 is not None
     assert n120 is not None
     assert n140 is not None
+    assert n160 is not None
     assert n40["props"].get("seed") == 40
     assert n60["props"].get("seed") == 60
     assert n80["props"].get("seed") == 80
     assert n100["props"].get("seed") == 100
     assert n120["props"].get("seed") == 120
     assert n140["props"].get("seed") == 140
+    assert n160["props"].get("seed") == 160
 
 
 def test_props_supplied_profile_isolated_from_sketch_namespace() -> None:

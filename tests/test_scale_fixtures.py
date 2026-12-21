@@ -19,6 +19,7 @@ def test_scale_tier_excluded_from_default_bench() -> None:
         "synthetic-hub-100",
         "synthetic-hub-120",
         "synthetic-hub-140",
+        "synthetic-hub-160",
     }
     payload = run_all_fixtures_bench(include_scale=False)
     assert "synthetic-hub-60" not in payload["fixtures"]
@@ -27,7 +28,7 @@ def test_scale_tier_excluded_from_default_bench() -> None:
 def test_scale_presets_recall() -> None:
     manifest = load_manifest()
     by_id = {f["id"]: f for f in manifest["fixtures"]}
-    for preset_name in ("hub-60", "hub-80", "hub-100", "hub-120", "hub-140"):
+    for preset_name in ("hub-60", "hub-80", "hub-100", "hub-120", "hub-140", "hub-160"):
         spec = PRESETS[preset_name]
         expected = render_jsonl(generate_rows(spec))
         path = ROOT / by_id[spec.fixture_id]["path"]

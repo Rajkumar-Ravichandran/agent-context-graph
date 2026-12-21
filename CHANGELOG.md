@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.66] — 2026-12-21
+
+Scale `synthetic-hub-160`; 75-task discover portfolio — [RELEASE_v0.3.66.md](docs/RELEASE_v0.3.66.md).
+
 ## [0.3.65] — 2026-12-21
 
 Eighteenth default fixture `model-governance-ladder`; 72-task portfolio — [RELEASE_v0.3.65.md](docs/RELEASE_v0.3.65.md).
