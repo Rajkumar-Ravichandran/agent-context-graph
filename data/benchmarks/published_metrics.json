@@ -111,6 +111,13 @@
       "recall_at_gold": 1.0,
       "task": "oncall service hub runbook policy trace",
       "use_embedding": false
+    },
+    "vendor-review-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "SaaS vendor security review oncall audit trail",
+      "use_embedding": false
     }
   },
   "fixtures_hybrid_embedding": {
@@ -224,6 +231,13 @@
       "node_count": 12,
       "recall_at_gold": 1.0,
       "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "vendor-review-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "SaaS vendor security review oncall audit trail",
       "use_embedding": true
     }
   },

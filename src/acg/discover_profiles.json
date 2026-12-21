@@ -173,6 +173,19 @@
       }
     },
     {
+      "fixture_id": "vendor-review-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "vendor-review-ladder",
+        "start_id": "decision:vendor-approval-policy",
+        "required_evidence": [
+          "trace:vendor-review-audit-2025-12",
+          "doc:vendor-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

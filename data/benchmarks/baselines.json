@@ -17,6 +17,7 @@
     "dr-drill-ladder": 1.0,
     "slo-burn-ladder": 1.0,
     "secrets-rotation-ladder": 1.0,
-    "change-freeze-ladder": 1.0
+    "change-freeze-ladder": 1.0,
+    "vendor-review-ladder": 1.0
   }
 }

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.64] — 2026-12-21
+
+Seventeenth default fixture `vendor-review-ladder`; 69-task discover portfolio — [RELEASE_v0.3.64.md](docs/RELEASE_v0.3.64.md).
+
 ## [0.3.63] — 2026-12-21
 
 Expand policy temporal gate to all decision `need_graph` profiles — [RELEASE_v0.3.63.md](docs/RELEASE_v0.3.63.md).

@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:billing-integration", "kind": "entity", "label": "Billing integration", "props": {"tier": "critical"}, "namespace": "vendor"}
+{"record_type": "node", "id": "entity:internal-chat", "kind": "entity", "label": "Internal chat", "props": {}, "namespace": "vendor"}
+{"record_type": "node", "id": "entity:careers-site", "kind": "entity", "label": "Careers site", "props": {}, "namespace": "vendor"}
+{"record_type": "node", "id": "trace:vendor-review-audit-2025-12", "kind": "trace", "label": "SaaS vendor security review audit December", "props": {"scope": "production"}, "namespace": "vendor"}
+{"record_type": "node", "id": "trace:careers-refresh", "kind": "trace", "label": "careers page refresh trace", "props": {}, "namespace": "vendor"}
+{"record_type": "node", "id": "decision:vendor-approval-policy", "kind": "decision", "label": "Block new SaaS vendors without completed security questionnaire", "props": {"status": "active"}, "namespace": "vendor", "valid_from": "2025-05-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:careers-banner", "kind": "decision", "label": "Show hiring banner on careers site", "props": {"status": "active"}, "namespace": "vendor"}
+{"record_type": "node", "id": "doc:vendor-runbook", "kind": "doc", "label": "Vendor security oncall runbook", "props": {"path": "docs/vendor-review.md"}, "namespace": "vendor"}
+{"record_type": "node", "id": "doc:employer-brand", "kind": "doc", "label": "Employer brand guide", "props": {}, "namespace": "vendor"}
+{"record_type": "node", "id": "memory:vendor-oncall", "kind": "memory", "label": "Vendor security oncall rotation", "props": {}, "namespace": "vendor"}
+{"record_type": "node", "id": "knowledge:procurement-standards", "kind": "knowledge", "label": "Procurement and vendor standards", "props": {}, "namespace": "vendor"}
+{"record_type": "edge", "id": "informed:vendor", "src_id": "decision:vendor-approval-policy", "dst_id": "trace:vendor-review-audit-2025-12", "rel_type": "INFORMED_BY", "namespace": "vendor"}
+{"record_type": "edge", "id": "doc:vendor", "src_id": "doc:vendor-runbook", "dst_id": "decision:vendor-approval-policy", "rel_type": "DOCUMENTS", "namespace": "vendor"}
+{"record_type": "edge", "id": "owns:billing", "src_id": "memory:vendor-oncall", "dst_id": "entity:billing-integration", "rel_type": "OWNS", "namespace": "vendor"}
+{"record_type": "edge", "id": "doc:careers", "src_id": "doc:employer-brand", "dst_id": "decision:careers-banner", "rel_type": "DOCUMENTS", "namespace": "vendor"}
+{"record_type": "edge", "id": "calls:chat", "src_id": "entity:internal-chat", "dst_id": "entity:careers-site", "rel_type": "CALLS", "namespace": "vendor"}

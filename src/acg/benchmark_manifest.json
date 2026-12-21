@@ -184,6 +184,19 @@
       ]
     },
     {
+      "id": "vendor-review-ladder",
+      "path": "examples/benchmark/vendor-review-ladder.jsonl",
+      "namespace": "vendor",
+      "task": "SaaS vendor security review oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:billing-integration",
+        "trace:vendor-review-audit-2025-12",
+        "decision:vendor-approval-policy",
+        "doc:vendor-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

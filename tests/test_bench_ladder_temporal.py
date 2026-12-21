@@ -18,4 +18,4 @@ def test_check_manifest_policy_temporal_py_exits_ok() -> None:
     assert proc.returncode == 0, proc.stderr
     payload = json.loads(proc.stdout)
     assert payload["status"] == "ok"
-    assert payload["policy_fixtures_checked"] >= 19
+    assert payload["policy_fixtures_checked"] >= 20
