@@ -136,6 +136,9 @@ def check_file(
                         f"{path.name}: fixtures_hybrid_embedding[{fixture_id!r}] "
                         "must set use_embedding true"
                     )
+    if path.name == "published_metrics_scale.json":
+        if doc.get("tier") != "scale":
+            errors.append(f"{path.name}: tier must be scale")
     if path.name == "published_metrics_props.json":
         if doc.get("tier") != "props_embedding":
             errors.append(f"{path.name}: tier must be props_embedding")
@@ -149,6 +152,24 @@ def check_file(
             errors.append(f"{path.name}: missing sketch_with_embedding object")
         elif sketch_emb.get("use_embedding") is not True:
             errors.append(f"{path.name}: sketch_with_embedding must set use_embedding true")
+        elif manifest_by_id:
+            sketch_fixture = manifest_by_id.get("auth-middleware")
+            if sketch_fixture:
+                exp_task = sketch_fixture.get("task")
+                if exp_task and sketch_emb.get("task") != exp_task:
+                    errors.append(
+                        f"{path.name}: sketch_with_embedding task "
+                        f"{sketch_emb.get('task')!r} != manifest {exp_task!r}"
+                    )
+                gold_ids = sketch_fixture.get("gold_ids")
+                if (
+                    isinstance(gold_ids, list)
+                    and sketch_emb.get("gold_count") != len(gold_ids)
+                ):
+                    errors.append(
+                        f"{path.name}: sketch_with_embedding gold_count "
+                        f"{sketch_emb.get('gold_count')!r} != len(gold_ids)={len(gold_ids)}"
+                    )
     tier_key = TIER_BY_FILENAME.get(path.name)
     if (
         tier_key

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `check_published_metrics_files` — `tier: scale` on scale snapshot; `sketch_with_embedding` aligned to `auth-middleware` manifest row.
+
 ## [0.3.25] — 2026-12-21
 
 Published metrics manifest parity (gold_count, min_recall); `ci_smoke` checker; refresh script self-validates — [RELEASE_v0.3.25.md](docs/RELEASE_v0.3.25.md).

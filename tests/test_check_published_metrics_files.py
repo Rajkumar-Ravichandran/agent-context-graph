@@ -58,6 +58,30 @@ def test_published_metrics_checker_validates_props_tier(tmp_path: Path) -> None:
     assert "props_embedding" in proc.stderr
 
 
+def test_published_metrics_checker_validates_scale_tier(tmp_path: Path) -> None:
+    doc = {
+        "schema_version": 1,
+        "min_recall_at_gold": 0.66,
+        "tier": "default",
+        "fixtures": {
+            "synthetic-hub-60": {"recall_at_gold": 1.0, "task": "x"},
+        },
+        "fixtures_hybrid_embedding": {
+            "synthetic-hub-60": {"recall_at_gold": 1.0, "task": "x", "use_embedding": True},
+        },
+    }
+    path = tmp_path / "published_metrics_scale.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "eval" / "check_published_metrics_files.py"), str(path)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 1
+    assert "tier must be scale" in proc.stderr
+
+
 def test_published_metrics_checker_requires_default_hybrid_block(tmp_path: Path) -> None:
     doc = {
         "schema_version": 2,

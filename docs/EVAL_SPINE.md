@@ -11,7 +11,7 @@ One-page map of **eval-gated** artifacts and gates. Apache-2.0 · local-first ·
 | [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) | `props_embedding` tier (`bench-props` job) |
 | `acg bench` → [`eval/check_bench_report.py`](../eval/check_bench_report.py) | CI + `ci_smoke.sh` |
 | [`eval/refresh_published_metrics.py`](../eval/refresh_published_metrics.py) | Maintainer refresh; re-runs `check_published_metrics_files` on written paths |
-| [`eval/check_published_metrics_files.py`](../eval/check_published_metrics_files.py) | CI + `eval_spine_checks.sh` — hybrid parity; manifest tier fixture ids; props tier metadata |
+| [`eval/check_published_metrics_files.py`](../eval/check_published_metrics_files.py) | CI + `eval_spine_checks.sh` — hybrid parity; manifest ids/tasks/gold; scale + props tier metadata |
 | [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py) | Compare bench JSON across releases |
 
 Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
