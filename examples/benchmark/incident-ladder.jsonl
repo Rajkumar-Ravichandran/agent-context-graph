@@ -1,0 +1,30 @@
+{"record_type": "node", "id": "entity:fraud-scorer", "kind": "entity", "label": "fraud scoring service", "props": {"lang": "python"}, "namespace": "platform"}
+{"record_type": "node", "id": "entity:payments-ledger", "kind": "entity", "label": "payments ledger API", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "entity:notification-hub", "kind": "entity", "label": "notification hub", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "entity:analytics-batch", "kind": "entity", "label": "analytics batch jobs", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "entity:crm-sync", "kind": "entity", "label": "CRM sync worker", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "entity:mobile-api", "kind": "entity", "label": "mobile client API", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "trace:fraud-pipeline-2025-12", "kind": "trace", "label": "fraud pipeline trace December", "props": {"alerts": 2}, "namespace": "platform"}
+{"record_type": "node", "id": "trace:crm-nightly", "kind": "trace", "label": "CRM nightly ETL trace", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "trace:mobile-crash-spike", "kind": "trace", "label": "mobile crash spike trace", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "decision:fraud-threshold", "kind": "decision", "label": "Block transactions above fraud score 0.92", "props": {"status": "active"}, "namespace": "platform", "valid_from": "2025-08-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:mobile-force-update", "kind": "decision", "label": "Force mobile update below v4", "props": {"status": "active"}, "namespace": "platform"}
+{"record_type": "node", "id": "doc:fraud-oncall-runbook", "kind": "doc", "label": "fraud detection oncall runbook", "props": {"path": "runbooks/fraud.md"}, "namespace": "platform"}
+{"record_type": "node", "id": "doc:crm-playbook", "kind": "doc", "label": "CRM outage playbook", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "doc:mobile-status", "kind": "doc", "label": "mobile status page copy", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "memory:risk-oncall", "kind": "memory", "label": "risk team oncall rotation", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "memory:mobile-oncall", "kind": "memory", "label": "mobile oncall rotation", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "knowledge:fraud-policy", "kind": "knowledge", "label": "fraud escalation policy", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "knowledge:data-retention", "kind": "knowledge", "label": "data retention standard", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "entity:search-indexer", "kind": "entity", "label": "search indexer", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "entity:email-relay", "kind": "entity", "label": "email relay service", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "relationship:fraud-ledger", "kind": "relationship", "label": "fraud scorer reads ledger", "props": {}, "namespace": "platform"}
+{"record_type": "node", "id": "relationship:notify-payments", "kind": "relationship", "label": "notifications for payments", "props": {}, "namespace": "platform"}
+{"record_type": "edge", "id": "calls:fraud-ledger", "src_id": "entity:fraud-scorer", "dst_id": "entity:payments-ledger", "rel_type": "CALLS", "namespace": "platform"}
+{"record_type": "edge", "id": "calls:ledger-notify", "src_id": "entity:payments-ledger", "dst_id": "entity:notification-hub", "rel_type": "CALLS", "namespace": "platform"}
+{"record_type": "edge", "id": "informed:fraud-trace", "src_id": "decision:fraud-threshold", "dst_id": "trace:fraud-pipeline-2025-12", "rel_type": "INFORMED_BY", "namespace": "platform"}
+{"record_type": "edge", "id": "doc:fraud-decision", "src_id": "doc:fraud-oncall-runbook", "dst_id": "decision:fraud-threshold", "rel_type": "DOCUMENTS", "namespace": "platform"}
+{"record_type": "edge", "id": "owns:fraud", "src_id": "memory:risk-oncall", "dst_id": "entity:fraud-scorer", "rel_type": "OWNS", "namespace": "platform"}
+{"record_type": "edge", "id": "calls:analytics-crm", "src_id": "entity:analytics-batch", "dst_id": "entity:crm-sync", "rel_type": "CALLS", "namespace": "platform"}
+{"record_type": "edge", "id": "doc:mobile-decision", "src_id": "doc:mobile-status", "dst_id": "decision:mobile-force-update", "rel_type": "DOCUMENTS", "namespace": "platform"}
+{"record_type": "edge", "id": "calls:mobile-search", "src_id": "entity:mobile-api", "dst_id": "entity:search-indexer", "rel_type": "CALLS", "namespace": "platform"}

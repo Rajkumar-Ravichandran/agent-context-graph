@@ -21,6 +21,7 @@ python eval/refresh_published_metrics.py
 | `decision-chain` | 3 | **1.0** | 5 | rollback oncall api gateway |
 | `multi-tenant` | 3 | **1.0** | 4 | gateway rate limit runbook |
 | `service-mesh` | 4 | **1.0** | 6 | checkout latency observability trace |
+| `incident-ladder` | 4 | **1.0** | 10 | fraud detection oncall pipeline |
 
 Sketch hybrid embedding (`acg-hash-v1`): **recall@gold = 1.0** (3/3), 5 nodes — see `acg bench` → `with_embedding`.
 
@@ -43,6 +44,10 @@ Namespace `bench` — decision / doc / entity chain for rollback and oncall voca
 ### `service-mesh`
 
 ~12 nodes with HR/inventory distractors; exercises larger graph recall.
+
+### `incident-ladder`
+
+22 nodes (fraud/payments/mobile distractors); exercises recall on a denser platform graph.
 
 ## Discover portfolio
 

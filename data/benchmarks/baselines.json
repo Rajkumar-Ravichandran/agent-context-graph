@@ -5,6 +5,7 @@
     "auth-middleware": 1.0,
     "decision-chain": 1.0,
     "multi-tenant": 1.0,
-    "service-mesh": 1.0
+    "service-mesh": 1.0,
+    "incident-ladder": 1.0
   }
 }

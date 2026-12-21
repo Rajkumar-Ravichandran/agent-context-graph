@@ -138,6 +138,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | J | service-mesh bench, baselines.json, TraceBench sketch golden test, KGA row builder |
 | 2026-12-21 | J | Portfolio discover export (4 fixtures, 12 tasks, fixture_need_graphs) |
 | 2026-12-21 | J→K | published_metrics.json gate; PRIMITIVES review checklist; Phase K upstream TraceBench |
+| 2026-12-21 | K | TraceBench #152 + KGA #186 merged; incident-ladder 22-node bench |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -172,6 +173,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 ## Phase K — Portfolio upstream & scale `[ongoing]`
 
-- [~] TraceBench `examples/acg/summary-portfolio.json` ([#152](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/152))
-- [ ] Larger graph fixtures (20+ nodes) with published recall in `published_metrics.json`
-- [ ] Optional `build_acg_discover_summary.py --portfolio` in KGA after [#186](https://github.com/Rajkumar-Ravichandran/knowledge-graph-data-agent/pull/186) merges
+- [x] TraceBench `examples/acg/summary-portfolio.json` ([#152](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/152) merged)
+- [x] `incident-ladder` fixture (22 nodes) in manifest + `published_metrics.json`
+- [x] KGA `build_acg_discover_summary.py --portfolio` (post-#186 on KGA main)
+
+- [ ] Fifth discover profile + regenerated `summary-portfolio.json` when bench set grows again

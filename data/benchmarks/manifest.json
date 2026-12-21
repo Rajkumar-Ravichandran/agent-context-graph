@@ -51,6 +51,19 @@
         "decision:checkout-slo",
         "doc:checkout-observability"
       ]
+    },
+    {
+      "id": "incident-ladder",
+      "path": "examples/benchmark/incident-ladder.jsonl",
+      "namespace": "platform",
+      "task": "fraud detection oncall pipeline",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:fraud-scorer",
+        "trace:fraud-pipeline-2025-12",
+        "decision:fraud-threshold",
+        "doc:fraud-oncall-runbook"
+      ]
     }
   ]
 }
