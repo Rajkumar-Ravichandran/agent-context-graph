@@ -51,3 +51,20 @@ jobs:
         with:
           name: acg-bench-scale-report
           path: bench-scale-report.json
+
+  bench-props:
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: acg bench --include-props-embedding | tee bench-props-report.json
+      - run: python eval/check_bench_report.py bench-props-report.json --include-props-embedding
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acg-bench-props-report
+          path: bench-props-report.json

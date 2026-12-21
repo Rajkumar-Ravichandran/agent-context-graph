@@ -15,9 +15,10 @@ Refresh the published snapshot after intentional recall changes:
 ```bash
 python eval/refresh_published_metrics.py
 python eval/refresh_published_metrics.py --include-scale   # scale tier only
+python eval/refresh_published_metrics.py --include-props-embedding
 ```
 
-Scale tier snapshot: [`published_metrics_scale.json`](../data/benchmarks/published_metrics_scale.json).
+Scale tier snapshot: [`published_metrics_scale.json`](../data/benchmarks/published_metrics_scale.json). Props embedding tier: [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) (`acg bench --include-props-embedding`).
 
 ## Published recall@gold (2026-12-21)
 
@@ -35,7 +36,7 @@ Scale tier snapshot: [`published_metrics_scale.json`](../data/benchmarks/publish
 
 **Hybrid embedding (`acg-hash-v1`):** `acg bench` emits `all_fixtures_hybrid_embedding`; every fixture has matching rows in `fixtures_hybrid_embedding` inside [`published_metrics.json`](../data/benchmarks/published_metrics.json) (schema v2); all **1.0** as of 2026-12-21. Sketch column: `with_embedding`.
 
-**Gates:** `min_recall_at_gold` **0.66** per fixture; pytest + CI [`eval/check_bench_report.py`](../eval/check_bench_report.py) pin live bench JSON to `published_metrics` (default **14** recall rows). Scale tier: `published_metrics_scale.json` via `acg bench --include-scale` and the `bench-scale` workflow job. Cross-tag diff: [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py).
+**Gates:** `min_recall_at_gold` **0.66** per fixture; pytest + CI [`eval/check_bench_report.py`](../eval/check_bench_report.py) pin live bench JSON to `published_metrics` (default **14** recall rows). Scale tier: `published_metrics_scale.json` via `acg bench --include-scale` and the `bench-scale` workflow job. Props tier: `published_metrics_props.json` (+ **2** recall rows for `auth-middleware-props-supplied`) via `bench-props`. Cross-tag diff: [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py).
 
 ## Fixture notes
 

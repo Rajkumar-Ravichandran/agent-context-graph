@@ -13,10 +13,20 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from acg.bench import (  # noqa: E402
+    iter_manifest_fixtures,
+    load_manifest,
     run_all_fixtures_bench,
     run_all_fixtures_embedding_bench,
     run_sketch_bench,
 )
+
+
+def _props_fixture_ids(manifest: dict) -> set[str]:
+    return {
+        f["id"]
+        for f in iter_manifest_fixtures(manifest, include_props_embedding=True)
+        if f.get("tier") == "props_embedding"
+    }
 
 
 def _slim(row: dict) -> dict:
@@ -40,7 +50,13 @@ def main() -> int:
         action="store_true",
         help="also refresh data/benchmarks/published_metrics_scale.json",
     )
+    parser.add_argument(
+        "--include-props-embedding",
+        action="store_true",
+        help="also refresh data/benchmarks/published_metrics_props.json",
+    )
     args = parser.parse_args()
+    manifest = load_manifest()
 
     all_fixtures = run_all_fixtures_bench(include_scale=False)
     all_emb = run_all_fixtures_embedding_bench(include_scale=False)
@@ -82,6 +98,29 @@ def main() -> int:
         scale_out = ROOT / "data" / "benchmarks" / "published_metrics_scale.json"
         _write_payload(scale_out, scale_payload)
         written.append(str(scale_out))
+
+    if args.include_props_embedding:
+        props_ids = _props_fixture_ids(manifest)
+        props_ft = run_all_fixtures_bench(include_props_embedding=True)
+        props_emb = run_all_fixtures_embedding_bench(include_props_embedding=True)
+        props_payload = {
+            "schema_version": 1,
+            "published_at": date.today().isoformat(),
+            "min_recall_at_gold": props_ft["min_recall_at_gold"],
+            "tier": "props_embedding",
+            "embedding_provider": "props-supplied-v1",
+            "fixtures": {
+                fid: _slim(m) for fid, m in props_ft["fixtures"].items() if fid in props_ids
+            },
+            "fixtures_hybrid_embedding": {
+                fid: _slim(m)
+                for fid, m in props_emb["fixtures"].items()
+                if fid in props_ids
+            },
+        }
+        props_out = ROOT / "data" / "benchmarks" / "published_metrics_props.json"
+        _write_payload(props_out, props_payload)
+        written.append(str(props_out))
 
     print(json.dumps({"status": "ok", "written": written}, sort_keys=True))
     return 0

@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 METRICS = ROOT / "data" / "benchmarks" / "published_metrics.json"
 METRICS_SCALE = ROOT / "data" / "benchmarks" / "published_metrics_scale.json"
+METRICS_PROPS = ROOT / "data" / "benchmarks" / "published_metrics_props.json"
 
 
 def _load(path: Path) -> dict:
@@ -42,6 +43,7 @@ def check(
     published: dict,
     *,
     scale_published: dict | None = None,
+    props_published: dict | None = None,
     fts_only: bool = False,
 ) -> list[str]:
     errors: list[str] = []
@@ -88,6 +90,22 @@ def check(
                     label="scale-hybrid:",
                 )
             )
+    if props_published:
+        errors.extend(
+            _check_fixture_recalls(
+                block,
+                props_published.get("fixtures", {}),
+                label="props:",
+            )
+        )
+        if not fts_only and isinstance(hybrid_block, dict):
+            errors.extend(
+                _check_fixture_recalls(
+                    hybrid_block,
+                    props_published.get("fixtures_hybrid_embedding", {}),
+                    label="props-hybrid:",
+                )
+            )
     sketch_emb = report.get("with_embedding")
     pub_emb = published.get("sketch_with_embedding")
     if not fts_only and isinstance(sketch_emb, dict) and isinstance(pub_emb, dict):
@@ -109,6 +127,11 @@ def main() -> int:
         action="store_true",
         help="only check FTS recalls (reports from acg bench --fts-only)",
     )
+    parser.add_argument(
+        "--include-props-embedding",
+        action="store_true",
+        help="also compare props_embedding tier to published_metrics_props.json",
+    )
     args = parser.parse_args()
     if not METRICS.is_file():
         print(json.dumps({"status": "error", "error": "missing published_metrics.json"}), file=sys.stderr)
@@ -127,10 +150,20 @@ def main() -> int:
             )
             return 2
         scale_published = _load(METRICS_SCALE)
+    props_published = None
+    if args.include_props_embedding:
+        if not METRICS_PROPS.is_file():
+            print(
+                json.dumps({"status": "error", "error": "missing published_metrics_props.json"}),
+                file=sys.stderr,
+            )
+            return 2
+        props_published = _load(METRICS_PROPS)
     errors = check(
         report,
         published,
         scale_published=scale_published,
+        props_published=props_published,
         fts_only=args.fts_only,
     )
     if errors:
@@ -142,6 +175,10 @@ def main() -> int:
     if scale_published:
         checked += len(scale_published.get("fixtures", {}))
         checked += len(scale_published.get("fixtures_hybrid_embedding", {}))
+    if props_published:
+        checked += len(props_published.get("fixtures", {}))
+        if not args.fts_only:
+            checked += len(props_published.get("fixtures_hybrid_embedding", {}))
     print(json.dumps({"status": "ok", "fixtures_checked": checked}))
     return 0
 

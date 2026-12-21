@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.19] — 2026-12-21
+
+`published_metrics_props.json` + `check_bench_report.py --include-props-embedding`; CI job `bench-props`; `refresh_published_metrics.py --include-props-embedding`.
+
 ## [0.3.18] — 2026-12-21
 
 Optional **`props-supplied-v1`** bench tier: `auth-middleware-props-supplied` fixture; `acg bench --include-props-embedding`; `scripts/emit_props_supplied_sketch_fixture.py`.
