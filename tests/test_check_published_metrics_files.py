@@ -31,3 +31,28 @@ def test_check_published_metrics_files_detects_bad_json(tmp_path: Path) -> None:
         text=True,
     )
     assert proc.returncode == 1
+
+
+def test_published_metrics_checker_validates_props_tier(tmp_path: Path) -> None:
+    doc = {
+        "schema_version": 1,
+        "min_recall_at_gold": 0.66,
+        "tier": "wrong",
+        "embedding_provider": "props-supplied-v1",
+        "fixtures": {
+            "x": {"recall_at_gold": 1.0},
+        },
+        "fixtures_hybrid_embedding": {
+            "x": {"recall_at_gold": 1.0, "use_embedding": True},
+        },
+    }
+    path = tmp_path / "published_metrics_props.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "eval" / "check_published_metrics_files.py"), str(path)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 1
+    assert "props_embedding" in proc.stderr

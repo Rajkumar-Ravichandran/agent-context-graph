@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Temporal `as-of` revision regression; MCP fusion import test; props tier validation in `check_published_metrics_files`.
+
 ## [0.3.22] — 2026-12-21
 
 HTTP `hybrid_embedding` query flag on `/v1/context`; OpenAPI + tests — [RELEASE_v0.3.22.md](docs/RELEASE_v0.3.22.md).

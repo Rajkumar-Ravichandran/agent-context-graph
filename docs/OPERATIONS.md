@@ -41,6 +41,7 @@ Optional bearer auth (all routes except `/health`):
 export ACG_READ_TOKEN=your-token
 acg serve --db ./acg.db --namespace demo
 # curl -H "Authorization: Bearer your-token" 'http://127.0.0.1:8791/v1/search?q=auth&namespace=demo'
+# curl 'http://127.0.0.1:8791/v1/context?namespace=demo&task=payments+auth&hybrid_embedding=true'
 ```
 
 ## Docker

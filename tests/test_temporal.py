@@ -4,6 +4,7 @@ from pathlib import Path
 
 from acg.ingest import ingest_jsonl
 from acg.store import GraphStore
+from acg.temporal import as_of_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 SKETCH = ROOT / "examples" / "sketch" / "nodes.jsonl"
@@ -52,3 +53,27 @@ def test_revision_on_update(tmp_path: Path) -> None:
     assert revs[0]["label"] == "v1"
     events = store.list_events("demo", "memory:test")
     assert any(e.get("detail") for e in events)
+
+
+def test_as_of_payload_reads_revision_not_current_label(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "rev.db")
+    store.init_schema()
+    store.upsert_node({
+        "id": "memory:rev",
+        "namespace": "demo",
+        "kind": "memory",
+        "label": "before",
+        "props": {"v": 1},
+    })
+    store.upsert_node({
+        "id": "memory:rev",
+        "namespace": "demo",
+        "kind": "memory",
+        "label": "after",
+        "props": {"v": 2},
+    })
+    rev_ts = store.list_revisions("demo", "memory:rev")[0]["revision_ts"]
+    assert store.get_node("demo", "memory:rev")["label"] == "after"
+    payload = as_of_payload(store, "demo", "memory:rev", rev_ts)
+    assert payload["node"] is not None
+    assert payload["node"]["label"] == "before"

@@ -61,6 +61,11 @@ def check_file(path: Path) -> list[str]:
                         f"{path.name}: fixtures_hybrid_embedding[{fixture_id!r}] "
                         "must set use_embedding true"
                     )
+    if path.name == "published_metrics_props.json":
+        if doc.get("tier") != "props_embedding":
+            errors.append(f"{path.name}: tier must be props_embedding")
+        if doc.get("embedding_provider") != "props-supplied-v1":
+            errors.append(f"{path.name}: embedding_provider must be props-supplied-v1")
     return errors
 
 
