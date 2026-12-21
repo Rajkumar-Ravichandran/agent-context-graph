@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `check_published_metrics_files` — `gold_count` and `min_recall_at_gold` vs manifest; `ci_smoke.sh` runs the checker.
+
 ## [0.3.24] — 2026-12-21
 
 Published metrics fixture ids + task strings aligned with bench manifest; PRIMITIVES doc parity test — [RELEASE_v0.3.24.md](docs/RELEASE_v0.3.24.md).

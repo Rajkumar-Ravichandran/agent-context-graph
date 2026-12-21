@@ -24,7 +24,7 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 
 ```bash
 pip install -e ".[dev]"
-`./scripts/ci_smoke.sh` (default + props bench gates)
+`./scripts/ci_smoke.sh` (published_metrics sanity + default + props bench gates)
 ./scripts/tag_release_checklist.sh   # after cutting a v* tag
 ```
 

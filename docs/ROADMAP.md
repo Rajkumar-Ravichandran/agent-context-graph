@@ -202,6 +202,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BH | default published_metrics hybrid shape gate; **v0.3.23** tag |
 | 2026-12-21 | BI | published_metrics fixture ids ↔ bench manifest tiers |
 | 2026-12-21 | BJ | manifest task string parity; **v0.3.24** tag |
+| 2026-12-21 | BK | gold_count + min_recall manifest parity; ci_smoke published_metrics gate |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -433,6 +434,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase BJ — Release v0.3.24 `[x]`
 
 - [x] Published metrics `task` strings ↔ manifest; **v0.3.24** tag
+
+## Phase BK — Published metrics depth `[x]`
+
+- [x] `gold_count` ↔ `len(gold_ids)`; `min_recall_at_gold` ↔ manifest; `ci_smoke.sh` runs `check_published_metrics_files`
 
 ## Phase AY — Continuous improvement `[ongoing]`
 

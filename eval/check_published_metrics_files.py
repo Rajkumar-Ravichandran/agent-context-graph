@@ -77,6 +77,14 @@ def _check_tasks(
                 f"{path.name}: {label}[{fixture_id!r}] task "
                 f"{row.get('task')!r} != manifest {exp_task!r}"
             )
+        gold_ids = manifest_row.get("gold_ids")
+        if isinstance(gold_ids, list) and "gold_count" in row:
+            expected_gold = len(gold_ids)
+            if row.get("gold_count") != expected_gold:
+                errors.append(
+                    f"{path.name}: {label}[{fixture_id!r}] gold_count "
+                    f"{row.get('gold_count')!r} != manifest len(gold_ids)={expected_gold}"
+                )
 
 
 def check_file(
@@ -164,6 +172,15 @@ def check_file(
             manifest_by_id,
             label="fixtures_hybrid_embedding",
         )
+    if path.name in TIER_BY_FILENAME and MANIFEST.is_file():
+        manifest_min = json.loads(MANIFEST.read_text(encoding="utf-8")).get(
+            "min_recall_at_gold"
+        )
+        doc_min = doc.get("min_recall_at_gold")
+        if manifest_min is not None and doc_min != manifest_min:
+            errors.append(
+                f"{path.name}: min_recall_at_gold {doc_min!r} != manifest {manifest_min!r}"
+            )
     return errors
 
 
