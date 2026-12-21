@@ -34,3 +34,20 @@ jobs:
           acg export-discover --portfolio --db /tmp/acg-portfolio.db --out /tmp/acg-portfolio.json
           python eval/validate_discover_summary.py /tmp/acg-portfolio.json
           python eval/check_discover_portfolio_golden.py
+
+  bench-scale:
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: acg bench --include-scale | tee bench-scale-report.json
+      - run: python eval/check_bench_report.py bench-scale-report.json --include-scale
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acg-bench-scale-report
+          path: bench-scale-report.json

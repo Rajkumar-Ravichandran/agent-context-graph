@@ -10,19 +10,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 METRICS = ROOT / "data" / "benchmarks" / "published_metrics.json"
+METRICS_SCALE = ROOT / "data" / "benchmarks" / "published_metrics_scale.json"
 
 
 def _load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def check(report: dict, published: dict) -> list[str]:
+def _check_fixture_recalls(
+    block: dict,
+    expected: dict,
+    *,
+    label: str,
+) -> list[str]:
     errors: list[str] = []
-    block = report.get("all_fixtures", {}).get("fixtures")
-    if not isinstance(block, dict):
-        errors.append("report missing all_fixtures.fixtures object")
-        return errors
-    expected = published.get("fixtures", {})
     for fixture_id, exp in expected.items():
         if fixture_id not in block:
             errors.append(f"report missing fixture {fixture_id!r}")
@@ -30,8 +31,29 @@ def check(report: dict, published: dict) -> list[str]:
         live = block[fixture_id]
         if live.get("recall_at_gold") != exp.get("recall_at_gold"):
             errors.append(
-                f"{fixture_id}: recall {live.get('recall_at_gold')} != published {exp.get('recall_at_gold')}"
+                f"{label}{fixture_id}: recall {live.get('recall_at_gold')} "
+                f"!= published {exp.get('recall_at_gold')}"
             )
+    return errors
+
+
+def check(report: dict, published: dict, *, scale_published: dict | None = None) -> list[str]:
+    errors: list[str] = []
+    block = report.get("all_fixtures", {}).get("fixtures")
+    if not isinstance(block, dict):
+        errors.append("report missing all_fixtures.fixtures object")
+        return errors
+    errors.extend(
+        _check_fixture_recalls(block, published.get("fixtures", {}), label="")
+    )
+    if scale_published:
+        errors.extend(
+            _check_fixture_recalls(
+                block,
+                scale_published.get("fixtures", {}),
+                label="scale:",
+            )
+        )
     sketch_emb = report.get("with_embedding")
     pub_emb = published.get("sketch_with_embedding")
     if isinstance(sketch_emb, dict) and isinstance(pub_emb, dict):
@@ -43,6 +65,11 @@ def check(report: dict, published: dict) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path, help="acg bench JSON output")
+    parser.add_argument(
+        "--include-scale",
+        action="store_true",
+        help="also compare scale-tier fixtures to published_metrics_scale.json",
+    )
     args = parser.parse_args()
     if not METRICS.is_file():
         print(json.dumps({"status": "error", "error": "missing published_metrics.json"}), file=sys.stderr)
@@ -52,11 +79,23 @@ def main() -> int:
         return 2
     report = _load(args.report)
     published = _load(METRICS)
-    errors = check(report, published)
+    scale_published = None
+    if args.include_scale:
+        if not METRICS_SCALE.is_file():
+            print(
+                json.dumps({"status": "error", "error": "missing published_metrics_scale.json"}),
+                file=sys.stderr,
+            )
+            return 2
+        scale_published = _load(METRICS_SCALE)
+    errors = check(report, published, scale_published=scale_published)
     if errors:
         print(json.dumps({"status": "error", "errors": errors}, indent=2), file=sys.stderr)
         return 1
-    print(json.dumps({"status": "ok", "fixtures_checked": len(published.get("fixtures", {}))}))
+    checked = len(published.get("fixtures", {}))
+    if scale_published:
+        checked += len(scale_published.get("fixtures", {}))
+    print(json.dumps({"status": "ok", "fixtures_checked": checked}))
     return 0
 
 

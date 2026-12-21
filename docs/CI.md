@@ -11,6 +11,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on `main`, p
 | `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |
 | `acg bench` | Default-tier recall gates; artifact `bench-ci-report.json` uploaded |
 | `eval/check_bench_report.py` | CI bench JSON recall must match `published_metrics.json` |
+| Job `bench-scale` (main/tags) | `acg bench --include-scale` vs `published_metrics_scale.json` |
 | `export-discover` + `validate_discover_summary.py` | Sketch portable summary |
 | `export-discover --portfolio` + validators | 21-task portfolio summary |
 | `python eval/check_discover_portfolio_golden.py` | Checked-in golden matches live generator |
