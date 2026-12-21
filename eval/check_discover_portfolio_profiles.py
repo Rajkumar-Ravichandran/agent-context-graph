@@ -20,12 +20,22 @@ METRICS_PROPS = ROOT / "data" / "benchmarks" / "published_metrics_props.json"
 TASKS_PER_PROFILE = 3  # fts + embedding + need_graph
 
 
+def _published_doc(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def _published_fixture_ids(path: Path) -> set[str]:
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    fixtures = doc.get("fixtures")
+    fixtures = _published_doc(path).get("fixtures")
     if not isinstance(fixtures, dict):
         raise ValueError(f"{path}: fixtures must be object")
     return set(fixtures)
+
+
+def _published_hybrid_ids(path: Path) -> set[str]:
+    hybrids = _published_doc(path).get("fixtures_hybrid_embedding")
+    if not isinstance(hybrids, dict):
+        raise ValueError(f"{path}: fixtures_hybrid_embedding must be object")
+    return set(hybrids)
 
 
 def main() -> int:
@@ -50,6 +60,9 @@ def main() -> int:
     published_default = _published_fixture_ids(METRICS)
     published_scale = _published_fixture_ids(METRICS_SCALE)
     published_props = _published_fixture_ids(METRICS_PROPS)
+    hybrid_default = _published_hybrid_ids(METRICS)
+    hybrid_scale = _published_hybrid_ids(METRICS_SCALE)
+    hybrid_props = _published_hybrid_ids(METRICS_PROPS)
     errors: list[str] = []
     seen_portfolio_ns: dict[str, str] = {}
 
@@ -110,15 +123,27 @@ def main() -> int:
 
     for profile in profiles:
         fid = profile["fixture_id"]
+        fixture = fixture_for_profile(manifest, fid)
         if fid in scale_ids:
             if fid not in published_scale:
                 errors.append(f"scale profile {fid!r} missing from published_metrics_scale.json")
+            if fid not in hybrid_scale:
+                errors.append(f"scale profile {fid!r} missing from published_metrics_scale hybrids")
         elif fid in props_ids:
             if fid not in published_props:
                 errors.append(f"props profile {fid!r} missing from published_metrics_props.json")
+            if fid not in hybrid_props:
+                errors.append(f"props profile {fid!r} missing from published_metrics_props hybrids")
+            provider = fixture.get("embedding_provider")
+            if provider != "props-supplied-v1":
+                errors.append(
+                    f"props profile {fid!r} manifest embedding_provider must be props-supplied-v1"
+                )
         elif fid in default_ids:
             if fid not in published_default:
                 errors.append(f"default profile {fid!r} missing from published_metrics.json")
+            if fid not in hybrid_default:
+                errors.append(f"default profile {fid!r} missing from published_metrics hybrids")
         else:
             errors.append(f"profile {fid!r} fixture id not in manifest default/scale/props tiers")
 

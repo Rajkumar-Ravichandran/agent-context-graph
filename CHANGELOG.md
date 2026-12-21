@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.32] — 2026-12-21
+
+Discover profiles gated on hybrid published_metrics tiers + props embedding_provider — [RELEASE_v0.3.32.md](docs/RELEASE_v0.3.32.md).
+
 ## [0.3.31] — 2026-12-21
 
 CLI/HTTP fusion parity tests; discover profiles linked to published_metrics tiers — [RELEASE_v0.3.31.md](docs/RELEASE_v0.3.31.md).

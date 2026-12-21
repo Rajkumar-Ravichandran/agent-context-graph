@@ -1,0 +1,15 @@
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+QUERY = ROOT / "docs" / "QUERY.md"
+
+
+def test_query_md_documents_hybrid_surfaces() -> None:
+    text = QUERY.read_text(encoding="utf-8")
+    assert "--hybrid-embedding" in text
+    assert "hybrid_embedding=true" in text
+    assert "contextgraph_context" in text
+    assert re.search(r"combined\s*=", text)
