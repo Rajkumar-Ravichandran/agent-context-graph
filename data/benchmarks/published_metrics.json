@@ -7,6 +7,13 @@
       "task": "privileged access review oncall audit trail",
       "use_embedding": false
     },
+    "api-deprecation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "public API sunset deprecation oncall audit trail",
+      "use_embedding": false
+    },
     "auth-middleware": {
       "gold_count": 3,
       "node_count": 5,
@@ -133,6 +140,13 @@
       "node_count": 8,
       "recall_at_gold": 1.0,
       "task": "privileged access review oncall audit trail",
+      "use_embedding": true
+    },
+    "api-deprecation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "public API sunset deprecation oncall audit trail",
       "use_embedding": true
     },
     "auth-middleware": {

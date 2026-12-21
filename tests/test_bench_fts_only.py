@@ -45,4 +45,4 @@ def test_bench_fts_only_matches_published_fts_recalls(tmp_path: Path) -> None:
     )
     assert check.returncode == 0, check.stderr
     payload = json.loads(check.stdout)
-    assert payload["fixtures_checked"] == 18
+    assert payload["fixtures_checked"] == 19

@@ -210,6 +210,19 @@
       ]
     },
     {
+      "id": "api-deprecation-ladder",
+      "path": "examples/benchmark/api-deprecation-ladder.jsonl",
+      "namespace": "deprec",
+      "task": "public API sunset deprecation oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:public-api",
+        "trace:deprecation-audit-2025-12",
+        "decision:api-sunset-policy",
+        "doc:api-deprecation-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

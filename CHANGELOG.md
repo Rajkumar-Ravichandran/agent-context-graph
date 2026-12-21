@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.74] — 2026-12-21
+
+Nineteenth default fixture `api-deprecation-ladder`; 78-task discover portfolio — [RELEASE_v0.3.74.md](docs/RELEASE_v0.3.74.md).
+
 ## [0.3.73] — 2026-12-21
 
 HTTP `/v1/temporal-summary` + bench policy temporal-summary gates — [RELEASE_v0.3.73.md](docs/RELEASE_v0.3.73.md).

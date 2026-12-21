@@ -19,6 +19,7 @@
     "secrets-rotation-ladder": 1.0,
     "change-freeze-ladder": 1.0,
     "vendor-review-ladder": 1.0,
-    "model-governance-ladder": 1.0
+    "model-governance-ladder": 1.0,
+    "api-deprecation-ladder": 1.0
   }
 }

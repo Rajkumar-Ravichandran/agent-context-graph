@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:public-api", "kind": "entity", "label": "Public API gateway", "props": {"tier": "critical"}, "namespace": "deprec"}
+{"record_type": "node", "id": "entity:mobile-sdk", "kind": "entity", "label": "Mobile client SDK", "props": {}, "namespace": "deprec"}
+{"record_type": "node", "id": "entity:developer-blog", "kind": "entity", "label": "Developer blog", "props": {}, "namespace": "deprec"}
+{"record_type": "node", "id": "trace:deprecation-audit-2025-12", "kind": "trace", "label": "API sunset compliance audit December", "props": {"scope": "production"}, "namespace": "deprec"}
+{"record_type": "node", "id": "trace:blog-refresh", "kind": "trace", "label": "developer blog refresh trace", "props": {}, "namespace": "deprec"}
+{"record_type": "node", "id": "decision:api-sunset-policy", "kind": "decision", "label": "Retire public API versions only after published sunset window and migration checks", "props": {"status": "active"}, "namespace": "deprec", "valid_from": "2025-07-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:blog-banner", "kind": "decision", "label": "Show hiring banner on developer blog", "props": {"status": "active"}, "namespace": "deprec"}
+{"record_type": "node", "id": "doc:api-deprecation-runbook", "kind": "doc", "label": "API deprecation oncall runbook", "props": {"path": "docs/api-deprecation.md"}, "namespace": "deprec"}
+{"record_type": "node", "id": "doc:blog-style", "kind": "doc", "label": "Developer blog style guide", "props": {}, "namespace": "deprec"}
+{"record_type": "node", "id": "memory:api-platform-oncall", "kind": "memory", "label": "API platform oncall rotation", "props": {}, "namespace": "deprec"}
+{"record_type": "node", "id": "knowledge:versioning-standards", "kind": "knowledge", "label": "API versioning and sunset standards", "props": {}, "namespace": "deprec"}
+{"record_type": "edge", "id": "informed:sunset", "src_id": "decision:api-sunset-policy", "dst_id": "trace:deprecation-audit-2025-12", "rel_type": "INFORMED_BY", "namespace": "deprec"}
+{"record_type": "edge", "id": "doc:sunset", "src_id": "doc:api-deprecation-runbook", "dst_id": "decision:api-sunset-policy", "rel_type": "DOCUMENTS", "namespace": "deprec"}
+{"record_type": "edge", "id": "owns:api", "src_id": "memory:api-platform-oncall", "dst_id": "entity:public-api", "rel_type": "OWNS", "namespace": "deprec"}
+{"record_type": "edge", "id": "doc:blog", "src_id": "doc:blog-style", "dst_id": "decision:blog-banner", "rel_type": "DOCUMENTS", "namespace": "deprec"}
+{"record_type": "edge", "id": "calls:sdk", "src_id": "entity:mobile-sdk", "dst_id": "entity:public-api", "rel_type": "CALLS", "namespace": "deprec"}
