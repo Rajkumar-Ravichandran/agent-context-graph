@@ -69,6 +69,19 @@
       }
     },
     {
+      "fixture_id": "access-audit-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "access-audit-ladder",
+        "start_id": "decision:privileged-access-policy",
+        "required_evidence": [
+          "trace:access-review-2025-12",
+          "doc:access-audit-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

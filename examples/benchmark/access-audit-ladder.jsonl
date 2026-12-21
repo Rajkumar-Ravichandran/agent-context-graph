@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:admin-api", "kind": "entity", "label": "Admin API", "props": {"tier": "critical"}, "namespace": "audit"}
+{"record_type": "node", "id": "entity:public-blog", "kind": "entity", "label": "Public blog", "props": {}, "namespace": "audit"}
+{"record_type": "node", "id": "entity:vendor-portal", "kind": "entity", "label": "Vendor portal", "props": {}, "namespace": "audit"}
+{"record_type": "node", "id": "trace:access-review-2025-12", "kind": "trace", "label": "privileged access review December", "props": {"scope": "production"}, "namespace": "audit"}
+{"record_type": "node", "id": "trace:vendor-onboarding", "kind": "trace", "label": "vendor onboarding trace", "props": {}, "namespace": "audit"}
+{"record_type": "node", "id": "decision:privileged-access-policy", "kind": "decision", "label": "Quarterly privileged access recertification required", "props": {"status": "active"}, "namespace": "audit", "valid_from": "2025-07-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:blog-comments", "kind": "decision", "label": "Enable blog comments moderation", "props": {"status": "active"}, "namespace": "audit"}
+{"record_type": "node", "id": "doc:access-audit-runbook", "kind": "doc", "label": "Access audit oncall runbook", "props": {"path": "docs/access-audit.md"}, "namespace": "audit"}
+{"record_type": "node", "id": "doc:vendor-policy", "kind": "doc", "label": "Vendor access policy", "props": {}, "namespace": "audit"}
+{"record_type": "node", "id": "memory:security-oncall", "kind": "memory", "label": "Security oncall rotation", "props": {}, "namespace": "audit"}
+{"record_type": "node", "id": "knowledge:iam-standards", "kind": "knowledge", "label": "IAM standards handbook", "props": {}, "namespace": "audit"}
+{"record_type": "edge", "id": "informed:access-review", "src_id": "decision:privileged-access-policy", "dst_id": "trace:access-review-2025-12", "rel_type": "INFORMED_BY", "namespace": "audit"}
+{"record_type": "edge", "id": "doc:access-policy", "src_id": "doc:access-audit-runbook", "dst_id": "decision:privileged-access-policy", "rel_type": "DOCUMENTS", "namespace": "audit"}
+{"record_type": "edge", "id": "owns:admin", "src_id": "memory:security-oncall", "dst_id": "entity:admin-api", "rel_type": "OWNS", "namespace": "audit"}
+{"record_type": "edge", "id": "doc:vendor", "src_id": "doc:vendor-policy", "dst_id": "decision:blog-comments", "rel_type": "DOCUMENTS", "namespace": "audit"}
+{"record_type": "edge", "id": "calls:vendor", "src_id": "entity:vendor-portal", "dst_id": "entity:admin-api", "rel_type": "CALLS", "namespace": "audit"}

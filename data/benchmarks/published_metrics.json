@@ -1,5 +1,12 @@
 {
   "fixtures": {
+    "access-audit-ladder": {
+      "gold_count": 4,
+      "node_count": 8,
+      "recall_at_gold": 1.0,
+      "task": "privileged access review oncall audit trail",
+      "use_embedding": false
+    },
     "auth-middleware": {
       "gold_count": 3,
       "node_count": 5,
@@ -58,6 +65,13 @@
     }
   },
   "fixtures_hybrid_embedding": {
+    "access-audit-ladder": {
+      "gold_count": 4,
+      "node_count": 8,
+      "recall_at_gold": 1.0,
+      "task": "privileged access review oncall audit trail",
+      "use_embedding": true
+    },
     "auth-middleware": {
       "gold_count": 3,
       "node_count": 5,

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.45] — 2026-12-21
+
+Thirteenth fixture `access-audit-ladder`; 39-task discover portfolio — [RELEASE_v0.3.45.md](docs/RELEASE_v0.3.45.md).
+
 ## [0.3.44] — 2026-12-21
 
 Discover need_graph refs must exist in fixture JSONL nodes — [RELEASE_v0.3.44.md](docs/RELEASE_v0.3.44.md).

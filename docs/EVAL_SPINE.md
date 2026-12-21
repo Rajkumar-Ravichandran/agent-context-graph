@@ -13,7 +13,7 @@ One-page map of **eval-gated** artifacts and gates. Apache-2.0 · local-first ·
 | [`eval/refresh_published_metrics.py`](../eval/refresh_published_metrics.py) | Maintainer refresh; re-runs `check_published_metrics_files` on written paths |
 | [`eval/check_published_metrics_files.py`](../eval/check_published_metrics_files.py) | CI + `eval_spine_checks.sh` — hybrid parity; manifest ids/tasks/gold; scale + props tier metadata |
 | [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py) | Compare bench JSON across releases |
-| [`eval/check_manifest_fixtures_validate.py`](../eval/check_manifest_fixtures_validate.py) | All **12** manifest JSONL: `validate --strict-edges` + **`gold_ids` present as nodes** (CI + `ci_smoke`) |
+| [`eval/check_manifest_fixtures_validate.py`](../eval/check_manifest_fixtures_validate.py) | All **13** manifest JSONL: `validate --strict-edges` + **`gold_ids` present as nodes** (CI + `ci_smoke`) |
 
 Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 
@@ -21,7 +21,7 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 
 | Artifact | Gate |
 |----------|------|
-| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **36** tasks (12 profiles; 1:1 manifest) |
+| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **39** tasks (13 profiles; 1:1 manifest) |
 | `acg export-discover` / `--portfolio` | discover validators; profiles checker = **1:1** manifest ↔ profiles + `published_metrics` tiers + **need_graph** node refs ⊆ fixture JSONL |
 | TraceBench + KGA siblings | [`check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) — TraceBench file must **byte-match** ACG golden · **`portfolio-upstream`** workflow |
 

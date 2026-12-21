@@ -80,6 +80,19 @@
       ]
     },
     {
+      "id": "access-audit-ladder",
+      "path": "examples/benchmark/access-audit-ladder.jsonl",
+      "namespace": "audit",
+      "task": "privileged access review oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:admin-api",
+        "trace:access-review-2025-12",
+        "decision:privileged-access-policy",
+        "doc:access-audit-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",
