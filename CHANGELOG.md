@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.28] — 2026-12-21
+
+27-task discover portfolio (scale `synthetic-hub-60`); `portfolio_namespace` for portfolio ingest isolation — [RELEASE_v0.3.28.md](docs/RELEASE_v0.3.28.md).
+
 ## [0.3.27] — 2026-12-21
 
 24-task discover portfolio (+ props-supplied profile); `embedding_provider` in discover export — [RELEASE_v0.3.27.md](docs/RELEASE_v0.3.27.md).

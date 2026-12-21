@@ -20,7 +20,7 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 
 | Artifact | Gate |
 |----------|------|
-| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **24** tasks (8 profiles) |
+| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **27** tasks (9 profiles; scale tier via `portfolio_namespace`) |
 | `acg export-discover` / `--portfolio` | [`eval/validate_discover_summary.py`](../eval/validate_discover_summary.py) + [`check_discover_portfolio_golden.py`](../eval/check_discover_portfolio_golden.py) |
 | TraceBench + KGA siblings | [`eval/check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) · **`portfolio-upstream`** workflow |
 

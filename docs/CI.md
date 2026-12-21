@@ -6,7 +6,7 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 
 | Step | Purpose |
 |------|---------|
-| `pytest -q` | Unit/integration tests (79+), bench manifests, discover golden, naming policy |
+| `pytest -q` | Unit/integration tests (81+), bench manifests, discover golden, naming policy |
 | `python eval/check_published_metrics_files.py` | All three `published_metrics*.json` parse + required keys |
 | `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |
 | `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |
@@ -16,7 +16,7 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 | Job `bench-props` (main/tags) | `acg bench --include-props-embedding` vs `published_metrics_props.json` |
 | `eval/diff_bench_reports.py` | Manual: diff two downloaded `acg-bench-report` artifacts between releases |
 | `export-discover` + `validate_discover_summary.py` | Sketch portable summary |
-| `export-discover --portfolio` + validators | 24-task portfolio summary |
+| `export-discover --portfolio` + validators | 27-task portfolio summary |
 | `python eval/check_discover_portfolio_golden.py` | Checked-in golden matches live generator |
 | `python eval/check_portfolio_upstream.py` | Optional TraceBench sibling `total_tasks` parity (local / full workspace) |
 

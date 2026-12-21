@@ -1,0 +1,28 @@
+from __future__ import annotations
+
+import tempfile
+from pathlib import Path
+
+from acg.discover_export import summary_from_portfolio_db
+from acg.store import GraphStore
+
+
+def test_synthetic_hub_40_and_60_coexist_in_portfolio_db() -> None:
+    live = summary_from_portfolio_db(Path(tempfile.mkdtemp()) / "ns.db", run_id="acg-portfolio-v1")
+    graphs = {g["fixture_id"]: g for g in live["fixture_need_graphs"]}
+    assert "synthetic-hub-40" in graphs
+    assert "synthetic-hub-60" in graphs
+    assert graphs["synthetic-hub-40"]["case_id"] == "synthetic-hub-policy"
+    assert graphs["synthetic-hub-60"]["case_id"] == "synthetic-hub-60-policy"
+
+
+def test_portfolio_namespace_isolates_synth_graphs() -> None:
+    db = Path(tempfile.mkdtemp()) / "iso.db"
+    summary_from_portfolio_db(db, run_id="acg-portfolio-v1")
+    store = GraphStore(db)
+    n40 = store.get_node("synth", "entity:service-hub")
+    n60 = store.get_node("synth-hub-60", "entity:service-hub")
+    assert n40 is not None
+    assert n60 is not None
+    assert n40["props"].get("seed") == 40
+    assert n60["props"].get("seed") == 60

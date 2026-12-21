@@ -1,6 +1,6 @@
 # Portfolio upstream parity
 
-When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **24** from eight profiles × three tasks each: seven default benches + `auth-middleware-props-supplied`).
+When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **27** from nine profiles × three tasks each: seven default benches + `auth-middleware-props-supplied` + scale `synthetic-hub-60`). Scale fixtures that share bench `namespace` with smaller siblings use optional **`portfolio_namespace`** on the profile so ingest does not clobber the portfolio DB ([`discover_export.py`](../src/acg/discover_export.py)).
 
 ## Checklist
 
@@ -32,5 +32,6 @@ Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portf
 
 ## Tests
 
-- `tests/test_discover_portfolio.py` — golden byte parity, **24** tasks, `failed_tasks == 0`.
+- `tests/test_discover_portfolio.py` — golden byte parity, **27** tasks, `failed_tasks == 0`.
+- `tests/test_discover_portfolio_namespace.py` — `portfolio_namespace` isolation for co-located synthetic hubs.
 - `tests/test_portfolio_upstream_parity.py` — runs upstream check when TraceBench summary is present on disk.
