@@ -145,6 +145,19 @@
       ]
     },
     {
+      "id": "slo-burn-ladder",
+      "path": "examples/benchmark/slo-burn-ladder.jsonl",
+      "namespace": "slo",
+      "task": "error budget burn SLO oncall escalation runbook",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:checkout-api",
+        "trace:slo-burn-review-2025-12",
+        "decision:error-budget-policy",
+        "doc:slo-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

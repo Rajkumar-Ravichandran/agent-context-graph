@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:checkout-api", "kind": "entity", "label": "Checkout API", "props": {"tier": "critical"}, "namespace": "slo"}
+{"record_type": "node", "id": "entity:batch-reports", "kind": "entity", "label": "Batch reports", "props": {}, "namespace": "slo"}
+{"record_type": "node", "id": "entity:marketing-site", "kind": "entity", "label": "Marketing site", "props": {}, "namespace": "slo"}
+{"record_type": "node", "id": "trace:slo-burn-review-2025-12", "kind": "trace", "label": "error budget burn review December", "props": {"scope": "production"}, "namespace": "slo"}
+{"record_type": "node", "id": "trace:marketing-launch", "kind": "trace", "label": "marketing launch trace", "props": {}, "namespace": "slo"}
+{"record_type": "node", "id": "decision:error-budget-policy", "kind": "decision", "label": "Escalate when error budget burns more than 25 percent in 24 hours", "props": {"status": "active"}, "namespace": "slo", "valid_from": "2025-02-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:homepage-banner", "kind": "decision", "label": "Show holiday banner on marketing homepage", "props": {"status": "active"}, "namespace": "slo"}
+{"record_type": "node", "id": "doc:slo-runbook", "kind": "doc", "label": "SLO oncall runbook", "props": {"path": "docs/slo-runbook.md"}, "namespace": "slo"}
+{"record_type": "node", "id": "doc:brand-playbook", "kind": "doc", "label": "Brand playbook", "props": {}, "namespace": "slo"}
+{"record_type": "node", "id": "memory:slo-oncall", "kind": "memory", "label": "SLO oncall rotation", "props": {}, "namespace": "slo"}
+{"record_type": "node", "id": "knowledge:reliability-handbook", "kind": "knowledge", "label": "Reliability engineering handbook", "props": {}, "namespace": "slo"}
+{"record_type": "edge", "id": "informed:burn", "src_id": "decision:error-budget-policy", "dst_id": "trace:slo-burn-review-2025-12", "rel_type": "INFORMED_BY", "namespace": "slo"}
+{"record_type": "edge", "id": "doc:budget", "src_id": "doc:slo-runbook", "dst_id": "decision:error-budget-policy", "rel_type": "DOCUMENTS", "namespace": "slo"}
+{"record_type": "edge", "id": "owns:checkout", "src_id": "memory:slo-oncall", "dst_id": "entity:checkout-api", "rel_type": "OWNS", "namespace": "slo"}
+{"record_type": "edge", "id": "doc:banner", "src_id": "doc:brand-playbook", "dst_id": "decision:homepage-banner", "rel_type": "DOCUMENTS", "namespace": "slo"}
+{"record_type": "edge", "id": "calls:reports", "src_id": "entity:batch-reports", "dst_id": "entity:checkout-api", "rel_type": "CALLS", "namespace": "slo"}

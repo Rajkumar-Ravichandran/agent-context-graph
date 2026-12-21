@@ -77,6 +77,13 @@
       "task": "checkout latency observability trace",
       "use_embedding": false
     },
+    "slo-burn-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "error budget burn SLO oncall escalation runbook",
+      "use_embedding": false
+    },
     "supply-chain-ladder": {
       "gold_count": 4,
       "node_count": 6,
@@ -168,6 +175,13 @@
       "node_count": 6,
       "recall_at_gold": 1.0,
       "task": "checkout latency observability trace",
+      "use_embedding": true
+    },
+    "slo-burn-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "error budget burn SLO oncall escalation runbook",
       "use_embedding": true
     },
     "supply-chain-ladder": {

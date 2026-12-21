@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.58] — 2026-12-21
+
+Fourteenth default fixture `slo-burn-ladder`; 57-task discover portfolio — [RELEASE_v0.3.58.md](docs/RELEASE_v0.3.58.md).
+
 ## [0.3.57] — 2026-12-21
 
 Thirteenth default fixture `dr-drill-ladder`; 54-task discover portfolio — [RELEASE_v0.3.57.md](docs/RELEASE_v0.3.57.md).
