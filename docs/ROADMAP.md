@@ -161,6 +161,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | AC | Hub index v0.3.14; tag v0.3.14 |
 | 2026-12-21 | AD | acg bench --fts-only local fast path (v0.3.15) |
 | 2026-12-21 | AE | RELEASE_v0.3.14.md |
+| 2026-12-21 | AG | PORTFOLIO_UPSTREAM + check_portfolio_upstream.py |
+| 2026-12-21 | AG | PORTFOLIO_UPSTREAM checklist + upstream task verifier |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -300,6 +302,10 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] `docs/PUBLISHING.md` install pin → v0.3.15
 
-## Phase AG — Continuous improvement `[ongoing]`
+## Phase AG — Portfolio upstream parity `[x]`
 
-- [ ] TraceBench/KGA smoke note in README when portfolio task count changes (manual parity checklist)
+- [x] `docs/PORTFOLIO_UPSTREAM.md` + `eval/check_portfolio_upstream.py` + README task-count pointer
+
+## Phase AH — Continuous improvement `[ongoing]`
+
+- [ ] Optional CI `workflow_dispatch` job with TraceBench checkout for `check_portfolio_upstream.py`

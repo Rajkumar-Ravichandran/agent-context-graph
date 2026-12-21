@@ -16,4 +16,5 @@ python eval/validate_discover_summary.py /tmp/acg-discover-smoke.json
 acg export-discover --portfolio --db /tmp/acg-portfolio-smoke.db --out /tmp/acg-portfolio-smoke.json
 python eval/validate_discover_summary.py /tmp/acg-portfolio-smoke.json
 python eval/check_discover_portfolio_golden.py
+python eval/check_portfolio_upstream.py
 echo "ci_smoke: ok"

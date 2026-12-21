@@ -30,4 +30,4 @@ acg export-discover --portfolio --db ./acg-portfolio.db --out /tmp/acg-portfolio
 python eval/validate_discover_summary.py /tmp/acg-portfolio.json
 ```
 
-Or: `python eval/build_portfolio_discover_summary.py` (sketch) / `--portfolio` (all fixtures). Checked-in golden: [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) — CI enforces freshness via `python eval/check_discover_portfolio_golden.py`. TraceBench sketch: `examples/acg/summary-sketch.json`.
+Or: `python eval/build_portfolio_discover_summary.py` (sketch) / `--portfolio` (all fixtures). Checked-in golden: [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) — CI enforces freshness via `python eval/check_discover_portfolio_golden.py`. When changing profiles, follow [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md). TraceBench sketch: `examples/acg/summary-sketch.json`.

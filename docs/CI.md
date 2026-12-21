@@ -16,6 +16,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on `main`, p
 | `export-discover` + `validate_discover_summary.py` | Sketch portable summary |
 | `export-discover --portfolio` + validators | 21-task portfolio summary |
 | `python eval/check_discover_portfolio_golden.py` | Checked-in golden matches live generator |
+| `python eval/check_portfolio_upstream.py` | Optional TraceBench sibling `total_tasks` parity (local / full workspace) |
 
 ## Local parity
 

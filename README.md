@@ -14,7 +14,7 @@
 | Namespaces | All rows isolated by `namespace` |
 | Agents | MCP (7 tools), read-only **HTTP** on `:8791` |
 | Durability | Bundle v2 export/import, Docker demo |
-| Portfolio | `acg-discover-import` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150)); [fixture](fixtures/tracebench/), [`acg bench`](docs/BENCH.md), [`export-discover`](docs/TRACE_BENCH.md) |
+| Portfolio | **21-task** `export-discover --portfolio`; TraceBench `acg-discover-import` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150)); upstream checklist [PORTFOLIO_UPSTREAM.md](docs/PORTFOLIO_UPSTREAM.md) |
 
 **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **CI:** [docs/CI.md](docs/CI.md) · **Queries:** [docs/QUERY.md](docs/QUERY.md) · **Ops:** [docs/OPERATIONS.md](docs/OPERATIONS.md)
 
@@ -49,8 +49,8 @@ Apache-2.0.
 acg bench   # sketch graph recall@gold — see docs/BENCH.md
 ```
 
-All four bench fixtures: **recall@gold = 1.0** (FTS+graph) as of 2026-12-21 — see [`docs/BENCH.md`](docs/BENCH.md) and [`data/benchmarks/published_metrics.json`](data/benchmarks/published_metrics.json). Hybrid embeddings: [`docs/EMBEDDINGS.md`](docs/EMBEDDINGS.md), `acg providers`. Portfolio discover: `acg export-discover --portfolio`.
+Seven default bench fixtures (+ scale tier): published recalls in [`data/benchmarks/published_metrics.json`](data/benchmarks/published_metrics.json); CI pins FTS + hybrid embedding JSON — [`docs/BENCH.md`](docs/BENCH.md), [`docs/EMBEDDINGS.md`](docs/EMBEDDINGS.md). Fast local FTS-only: `acg bench --fts-only`.
 
 ## Status
 
-**0.3.11** — [Release notes](docs/RELEASE_v0.3.11.md) · [CHANGELOG](CHANGELOG.md) · Phases **A–S** on [ROADMAP](docs/ROADMAP.md): seven default benches + scale synthetics, **21-task** portfolio discover, hybrid metrics, CI golden drift + naming policy.
+**v0.3.15** — [CHANGELOG](CHANGELOG.md) · [ROADMAP](docs/ROADMAP.md) (phases through **AF**): eval-gated bench + discover, hybrid embedding CI parity, wheel publish dry-run on tags. Releases: [v0.3.14](docs/RELEASE_v0.3.14.md) (hybrid CI), [v0.3.11](docs/RELEASE_v0.3.11.md) (portfolio spine).

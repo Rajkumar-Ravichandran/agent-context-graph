@@ -12,5 +12,6 @@ python scripts/print_hub_trend_row.py \
 ```
 
 3. Refresh `github-portfolio/EVAL_STACK.md` ACG row if gates changed (discover tasks, bench count, builders).
+4. If discover **task count** changed, run [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md) (TraceBench + KGA parity).
 
 Hub files are maintained beside the portfolio workspace; they are not vendored into this repository.

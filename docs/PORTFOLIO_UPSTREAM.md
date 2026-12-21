@@ -1,0 +1,29 @@
+# Portfolio upstream parity
+
+When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **21** from seven fixtures × three tasks each).
+
+## Checklist
+
+1. **ACG golden** — regenerate and commit:
+   ```bash
+   pytest -q tests/test_discover_portfolio.py
+   python eval/check_discover_portfolio_golden.py
+   ```
+2. **TraceBench** — copy or regenerate `examples/acg/summary-portfolio.json` in [TraceBench](https://github.com/Rajkumar-Ravichandran/TraceBench) (merged via PR; sketch import smoke must pass).
+3. **KGA** — `python eval/build_acg_discover_summary.py --portfolio` with `ACG_REPO` pointing at this repo; `tests/test_build_acg_discover_summary.py` expects `total_tasks >= 21`.
+4. **Hub** — `github-portfolio/EVAL_STACK.md`, `PORTFOLIO_INDEX.md`, optional `TREND_LEDGER.jsonl` row ([HUB_SYNC.md](HUB_SYNC.md)).
+5. **README / PLAN** — update the stated task count and release pointer.
+
+## Local verifier (optional sibling checkout)
+
+```bash
+export ACG_TRACE_BENCH_ROOT=/path/to/TraceBench   # optional
+python eval/check_portfolio_upstream.py
+```
+
+Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portfolio.json` exists beside this repo’s parent folder, it is compared to the live ACG generator. CI does not require sibling repos; run this before opening upstream PRs.
+
+## Tests
+
+- `tests/test_discover_portfolio.py` — golden byte parity, **21** tasks, `failed_tasks == 0`.
+- `tests/test_portfolio_upstream_parity.py` — runs upstream check when TraceBench summary is present on disk.

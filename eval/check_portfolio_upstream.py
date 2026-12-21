@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Compare ACG portfolio task count to optional TraceBench/KGA sibling checkouts."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from acg.discover_export import summary_from_portfolio_db  # noqa: E402
+
+GOLDEN = ROOT / "examples" / "discover" / "summary-portfolio.json"
+RUN_ID = "acg-portfolio-v1"
+
+
+def canonical_task_count() -> int:
+    live = summary_from_portfolio_db(Path(tempfile.mkdtemp()) / "parity.db", run_id=RUN_ID)
+    return int(live["summary"]["total_tasks"])
+
+
+def _summary_tasks(path: Path) -> int | None:
+    if not path.is_file():
+        return None
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return int(doc.get("summary", {}).get("total_tasks", -1))
+
+
+def _default_tracebench_summary() -> Path | None:
+    env = os.environ.get("ACG_TRACE_BENCH_ROOT")
+    if env:
+        return Path(env) / "examples" / "acg" / "summary-portfolio.json"
+    sibling = ROOT.parent / "TraceBench-sequence-benchmark-current"
+    candidate = sibling / "examples" / "acg" / "summary-portfolio.json"
+    return candidate if candidate.is_file() else None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--tracebench-summary",
+        type=Path,
+        default=None,
+        help="TraceBench examples/acg/summary-portfolio.json (default: env or sibling checkout)",
+    )
+    args = parser.parse_args()
+    expected = canonical_task_count()
+    errors: list[str] = []
+    golden_tasks = _summary_tasks(GOLDEN)
+    if golden_tasks is None:
+        errors.append(f"missing golden {GOLDEN}")
+    elif golden_tasks != expected:
+        errors.append(f"golden total_tasks {golden_tasks} != canonical {expected}")
+    tb_path = args.tracebench_summary or _default_tracebench_summary()
+    tb_checked = False
+    if tb_path is not None and tb_path.is_file():
+        tb_tasks = _summary_tasks(tb_path)
+        tb_checked = True
+        if tb_tasks != expected:
+            errors.append(f"TraceBench {tb_path}: total_tasks {tb_tasks} != {expected}")
+    if errors:
+        print(json.dumps({"status": "error", "expected": expected, "errors": errors}, indent=2), file=sys.stderr)
+        return 1
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "expected_tasks": expected,
+                "tracebench_checked": tb_checked,
+                "tracebench_path": str(tb_path) if tb_checked else None,
+            }
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
