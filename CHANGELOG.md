@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.77] — 2026-12-21
+
+Bench hybrid HTTP context + policy-case coverage — [RELEASE_v0.3.77.md](docs/RELEASE_v0.3.77.md).
+
 ## [0.3.76] — 2026-12-21
 
 Parametrized bench policy temporal HTTP/MCP gates — [RELEASE_v0.3.76.md](docs/RELEASE_v0.3.76.md).
