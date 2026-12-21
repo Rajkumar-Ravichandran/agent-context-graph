@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.13] — 2026-12-21
+
+`eval/check_bench_report.py` — CI and `ci_smoke.sh` compare `bench-ci-report.json` to `published_metrics.json` (Phase W).
+
 ## [0.3.12] — 2026-12-21
 
 Ship `discover_profiles.json` in wheels; optional PyPI `publish` workflow + [docs/PUBLISHING.md](docs/PUBLISHING.md).

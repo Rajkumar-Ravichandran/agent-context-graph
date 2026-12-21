@@ -151,6 +151,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | U | Tag-triggered CI, docs/CI.md, ci_smoke.sh; verified green main |
 | 2026-12-21 | V | Packaged discover profiles + optional PyPI publish workflow |
 | 2026-12-21 | W | check_bench_report.py ties CI artifacts to published_metrics |
+| 2026-12-21 | X | v0.3.13 release + __version__ parity |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -249,6 +250,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 
 - [x] `eval/check_bench_report.py` on `bench-ci-report.json` in CI + `ci_smoke.sh`
 
-## Phase X — Continuous improvement `[ongoing]`
+## Phase X — Release hygiene `[ongoing]`
 
-- [ ] Re-tag `v0.3.12` after Phase W CI gate (optional)
+- [x] v0.3.13 tag after Phase W CI gate; `__version__` aligned with package version
+- [ ] Monitor scale-tier `published_metrics_scale.json` drift in optional CI job
