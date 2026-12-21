@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.23**)
+## Current snapshot (**v0.3.24**)
 
 | Area | Evidence |
 |------|----------|
@@ -13,7 +13,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 | Discover portfolio | **21** tasks; golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion gated in pytest (CLI + HTTP `/v1/context`) — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/context?hybrid_embedding=true` ↔ CLI `--hybrid-embedding` ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **76+** pytest ([CI.md](CI.md)); published_metrics ids ↔ manifest |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **77+** pytest ([CI.md](CI.md)); published_metrics ids + tasks ↔ manifest |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase AY below.
@@ -201,6 +201,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | BG | temporal as-of revision test; props tier in published_metrics checker |
 | 2026-12-21 | BH | default published_metrics hybrid shape gate; **v0.3.23** tag |
 | 2026-12-21 | BI | published_metrics fixture ids ↔ bench manifest tiers |
+| 2026-12-21 | BJ | manifest task string parity; **v0.3.24** tag |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -428,6 +429,10 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase BI — Manifest ↔ published metrics `[x]`
 
 - [x] `check_published_metrics_files.py` fixture id sets match manifest tiers; `test_primitives_doc.py`
+
+## Phase BJ — Release v0.3.24 `[x]`
+
+- [x] Published metrics `task` strings ↔ manifest; **v0.3.24** tag
 
 ## Phase AY — Continuous improvement `[ongoing]`
 

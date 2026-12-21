@@ -23,6 +23,15 @@ TIER_BY_FILENAME = {
 }
 
 
+def load_manifest_by_id() -> dict[str, dict]:
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    by_id: dict[str, dict] = {}
+    for fixture in data.get("fixtures", []):
+        if isinstance(fixture, dict) and fixture.get("id"):
+            by_id[str(fixture["id"])] = fixture
+    return by_id
+
+
 def manifest_fixture_ids_by_tier() -> dict[str, set[str]]:
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     tiers: dict[str, set[str]] = {
@@ -46,7 +55,36 @@ def manifest_fixture_ids_by_tier() -> dict[str, set[str]]:
     return tiers
 
 
-def check_file(path: Path, *, manifest_ids: dict[str, set[str]] | None = None) -> list[str]:
+def _check_tasks(
+    errors: list[str],
+    path: Path,
+    block: dict | None,
+    manifest_by_id: dict[str, dict],
+    *,
+    label: str = "fixtures",
+) -> None:
+    if not isinstance(block, dict):
+        return
+    for fixture_id, row in block.items():
+        if not isinstance(row, dict):
+            continue
+        manifest_row = manifest_by_id.get(fixture_id)
+        if manifest_row is None:
+            continue
+        exp_task = manifest_row.get("task")
+        if exp_task and row.get("task") != exp_task:
+            errors.append(
+                f"{path.name}: {label}[{fixture_id!r}] task "
+                f"{row.get('task')!r} != manifest {exp_task!r}"
+            )
+
+
+def check_file(
+    path: Path,
+    *,
+    manifest_ids: dict[str, set[str]] | None = None,
+    manifest_by_id: dict[str, dict] | None = None,
+) -> list[str]:
     errors: list[str] = []
     if not path.is_file():
         return [f"missing file: {path.relative_to(ROOT)}"]
@@ -117,6 +155,15 @@ def check_file(path: Path, *, manifest_ids: dict[str, set[str]] | None = None) -
                 f"{path.name}: fixture ids {sorted(found)} != "
                 f"manifest {tier_key} tier {sorted(expected)}"
             )
+    if manifest_by_id and MANIFEST.is_file():
+        _check_tasks(errors, path, fixtures if isinstance(fixtures, dict) else None, manifest_by_id)
+        _check_tasks(
+            errors,
+            path,
+            hybrid if isinstance(hybrid, dict) else None,
+            manifest_by_id,
+            label="fixtures_hybrid_embedding",
+        )
     return errors
 
 
@@ -132,8 +179,11 @@ def main() -> int:
     paths = list(args.paths) if args.paths else list(DEFAULT_FILES)
     errors: list[str] = []
     manifest_ids = manifest_fixture_ids_by_tier() if MANIFEST.is_file() else None
+    manifest_by_id = load_manifest_by_id() if MANIFEST.is_file() else None
     for path in paths:
-        errors.extend(check_file(path, manifest_ids=manifest_ids))
+        errors.extend(
+            check_file(path, manifest_ids=manifest_ids, manifest_by_id=manifest_by_id)
+        )
     if errors:
         print(json.dumps({"status": "error", "errors": errors}), file=sys.stderr)
         return 1

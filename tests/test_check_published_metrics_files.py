@@ -96,3 +96,43 @@ def test_published_metrics_checker_manifest_fixture_align(tmp_path: Path) -> Non
     )
     assert proc.returncode == 1
     assert "manifest default tier" in proc.stderr
+
+
+def test_published_metrics_checker_manifest_task_align(tmp_path: Path) -> None:
+    manifest_fixture = json.loads(
+        (ROOT / "data/benchmarks/manifest.json").read_text(encoding="utf-8")
+    )["fixtures"][0]
+    fid = manifest_fixture["id"]
+    doc = {
+        "schema_version": 2,
+        "min_recall_at_gold": 0.66,
+        "fixtures": {fid: {"recall_at_gold": 1.0, "task": "wrong task"}},
+        "fixtures_hybrid_embedding": {
+            fid: {"recall_at_gold": 1.0, "task": manifest_fixture["task"], "use_embedding": True},
+        },
+        "sketch_with_embedding": {"recall_at_gold": 1.0, "use_embedding": True},
+    }
+    # pad with other default fixtures so id set matches manifest default tier
+    for fx in json.loads((ROOT / "data/benchmarks/manifest.json").read_text())["fixtures"]:
+        if fx.get("tier") in ("scale", "props_embedding"):
+            continue
+        if fx["id"] not in doc["fixtures"]:
+            doc["fixtures"][fx["id"]] = {
+                "recall_at_gold": 1.0,
+                "task": fx["task"],
+            }
+            doc["fixtures_hybrid_embedding"][fx["id"]] = {
+                "recall_at_gold": 1.0,
+                "task": fx["task"],
+                "use_embedding": True,
+            }
+    path = tmp_path / "published_metrics.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "eval" / "check_published_metrics_files.py"), str(path)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 1
+    assert "task" in proc.stderr

@@ -2,13 +2,9 @@
 
 ## [Unreleased]
 
-### Changed
+## [0.3.24] — 2026-12-21
 
-- `check_published_metrics_files.py` — fixture ids must match `manifest.json` per tier file.
-
-### Added
-
-- `test_primitives_doc.py` — PRIMITIVES.md cited regression tests exist.
+Published metrics fixture ids + task strings aligned with bench manifest; PRIMITIVES doc parity test — [RELEASE_v0.3.24.md](docs/RELEASE_v0.3.24.md).
 
 ## [0.3.23] — 2026-12-21
 
