@@ -1,6 +1,9 @@
 name: portfolio-upstream
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       tracebench_ref:

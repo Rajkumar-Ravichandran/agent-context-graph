@@ -33,6 +33,6 @@ Scale-tier benches (optional): `ACG_BENCH_INCLUDE_SCALE=1 pytest tests/test_scal
 |----------|---------|---------|
 | `ci` | `main`, PRs, `v*` tags | Tests, bench parity, discover gates |
 | `publish` | `v*` tags (+ manual upload) | `build` + `twine check` on every tag; PyPI upload only on `workflow_dispatch` |
-| `portfolio-upstream` | `workflow_dispatch` | Clone TraceBench + KGA; `--require-tracebench --require-kga` |
+| `portfolio-upstream` | `v*` tags, `workflow_dispatch` | Clone TraceBench + KGA; `--require-tracebench --require-kga` |
 
 Latest `main` pushes should show green **ci** before tagging ([`docs/RELEASE_v0.3.13.md`](RELEASE_v0.3.13.md)).

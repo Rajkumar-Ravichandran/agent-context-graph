@@ -27,7 +27,9 @@ def main() -> int:
         "signal": f"v{_version()} portfolio eval spine",
         "decision": "ship",
         "twist": twist,
-        "artifact": f"https://github.com/Rajkumar-Ravichandran/agent-context-graph",
+        "artifact": (
+            f"https://github.com/Rajkumar-Ravichandran/agent-context-graph/releases/tag/v{_version()}"
+        ),
     }
     print(json.dumps(row, sort_keys=True))
     return 0
