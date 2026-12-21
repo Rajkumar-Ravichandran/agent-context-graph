@@ -1,93 +1,28 @@
 #!/usr/bin/env python3
-"""Stdout JSON summary for portfolio hub / KGA-style discover rows (ACG smoke)."""
+"""Stdout portable discover JSON for TraceBench acg-discover-import."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
+# Allow running from repo root without install
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 
-def _run_acg(repo: Path, db: Path) -> dict[str, object]:
-    sketch = repo / "examples" / "sketch" / "nodes.jsonl"
-    subprocess.run(["acg", "init", str(db)], check=True, cwd=repo)
-    ingest = subprocess.run(
-        [
-            "acg",
-            "ingest",
-            "--db",
-            str(db),
-            "--namespace",
-            "demo",
-            "--strict-edges",
-            str(sketch),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-        cwd=repo,
-    )
-    ingest_json = json.loads(ingest.stdout)
-    ctx = subprocess.run(
-        [
-            "acg",
-            "context",
-            "--db",
-            str(db),
-            "--namespace",
-            "demo",
-            "--task",
-            "payments auth",
-            "--depth",
-            "2",
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-        cwd=repo,
-    )
-    ctx_json = json.loads(ctx.stdout)
-    node_ids = [row["node"]["id"] for row in ctx_json.get("nodes", [])]
-    return {
-        "benchmark_id": "acg-agent-context-v1",
-        "ingest": ingest_json,
-        "context_node_count": len(node_ids),
-        "context_top_ids": node_ids[:6],
-        "acg_verified": True,
-    }
+from acg.discover_export import summary_from_sketch_db  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run-id", default="acg-local-smoke")
-    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--db", type=Path, default=Path("/tmp/acg-portfolio-smoke.db"))
+    parser.add_argument("--db", type=Path, default=None)
     args = parser.parse_args()
-    summary = _run_acg(args.repo, args.db)
-    out = {
-        "run_id": args.run_id,
-        "model_name": "acg-smoke",
-        "acg_verified": summary["acg_verified"],
-        "summary": {
-            "benchmark_id": summary["benchmark_id"],
-            "context_node_count": summary["context_node_count"],
-        },
-        "task_results": [
-            {
-                "task_name": "sketch_ingest_strict",
-                "success": summary["ingest"].get("status") == "ok",
-                "category_id": "agent-context-graph",
-            },
-            {
-                "task_name": "sketch_context_hybrid",
-                "success": summary["context_node_count"] >= 3,
-                "category_id": "agent-context-graph",
-            },
-        ],
-    }
-    json.dump(out, sys.stdout, indent=2, sort_keys=True)
+    db = args.db or Path(tempfile.mkdtemp()) / "acg-discover.db"
+    summary = summary_from_sketch_db(db)
+    json.dump(summary, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write("\n")
     return 0
 

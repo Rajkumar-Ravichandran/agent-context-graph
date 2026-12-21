@@ -130,3 +130,10 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | v0.1 | Initial ship (SQLite, traverse, LIKE search, MCP, TraceBench export sketch) |
 | 2026-12-21 | A–E | v0.2.0: FTS, context, temporal revisions, validate, fixture, HTTP, Docker, bundle import |
 | 2026-12-21 | F | v0.3.0: `acg bench`, hybrid embedding, S3 bundle sync, portfolio ledger |
+| 2026-12-21 | G | TraceBench `acg-discover-import`, `acg export-discover`, smoke 19 |
+
+## Phase G — TraceBench smoke `[x]`
+
+- [x] `acg export-discover` portable summary (`schema_version` 1)
+- [x] TraceBench `acg-discover-import` + `examples/acg/summary-sketch.json`
+- [x] Portfolio smoke **19** importers

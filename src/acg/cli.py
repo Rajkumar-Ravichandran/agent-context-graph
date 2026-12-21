@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .bench import run_sketch_bench
 from .context import build_context
+from .discover_export import summary_from_sketch_db
 from .export import export_tracebench_need_graph, import_bundle, write_bundle
 from .ingest import ingest_jsonl
 from .models import SCHEMA_VERSION
@@ -66,6 +67,11 @@ def main(argv: list[str] | None = None) -> int:
     bench_p = sub.add_parser("bench", help="run local sketch recall benchmarks")
     bench_p.add_argument("--db", type=Path, default=None)
 
+    disc_p = sub.add_parser("export-discover", help="portable summary for TraceBench import")
+    disc_p.add_argument("--db", type=Path, required=True)
+    disc_p.add_argument("--namespace", default="demo")
+    disc_p.add_argument("--out", type=Path, required=True)
+
     hist_p = sub.add_parser("history", help="entity event + revision history")
     hist_p.add_argument("--db", type=Path, required=True)
     hist_p.add_argument("--namespace", required=True)
@@ -116,6 +122,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "bench":
             result = run_sketch_bench(args.db)
             print(json.dumps(result, indent=2, sort_keys=True))
+            return 0
+        if args.command == "export-discover":
+            store = GraphStore(args.db)
+            store.init_schema()
+            if args.db.stat().st_size == 0 or store.get_node(args.namespace, "function:auth-middleware") is None:
+                sketch = Path(__file__).resolve().parents[2] / "examples" / "sketch" / "nodes.jsonl"
+                ingest_jsonl(store, sketch, namespace=args.namespace, strict_edges=True)
+            from .discover_export import build_portable_discover_summary
+
+            payload = build_portable_discover_summary(store, namespace=args.namespace)
+            args.out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            print(json.dumps({"status": "ok", "out": str(args.out)}, sort_keys=True))
             return 0
         if args.command == "validate":
             counts = validate_jsonl_file(
