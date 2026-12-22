@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.114**)
+## Current snapshot (**v0.3.115**)
 
 | Area | Evidence |
 |------|----------|
@@ -381,6 +381,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | IF | **v0.3.113** recall check gate release |
 | 2026-12-22 | IG | HTTP `/v1/recall/check` + MCP `contextgraph_recall_check` parity |
 | 2026-12-22 | IH | **v0.3.114** recall HTTP/MCP release |
+| 2026-12-22 | II | `acg recall-report --check` in `ci_smoke` + GitHub `ci` |
+| 2026-12-22 | IJ | **v0.3.115** recall CI gate release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1268,8 +1270,10 @@ Bench + discover portfolio already cover policy temporal gates, hybrid fusion, s
 ### Acceptance (Q1–Q2)
 
 ```bash
-pytest tests/test_need_graph_check.py tests/test_http_need_graph_check.py tests/test_publish_recall_report.py -q
-python eval/publish_recall_report.py --format json
+pytest tests/test_need_graph_check.py tests/test_http_need_graph_check.py \
+  tests/test_publish_recall_report.py tests/test_cli_recall_report.py \
+  tests/test_http_recall_check.py -q
+acg recall-report --check
 python eval/check_published_recall_report.py
 ```
 

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.115] — 2026-12-22
+
+`acg recall-report --check` wired into `ci_smoke.sh` and GitHub Actions `ci` — [RELEASE_v0.3.115.md](docs/RELEASE_v0.3.115.md).
+
 ## [0.3.114] — 2026-12-22
 
 Recall gate HTTP `GET /v1/recall/check` + MCP `contextgraph_recall_check` — [RELEASE_v0.3.114.md](docs/RELEASE_v0.3.114.md).

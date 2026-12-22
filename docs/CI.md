@@ -9,6 +9,7 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 | `pytest -q` | Unit/integration tests (197+), bench manifests, discover golden, naming policy |
 | `python eval/check_published_metrics_files.py` | All three `published_metrics*.json` parse + required keys |
 | `python eval/check_published_recall_report.py` | Pinned `RECALL_REPORT.md` + per-fixture baseline floors across tiers |
+| `acg recall-report --check` | CLI recall gate (same floors; mirrored in `ci_smoke` / GitHub `ci`) |
 | `python eval/check_baselines_tiers.py` | `baselines*.json` bijection with manifest tiers |
 | `python eval/check_forbidden_naming.py` | No forbidden vendor product strings in tracked text |
 | `acg validate … --strict-edges` | Sketch JSONL schema + edge rules |

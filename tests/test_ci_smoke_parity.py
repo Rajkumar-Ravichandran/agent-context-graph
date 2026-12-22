@@ -43,3 +43,11 @@ def test_ci_workflow_matches_ci_smoke_phase_f_gates() -> None:
     for gate in _PHASE_F_EVAL_GATES:
         assert gate in smoke, gate
         assert gate in yml, gate
+
+
+def test_ci_smoke_and_workflow_run_recall_cli_check() -> None:
+    smoke = CI_SMOKE.read_text(encoding="utf-8")
+    yml = CI_YML.read_text(encoding="utf-8")
+    needle = "acg recall-report --check"
+    assert needle in smoke
+    assert needle in yml

@@ -18,3 +18,8 @@ def test_query_md_documents_hybrid_surfaces() -> None:
     assert "/v1/temporal-summary" in text
     assert "contextgraph_history" in text
     assert "contextgraph_temporal_summary" in text
+    assert "acg recall-report" in text
+    assert "/v1/recall/check" in text
+    assert "contextgraph_recall_check" in text
+    assert "acg need-graph check" in text
+    assert "/v1/need-graph/check" in text
