@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import sys
+from types import ModuleType
 from pathlib import Path
 
 import pytest
@@ -169,3 +171,60 @@ def test_mcp_context_byte_budget_matches_build_context(tmp_path: Path) -> None:
         )
         == expected
     )
+
+
+def test_stdio_mcp_budgeted_context_returns_exact_compact_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from acg import mcp_server
+
+    store = GraphStore(tmp_path / "mcp-stdio-byte-budget.db")
+    store.init_schema()
+    ingest_batch(
+        store,
+        [{"id": "doc:root", "kind": "doc", "label": "café payments"}],
+        namespace="demo",
+    )
+
+    class FakeFastMCP:
+        last_instance = None
+
+        def __init__(self, _name: str) -> None:
+            self.tools = {}
+            type(self).last_instance = self
+
+        def tool(self):
+            def register(function):
+                self.tools[function.__name__] = function
+                return function
+
+            return register
+
+        def run(self, *, transport: str) -> None:
+            assert transport == "stdio"
+            return None
+
+    mcp_module = ModuleType("mcp")
+    server_module = ModuleType("mcp.server")
+    fastmcp_module = ModuleType("mcp.server.fastmcp")
+    fastmcp_module.FastMCP = FakeFastMCP
+    mcp_module.server = server_module
+    server_module.fastmcp = fastmcp_module
+    monkeypatch.setitem(sys.modules, "mcp", mcp_module)
+    monkeypatch.setitem(sys.modules, "mcp.server", server_module)
+    monkeypatch.setitem(sys.modules, "mcp.server.fastmcp", fastmcp_module)
+
+    mcp_server.run_stdio(store, namespace="demo")
+    tools = FakeFastMCP.last_instance.tools
+    budgeted = tools["contextgraph_context"](
+        task="", start_node_id="doc:root", max_context_bytes=1000
+    )
+    traverse_result = json.loads(
+        tools["contextgraph_traverse"]("doc:root")
+    )
+    payload = json.loads(budgeted)
+
+    encoded_bytes = len(budgeted.encode("utf-8"))
+    assert encoded_bytes == payload["context_budget"]["serialized_bytes"]
+    assert payload["context_budget"]["serialized_bytes"] <= 1000
+    assert traverse_result["nodes"]
