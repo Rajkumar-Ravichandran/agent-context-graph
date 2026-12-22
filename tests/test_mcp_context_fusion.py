@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from acg.context import build_context
-from acg.ingest import ingest_jsonl
+from acg.ingest import ingest_batch, ingest_jsonl
 from acg.store import GraphStore
 
 pytest.importorskip("mcp")
@@ -20,7 +20,9 @@ def _mcp_context_payload(
     *,
     hybrid_embedding: bool,
     memory_scope: dict[str, str] | None = None,
+    max_context_bytes: int | None = None,
     task: str = "payments auth middleware",
+    start_node_id: str | None = None,
 ) -> dict:
     """Same JSON path as MCP contextgraph_context (build_context → dumps → loads)."""
     payload = build_context(
@@ -28,8 +30,10 @@ def _mcp_context_payload(
         namespace="demo",
         task=task,
         max_depth=2,
+        start_id=start_node_id,
         use_embedding=hybrid_embedding,
         memory_scope=memory_scope,
+        max_context_bytes=max_context_bytes,
     )
     return json.loads(json.dumps(payload, sort_keys=True))
 
@@ -108,3 +112,51 @@ def test_mcp_context_scope_matches_build_context(tmp_path: Path) -> None:
     )
     assert roundtrip == expected
     assert {row["node"]["id"] for row in roundtrip["nodes"]} == {"memory:prod"}
+
+
+def test_mcp_context_byte_budget_matches_build_context(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "mcp-byte-budget.db")
+    store.init_schema()
+    ingest_batch(
+        store,
+        [
+            {
+                "id": "doc:root",
+                "kind": "doc",
+                "label": "payments incident root",
+                "props": {"details": "é" * 1400},
+            },
+            {
+                "id": "doc:child",
+                "kind": "doc",
+                "label": "payments retry instructions",
+                "props": {"details": "short"},
+            },
+            {
+                "record_type": "edge",
+                "id": "supports:root-child",
+                "src_id": "doc:root",
+                "dst_id": "doc:child",
+                "rel_type": "SUPPORTED_BY",
+            },
+        ],
+        namespace="demo",
+    )
+    expected = build_context(
+        store,
+        namespace="demo",
+        task="",
+        start_id="doc:root",
+        max_depth=2,
+        max_context_bytes=1000,
+    )
+    assert (
+        _mcp_context_payload(
+            store,
+            hybrid_embedding=False,
+            task="",
+            start_node_id="doc:root",
+            max_context_bytes=1000,
+        )
+        == expected
+    )

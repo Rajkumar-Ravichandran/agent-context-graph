@@ -100,6 +100,12 @@ def run_http(
                         )
                     except json.JSONDecodeError as exc:
                         raise ValueError("memory_scope must be a JSON object") from exc
+                    max_context_bytes_raw = (qs.get("max_context_bytes") or [None])[0]
+                    max_context_bytes = (
+                        int(max_context_bytes_raw)
+                        if max_context_bytes_raw is not None
+                        else None
+                    )
                     payload = build_context(
                         store,
                         namespace=ns,
@@ -108,6 +114,7 @@ def run_http(
                         max_depth=depth,
                         use_embedding=hybrid,
                         memory_scope=memory_scope,
+                        max_context_bytes=max_context_bytes,
                     )
                     self._json(200, payload)
                     return

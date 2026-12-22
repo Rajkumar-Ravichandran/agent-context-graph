@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -31,6 +32,7 @@ def build_context(
     use_embedding: bool = False,
     limit: int = 32,
     memory_scope: dict[str, str] | None = None,
+    max_context_bytes: int | None = None,
 ) -> dict[str, Any]:
     if not task.strip() and not start_id:
         raise ValueError("task or start_id is required")
@@ -49,6 +51,12 @@ def build_context(
         raise ValueError(
             "memory_scope must map 1 to 16 valid keys to non-empty strings"
         )
+    if max_context_bytes is not None and (
+        not isinstance(max_context_bytes, int)
+        or isinstance(max_context_bytes, bool)
+        or max_context_bytes < 1
+    ):
+        raise ValueError("max_context_bytes must be a positive integer")
 
     def memory_matches(node: dict[str, Any]) -> bool:
         return (
@@ -174,7 +182,93 @@ def build_context(
         out["memory_scope"] = memory_scope
     if use_embedding:
         out["embedding_model"] = provider.provider_id if provider else None
+    if max_context_bytes is not None:
+        return _apply_context_byte_budget(
+            out,
+            total_ranked_nodes=len(merged_nodes),
+            max_bytes=max_context_bytes,
+        )
     return out
+
+
+def _apply_context_byte_budget(
+    payload: dict[str, Any], *, total_ranked_nodes: int, max_bytes: int
+) -> dict[str, Any]:
+    """Keep whole ranked nodes under a canonical compact-JSON UTF-8 byte cap."""
+    candidates: list[tuple[dict[str, Any], bool]] = []
+    for row in payload["nodes"]:
+        node = dict(row["node"])
+        had_embedding = "embedding" in node
+        node.pop("embedding", None)
+        candidates.append(({**row, "node": node}, had_embedding))
+
+    budgeted: dict[str, Any] = {
+        **payload,
+        "seeds": [],
+        "nodes": [],
+        "edges": [],
+        "context_budget": {
+            "max_bytes": max_bytes,
+            "serialized_bytes": 0,
+            "nodes_omitted": total_ranked_nodes,
+            "edges_omitted": len(payload["edges"]),
+            "node_embedding_payloads_removed": 0,
+        },
+    }
+
+    def update_counts(
+        nodes: list[dict[str, Any]],
+        edges: list[dict[str, Any]],
+        embedding_count: int,
+    ) -> int:
+        node_ids = {row["node"]["id"] for row in nodes}
+        budgeted["nodes"] = nodes
+        budgeted["edges"] = [
+            edge
+            for edge in payload["edges"]
+            if edge["src_id"] in node_ids and edge["dst_id"] in node_ids
+        ]
+        budgeted["seeds"] = [seed for seed in payload["seeds"] if seed in node_ids]
+        budget = budgeted["context_budget"]
+        budget["nodes_omitted"] = total_ranked_nodes - len(nodes)
+        budget["edges_omitted"] = len(payload["edges"]) - len(budgeted["edges"])
+        budget["node_embedding_payloads_removed"] = embedding_count
+        return _set_serialized_size(budgeted)
+
+    if update_counts([], [], 0) > max_bytes:
+        raise ValueError("max_context_bytes is too small for context metadata")
+
+    kept: list[dict[str, Any]] = []
+    removed_embeddings = 0
+    for candidate, had_embedding in candidates:
+        trial_nodes = [*kept, candidate]
+        trial_embedding_count = removed_embeddings + int(had_embedding)
+        if update_counts(trial_nodes, [], trial_embedding_count) <= max_bytes:
+            kept = trial_nodes
+            removed_embeddings = trial_embedding_count
+        else:
+            update_counts(kept, [], removed_embeddings)
+
+    update_counts(kept, [], removed_embeddings)
+    return budgeted
+
+
+def _set_serialized_size(payload: dict[str, Any]) -> int:
+    budget = payload["context_budget"]
+    budget["serialized_bytes"] = 0
+    for _ in range(8):
+        size = len(
+            json.dumps(
+                payload,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+            ).encode("utf-8")
+        )
+        if budget["serialized_bytes"] == size:
+            return size
+        budget["serialized_bytes"] = size
+    raise RuntimeError("context byte count did not stabilize")
 
 
 def _min_depth_from_paths(

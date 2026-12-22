@@ -68,6 +68,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help='exact JSON scope for memory nodes, for example {"domain":"payments","stage":"prod"}',
     )
+    ctx_p.add_argument(
+        "--max-context-bytes",
+        type=int,
+        default=None,
+        help="maximum UTF-8 bytes in the canonical compact JSON context response",
+    )
 
     bench_p = sub.add_parser("bench", help="run local sketch recall benchmarks")
     bench_p.add_argument("--db", type=Path, default=None)
@@ -338,6 +344,7 @@ def main(argv: list[str] | None = None) -> int:
                 use_embedding=args.hybrid_embedding,
                 w_embedding=args.w_embedding,
                 memory_scope=memory_scope,
+                max_context_bytes=args.max_context_bytes,
             )
             print(json.dumps(payload, indent=2, sort_keys=True))
             return 0
