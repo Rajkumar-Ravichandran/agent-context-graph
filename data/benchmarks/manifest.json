@@ -340,6 +340,19 @@
       ]
     },
     {
+      "id": "sandbox-egress-ladder",
+      "path": "examples/benchmark/sandbox-egress-ladder.jsonl",
+      "namespace": "sndbx",
+      "task": "ML sandbox outbound egress oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:ml-sandbox-cluster",
+        "trace:sandbox-audit-2026-05",
+        "decision:sandbox-egress-policy",
+        "doc:sandbox-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

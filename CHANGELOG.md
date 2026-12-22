@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.98] — 2026-12-22
+
+Twenty-ninth default fixture `sandbox-egress-ladder`; 138-task discover portfolio — [RELEASE_v0.3.98.md](docs/RELEASE_v0.3.98.md).
+
 ## [0.3.97] — 2026-12-22
 
 Scale `synthetic-hub-360`; 135-task discover portfolio — [RELEASE_v0.3.97.md](docs/RELEASE_v0.3.97.md).

@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:ml-sandbox-cluster", "kind": "entity", "label": "ML training sandbox cluster", "props": {"tier": "critical"}, "namespace": "sndbx"}
+{"record_type": "node", "id": "entity:egress-firewall", "kind": "entity", "label": "Egress inspection firewall", "props": {}, "namespace": "sndbx"}
+{"record_type": "node", "id": "entity:research-portal", "kind": "entity", "label": "Research team portal", "props": {}, "namespace": "sndbx"}
+{"record_type": "node", "id": "trace:sandbox-audit-2026-05", "kind": "trace", "label": "Sandbox egress compliance audit May", "props": {"scope": "production"}, "namespace": "sndbx"}
+{"record_type": "node", "id": "trace:portal-refresh", "kind": "trace", "label": "research portal content refresh trace", "props": {}, "namespace": "sndbx"}
+{"record_type": "node", "id": "decision:sandbox-egress-policy", "kind": "decision", "label": "Open outbound network paths from sandboxes only after security review and destination allowlist update", "props": {"status": "active"}, "namespace": "sndbx", "valid_from": "2026-05-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:portal-banner", "kind": "decision", "label": "Show GPU quota banner on research portal", "props": {"status": "active"}, "namespace": "sndbx"}
+{"record_type": "node", "id": "doc:sandbox-runbook", "kind": "doc", "label": "Sandbox egress oncall runbook", "props": {"path": "docs/sandbox-egress.md"}, "namespace": "sndbx"}
+{"record_type": "node", "id": "doc:portal-style", "kind": "doc", "label": "Research portal style guide", "props": {}, "namespace": "sndbx"}
+{"record_type": "node", "id": "memory:sandbox-oncall", "kind": "memory", "label": "Sandbox egress oncall rotation", "props": {}, "namespace": "sndbx"}
+{"record_type": "node", "id": "knowledge:egress-standards", "kind": "knowledge", "label": "Enterprise sandbox egress governance standards", "props": {}, "namespace": "sndbx"}
+{"record_type": "edge", "id": "informed:egress", "src_id": "decision:sandbox-egress-policy", "dst_id": "trace:sandbox-audit-2026-05", "rel_type": "INFORMED_BY", "namespace": "sndbx"}
+{"record_type": "edge", "id": "doc:sandbox", "src_id": "doc:sandbox-runbook", "dst_id": "decision:sandbox-egress-policy", "rel_type": "DOCUMENTS", "namespace": "sndbx"}
+{"record_type": "edge", "id": "owns:cluster", "src_id": "memory:sandbox-oncall", "dst_id": "entity:ml-sandbox-cluster", "rel_type": "OWNS", "namespace": "sndbx"}
+{"record_type": "edge", "id": "doc:portal", "src_id": "doc:portal-style", "dst_id": "decision:portal-banner", "rel_type": "DOCUMENTS", "namespace": "sndbx"}
+{"record_type": "edge", "id": "inspect:firewall", "src_id": "entity:egress-firewall", "dst_id": "entity:ml-sandbox-cluster", "rel_type": "CALLS", "namespace": "sndbx"}

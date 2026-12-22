@@ -93,4 +93,12 @@ BENCH_POLICY_CASES = [
         18940,
         id="break-glass-ladder",
     ),
+    pytest.param(
+        "sandbox-egress-ladder",
+        "decision:sandbox-egress-policy",
+        "2026-05-01T00:00:00Z",
+        "2026-04-30T23:59:59Z",
+        18960,
+        id="sandbox-egress-ladder",
+    ),
 ]

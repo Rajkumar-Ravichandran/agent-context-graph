@@ -18,5 +18,5 @@ def test_check_discover_portfolio_profiles_ok_on_golden() -> None:
     assert proc.returncode == 0, proc.stderr
     payload = json.loads(proc.stdout)
     assert payload["status"] == "ok"
-    assert payload["total_tasks"] == 135
-    assert payload["profiles"] == 45
+    assert payload["total_tasks"] == 138
+    assert payload["profiles"] == 46
