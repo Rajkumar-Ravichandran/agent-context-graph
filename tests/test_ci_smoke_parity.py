@@ -28,3 +28,18 @@ def test_ci_workflow_runs_published_metrics_sanity() -> None:
     yml = CI_YML.read_text(encoding="utf-8")
     assert "eval/check_published_metrics_files.py" in yml
     assert "eval/check_manifest_fixtures_validate.py" in yml
+
+
+_PHASE_F_EVAL_GATES = (
+    "eval/check_published_recall_report.py",
+    "eval/check_policy_ladder_presets.py",
+    "eval/check_release_policy.py",
+)
+
+
+def test_ci_workflow_matches_ci_smoke_phase_f_gates() -> None:
+    smoke = CI_SMOKE.read_text(encoding="utf-8")
+    yml = CI_YML.read_text(encoding="utf-8")
+    for gate in _PHASE_F_EVAL_GATES:
+        assert gate in smoke, gate
+        assert gate in yml, gate

@@ -15,6 +15,8 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 | `eval/check_manifest_fixtures_validate.py` | All manifest bench JSONL strict validation |
 | `eval/check_manifest_policy_temporal.py` | Decision-policy `valid_from` + as-of ingest gate |
 | `eval/check_synthetic_scale_presets.py` | Scale synthetic manifest ↔ `hub-*` PRESETS bijection |
+| `eval/check_policy_ladder_presets.py` | Policy ladder presets ↔ JSONL parity (Phase F+ Q3) |
+| `eval/check_release_policy.py` | Default/scale fixture caps unless `ALLOW_*_BUMP` (Phase F+ Q4) |
 | `acg bench` | Default-tier recall gates; artifact `bench-ci-report.json` uploaded |
 | `eval/check_bench_report.py` | Bench JSON FTS + `all_fixtures_hybrid_embedding` vs `published_metrics.json` |
 | Job `bench-scale` (main/tags) | `acg bench --include-scale` vs `published_metrics_scale.json` |

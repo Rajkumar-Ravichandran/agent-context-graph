@@ -35,7 +35,7 @@ python scripts/print_hub_trend_row.py \
 Use or adapt when bumping the hub blurb:
 
 - **Discover:** `156-task` `export-discover --portfolio`
-- **Bench:** FTS + hybrid embedding JSON ↔ `published_metrics` (`check_bench_report.py`); `bench-scale` + `bench-props` jobs on main/tags
+- **Bench:** FTS + hybrid embedding JSON ↔ `published_metrics` (`check_bench_report.py`); pinned [`RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md); `bench-scale` + `bench-props` jobs on main/tags
 - **Upstream:** TraceBench summary + KGA builder parity (`portfolio-upstream` workflow)
 - **Distribution:** wheel includes `discover_profiles.json`; tag `publish` dry-run
 
