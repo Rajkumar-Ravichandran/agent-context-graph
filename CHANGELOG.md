@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.121] — 2026-12-22
+
+Portfolio hub companion version sync script; publish ↔ `build_wheel_smoke` parity test — [RELEASE_v0.3.121.md](docs/RELEASE_v0.3.121.md).
+
 ## [0.3.120] — 2026-12-22
 
 MCP recall-check pytest parity; `acg recall-report --check` on publish wheel install — [RELEASE_v0.3.120.md](docs/RELEASE_v0.3.120.md).

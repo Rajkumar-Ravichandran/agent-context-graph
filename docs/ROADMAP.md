@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.120**)
+## Current snapshot (**v0.3.121**)
 
 | Area | Evidence |
 |------|----------|
@@ -393,6 +393,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | IR | **v0.3.119** wheel sync hygiene release |
 | 2026-12-22 | IS | MCP `contextgraph_recall_check` pytest parity; publish wheel recall gate |
 | 2026-12-22 | IT | **v0.3.120** recall MCP + wheel publish gate release |
+| 2026-12-22 | IU | `sync_hub_companion_version.py` + publish/wheel smoke parity test |
+| 2026-12-22 | IV | **v0.3.121** portfolio hub sync helper release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1357,3 +1359,4 @@ Bench + discover portfolio already cover policy temporal gates, hybrid fusion, s
 - [x] Scale bump policy documented + enforced in release checklist (Q4)
 - [x] MCP `contextgraph_recall_check` parity test (`tests/test_mcp_recall_check.py`)
 - [x] Publish workflow + `build_wheel_smoke.sh` run `acg recall-report --check` on installed wheel
+- [x] Portfolio hub companion version sync (`scripts/sync_hub_companion_version.py` + [HUB_SYNC.md](HUB_SYNC.md))

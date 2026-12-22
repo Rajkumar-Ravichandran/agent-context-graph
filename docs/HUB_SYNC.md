@@ -11,16 +11,25 @@ Run this checklist after **`main` is green**, you have cut a **`v*`** tag, and (
 | 1 | `./scripts/tag_release_checklist.sh` on the tag commit (includes `ci_smoke.sh`) |
 | 2 | `./scripts/gh_verify_tag_workflows.sh` — **`ci`**, **`publish`**, **`portfolio-upstream`** on the tag commit |
 | 3 | If discover profiles changed: [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md) + **`portfolio-upstream`** workflow (runs automatically on `v*` tags when enabled in CI) |
-| 4 | Update hub files below |
+| 4 | Update hub files below (or run **`sync_hub_companion_version.py`** + **`print_hub_trend_row.py`**) |
 | 5 | `docs/ROADMAP.md` execution log if the milestone warrants a new phase note |
 
 Skip hub edits for doc-only patches that do not change eval gates, version story, or portfolio task count.
 
 ## Hub file edits
 
-1. **`github-portfolio/PORTFOLIO_INDEX.md`** — companion line: current **`vX.Y.Z`**, headline gates (discover task count, bench/CI parity, upstream workflows).
-2. **`github-portfolio/EVAL_STACK.md`** — ACG table row: same version + gate bullets aligned with [CI.md](CI.md).
-3. **`github-portfolio/TREND_LEDGER.jsonl`** — append one JSONL line:
+1. **Version bump (companion lines):**
+
+```bash
+export HUB_ROOT=/path/to/github-portfolio   # or --hub-root
+python scripts/sync_hub_companion_version.py
+```
+
+Updates **`PORTFOLIO_INDEX.md`** and **`EVAL_STACK.md`** agent-context-graph `**vX.Y.Z**` from `pyproject.toml`.
+
+2. **`github-portfolio/PORTFOLIO_INDEX.md`** — companion blurb: discover task count, recall gates (manual prose if the release story changed).
+3. **`github-portfolio/EVAL_STACK.md`** — ACG table row gate bullets aligned with [CI.md](CI.md) when gates changed.
+4. **`github-portfolio/TREND_LEDGER.jsonl`** — append one JSONL line:
 
 ```bash
 python scripts/print_hub_trend_row.py \
@@ -37,7 +46,7 @@ Use or adapt when bumping the hub blurb:
 - **Discover:** `156-task` `export-discover --portfolio`
 - **Bench:** FTS + hybrid embedding JSON ↔ `published_metrics` (`check_bench_report.py`); pinned [`RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md); `acg recall-report --check`; `bench-scale` + `bench-props` jobs on main/tags
 - **Upstream:** TraceBench summary + KGA builder parity (`portfolio-upstream` workflow)
-- **Distribution:** wheel includes `discover_profiles.json`; tag `publish` dry-run
+- **Distribution:** wheel includes `discover_profiles.json` + `published_benchmarks/*`; tag **`publish`** runs `acg recall-report --check` on installed wheel
 
 ## Related docs
 
