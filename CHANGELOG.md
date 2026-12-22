@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.101] — 2026-12-22
+
+Scale `synthetic-hub-400`; 147-task discover portfolio — [RELEASE_v0.3.101.md](docs/RELEASE_v0.3.101.md).
+
 ## [0.3.100] — 2026-12-22
 
 Thirtieth default fixture `audit-export-ladder`; 144-task discover portfolio — [RELEASE_v0.3.100.md](docs/RELEASE_v0.3.100.md).

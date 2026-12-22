@@ -644,6 +644,20 @@
         ],
         "max_depth": 3
       }
+    },
+    {
+      "fixture_id": "synthetic-hub-400",
+      "portfolio_namespace": "synth-hub-400",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "synthetic-hub-400-policy",
+        "start_id": "decision:policy",
+        "required_evidence": [
+          "doc:runbook",
+          "trace:run-log"
+        ],
+        "max_depth": 3
+      }
     }
   ]
 }
