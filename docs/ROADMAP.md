@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.108**)
+## Current snapshot (**v0.3.109**)
 
 | Area | Evidence |
 |------|----------|
@@ -370,7 +370,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | HU | Phase F+ Q3 — all 24 template policy ladders auto-parsed; factory gate green |
 | 2026-12-22 | HV | **v0.3.107** Q3 completion release |
 | 2026-12-22 | HW | Multi-tier `RECALL_REPORT.md` + baseline-aware recall gate |
-| 2026-12-22 | HX | **v0.3.108** published recall ops release |
+| 2026-12-22 | HX | **v0.3.109** published recall ops release (supersedes mis-pointed `v0.3.108` tag) |
 
 ## Phase G — TraceBench smoke `[x]`
 

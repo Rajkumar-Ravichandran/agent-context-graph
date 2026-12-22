@@ -2,9 +2,13 @@
 
 ## [Unreleased]
 
+## [0.3.109] — 2026-12-22
+
+Multi-tier published recall: pinned `RECALL_REPORT.md` + `check_published_recall_report.py` (baseline floors across default, scale, props) — [RELEASE_v0.3.109.md](docs/RELEASE_v0.3.109.md).
+
 ## [0.3.108] — 2026-12-22
 
-Multi-tier published recall: pinned `RECALL_REPORT.md` + `check_published_recall_report.py` (baseline floors across default, scale, props) — [RELEASE_v0.3.108.md](docs/RELEASE_v0.3.108.md).
+Withdrawn tag (pointed at wrong commit); use **v0.3.109**.
 
 ## [0.3.107] — 2026-12-22
 
