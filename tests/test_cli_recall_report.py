@@ -35,3 +35,17 @@ def test_cli_recall_report_json_matches_eval_script() -> None:
     assert cli_payload["default_fixture_count"] == eval_payload["default_fixture_count"]
     assert cli_payload["below_baseline_floor"] == eval_payload["below_baseline_floor"]
     assert set(cli_payload["tiers"]) == set(eval_payload["tiers"])
+
+
+def test_cli_recall_report_check_exit_zero() -> None:
+    proc = subprocess.run(
+        [sys.executable, "-m", "acg.cli", "recall-report", "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        env={**__import__("os").environ, "PYTHONPATH": str(ROOT / "src")},
+    )
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["recall_ok"] is True
+    assert not payload["below_baseline_floor"]

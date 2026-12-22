@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.113] — 2026-12-22
+
+`acg recall-report --check` exits non-zero when recalls fall below baseline floors — [RELEASE_v0.3.113.md](docs/RELEASE_v0.3.113.md).
+
 ## [0.3.112] — 2026-12-22
 
 `refresh_published_metrics.py` regenerates `RECALL_REPORT.md` and runs recall CI gate — [RELEASE_v0.3.112.md](docs/RELEASE_v0.3.112.md).

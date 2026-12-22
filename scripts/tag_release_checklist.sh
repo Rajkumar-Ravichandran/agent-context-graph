@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 echo "== ACG tag release checklist =="
 echo "Version: $(grep -E '^version' pyproject.toml | head -1)"
+echo "Pinned recall: acg recall-report --check  # expect recall_ok true"
 echo "Q4 eval expansion: default cap + scale cap in data/benchmarks/release_policy.json"
 echo "  If you raised fixture cardinality: ALLOW_DEFAULT_FIXTURE_BUMP=1 ALLOW_SCALE_BUMP=1 ./scripts/ci_smoke.sh"
 ./scripts/ci_smoke.sh

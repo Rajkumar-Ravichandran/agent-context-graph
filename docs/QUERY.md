@@ -77,6 +77,7 @@ Roll up pinned **`published_metrics*.json`** (default, scale, props tiers) with 
 ```bash
 acg recall-report --format json
 acg recall-report --format markdown   # writes data/benchmarks/RECALL_REPORT.md
+acg recall-report --check             # exit 1 if below baselines*.json floors
 ```
 
-JSON shape matches `python eval/publish_recall_report.py --format json`. CI: [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py).
+`--check` prints JSON with `recall_ok` (same rollup as `--format json`). CI: [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py).
