@@ -25,6 +25,7 @@
     "data-retention-ladder": 1.0,
     "encryption-key-ladder": 1.0,
     "network-segmentation-ladder": 1.0,
-    "container-image-ladder": 1.0
+    "container-image-ladder": 1.0,
+    "finops-budget-ladder": 1.0
   }
 }

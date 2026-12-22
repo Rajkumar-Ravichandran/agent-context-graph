@@ -288,6 +288,19 @@
       ]
     },
     {
+      "id": "finops-budget-ladder",
+      "path": "examples/benchmark/finops-budget-ladder.jsonl",
+      "namespace": "finops",
+      "task": "cloud budget cap FinOps oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:cloud-billing-api",
+        "trace:budget-audit-2026-01",
+        "decision:finops-budget-policy",
+        "doc:finops-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

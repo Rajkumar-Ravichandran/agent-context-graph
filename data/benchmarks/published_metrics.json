@@ -77,6 +77,13 @@
       "task": "encryption key rotation oncall audit trail",
       "use_embedding": false
     },
+    "finops-budget-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "cloud budget cap FinOps oncall audit trail",
+      "use_embedding": false
+    },
     "identity-federation-ladder": {
       "gold_count": 4,
       "node_count": 7,
@@ -245,6 +252,13 @@
       "node_count": 6,
       "recall_at_gold": 1.0,
       "task": "encryption key rotation oncall audit trail",
+      "use_embedding": true
+    },
+    "finops-budget-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "cloud budget cap FinOps oncall audit trail",
       "use_embedding": true
     },
     "identity-federation-ladder": {
