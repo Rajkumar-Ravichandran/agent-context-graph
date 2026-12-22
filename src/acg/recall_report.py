@@ -18,7 +18,13 @@ def package_root() -> Path:
 
 
 def bench_dir(root: Path | None = None) -> Path:
-    return (root or package_root()) / "data" / "benchmarks"
+    repo_bench = (root or package_root()) / "data" / "benchmarks"
+    if (repo_bench / "published_metrics.json").is_file():
+        return repo_bench
+    pkg_bench = Path(__file__).resolve().parent / "published_benchmarks"
+    if (pkg_bench / "published_metrics.json").is_file():
+        return pkg_bench
+    raise FileNotFoundError("published metrics directory not found (clone or wheel install)")
 
 
 def default_recall_md_path(root: Path | None = None) -> Path:
@@ -126,7 +132,7 @@ def build_report(
 
 def build_all_tiers_report(root: Path | None = None) -> dict[str, Any]:
     root_path = root or package_root()
-    bench = bench_dir(root_path)
+    bench = bench_dir(root)
     tiers: dict[str, Any] = {}
     combined_below: list[str] = []
     for tier_name, metrics_name, baselines_name in TIER_SPECS:

@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.117**)
+## Current snapshot (**v0.3.118**)
 
 | Area | Evidence |
 |------|----------|
@@ -387,6 +387,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | IL | **v0.3.116** Phase F+ acceptance ops release |
 | 2026-12-22 | IM | Tag checklist runs `phase_f_plus_acceptance` before `ci_smoke`; PLAN post-F+ |
 | 2026-12-22 | IN | **v0.3.117** release ops discipline |
+| 2026-12-22 | IO | Wheel `published_benchmarks/*` for pip `acg recall-report` |
+| 2026-12-22 | IP | **v0.3.118** packaged recall metrics release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1346,5 +1348,6 @@ Bench + discover portfolio already cover policy temporal gates, hybrid fusion, s
 - [x] `refresh_published_metrics.py` rewrites `RECALL_REPORT.md` after metrics refresh
 - [x] `acg recall-report --check` exit gate for sub-baseline pinned recalls
 - [x] Recall gate HTTP `/v1/recall/check` + MCP `contextgraph_recall_check`
+- [x] Packaged `published_benchmarks/*` in wheel for pip `acg recall-report`
 - [x] Policy ladder generator (Q3) — all template `*-ladder` fixtures parsed into presets; generator round-trip gated in CI
 - [x] Scale bump policy documented + enforced in release checklist (Q4)

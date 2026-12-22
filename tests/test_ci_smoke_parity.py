@@ -32,6 +32,7 @@ def test_ci_workflow_runs_published_metrics_sanity() -> None:
 
 _PHASE_F_EVAL_GATES = (
     "eval/check_published_recall_report.py",
+    "eval/check_packaged_published_benchmarks.py",
     "eval/check_policy_ladder_presets.py",
     "eval/check_release_policy.py",
 )

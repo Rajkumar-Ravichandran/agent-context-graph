@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.118] — 2026-12-22
+
+Package `published_benchmarks/*` in wheel for `acg recall-report` after pip install — [RELEASE_v0.3.118.md](docs/RELEASE_v0.3.118.md).
+
 ## [0.3.117] — 2026-12-22
 
 Tag checklist prefetches Phase F+ acceptance; PLAN/EMBEDDINGS post-F+ ops — [RELEASE_v0.3.117.md](docs/RELEASE_v0.3.117.md).

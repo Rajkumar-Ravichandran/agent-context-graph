@@ -48,11 +48,31 @@ def _write_payload(path: Path, payload: dict[str, object]) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def _sync_packaged_published_benchmarks() -> None:
+    import shutil
+
+    names = (
+        "published_metrics.json",
+        "published_metrics_scale.json",
+        "published_metrics_props.json",
+        "baselines.json",
+        "baselines_scale.json",
+        "baselines_props.json",
+        "RECALL_REPORT.md",
+    )
+    src_dir = ROOT / "data" / "benchmarks"
+    dst_dir = ROOT / "src" / "acg" / "published_benchmarks"
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        shutil.copy2(src_dir / name, dst_dir / name)
+
+
 def _refresh_recall_report() -> None:
     from acg.recall_report import build_all_tiers_report, format_report
 
     report = build_all_tiers_report(ROOT)
     format_report(report, fmt="markdown", use_default_out=True, root=ROOT)
+    _sync_packaged_published_benchmarks()
     checker = ROOT / "eval" / "check_published_recall_report.py"
     proc = subprocess.run(
         [sys.executable, str(checker)],

@@ -1,0 +1,464 @@
+{
+  "fixtures": {
+    "access-audit-ladder": {
+      "gold_count": 4,
+      "node_count": 8,
+      "recall_at_gold": 1.0,
+      "task": "privileged access review oncall audit trail",
+      "use_embedding": false
+    },
+    "api-deprecation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "public API sunset deprecation oncall audit trail",
+      "use_embedding": false
+    },
+    "audit-export-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "regulated audit log export oncall audit trail",
+      "use_embedding": false
+    },
+    "auth-middleware": {
+      "gold_count": 3,
+      "node_count": 5,
+      "recall_at_gold": 1.0,
+      "task": "payments auth middleware",
+      "use_embedding": false
+    },
+    "break-glass-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "emergency break-glass production access oncall audit trail",
+      "use_embedding": false
+    },
+    "certificate-lifecycle-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "TLS certificate renewal PKI oncall audit trail",
+      "use_embedding": false
+    },
+    "change-freeze-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "production change freeze oncall exception audit trail",
+      "use_embedding": false
+    },
+    "config-drift-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "feature flag drift oncall rollback runbook",
+      "use_embedding": false
+    },
+    "container-image-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "container image scan digest pin oncall audit trail",
+      "use_embedding": false
+    },
+    "data-platform-stress": {
+      "gold_count": 4,
+      "node_count": 9,
+      "recall_at_gold": 1.0,
+      "task": "lineage catalog oncall runbook backfill",
+      "use_embedding": false
+    },
+    "data-retention-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "customer data retention deletion oncall audit trail",
+      "use_embedding": false
+    },
+    "decision-chain": {
+      "gold_count": 3,
+      "node_count": 5,
+      "recall_at_gold": 1.0,
+      "task": "rollback oncall api gateway",
+      "use_embedding": false
+    },
+    "dr-drill-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "disaster recovery failover drill oncall runbook",
+      "use_embedding": false
+    },
+    "encryption-key-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "encryption key rotation oncall audit trail",
+      "use_embedding": false
+    },
+    "finops-budget-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "cloud budget cap FinOps oncall audit trail",
+      "use_embedding": false
+    },
+    "identity-federation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "enterprise SSO federation oncall audit trail",
+      "use_embedding": false
+    },
+    "immutable-backup-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "regulated immutable backup oncall recovery audit trail",
+      "use_embedding": false
+    },
+    "incident-ladder": {
+      "gold_count": 4,
+      "node_count": 10,
+      "recall_at_gold": 1.0,
+      "task": "fraud detection oncall pipeline",
+      "use_embedding": false
+    },
+    "model-governance-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "production ML model approval oncall audit trail",
+      "use_embedding": false
+    },
+    "multi-tenant": {
+      "gold_count": 3,
+      "node_count": 4,
+      "recall_at_gold": 1.0,
+      "task": "gateway rate limit runbook",
+      "use_embedding": false
+    },
+    "network-segmentation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "network segmentation zero trust oncall audit trail",
+      "use_embedding": false
+    },
+    "privacy-audit-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "data subject access request oncall privacy audit trail",
+      "use_embedding": false
+    },
+    "privileged-session-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "privileged production session oncall audit trail",
+      "use_embedding": false
+    },
+    "release-train": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "canary release gate oncall pipeline runbook",
+      "use_embedding": false
+    },
+    "sandbox-egress-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "ML sandbox outbound egress oncall audit trail",
+      "use_embedding": false
+    },
+    "secrets-rotation-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "API credential rotation oncall audit trail",
+      "use_embedding": false
+    },
+    "service-mesh": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "checkout latency observability trace",
+      "use_embedding": false
+    },
+    "slo-burn-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "error budget burn SLO oncall escalation runbook",
+      "use_embedding": false
+    },
+    "supply-chain-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "third party dependency audit oncall sbom trail",
+      "use_embedding": false
+    },
+    "synthetic-hub-40": {
+      "gold_count": 5,
+      "node_count": 12,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "vendor-review-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "SaaS vendor security review oncall audit trail",
+      "use_embedding": false
+    },
+    "webhook-signing-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "webhook HMAC signing rotation oncall audit trail",
+      "use_embedding": false
+    }
+  },
+  "fixtures_hybrid_embedding": {
+    "access-audit-ladder": {
+      "gold_count": 4,
+      "node_count": 8,
+      "recall_at_gold": 1.0,
+      "task": "privileged access review oncall audit trail",
+      "use_embedding": true
+    },
+    "api-deprecation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "public API sunset deprecation oncall audit trail",
+      "use_embedding": true
+    },
+    "audit-export-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "regulated audit log export oncall audit trail",
+      "use_embedding": true
+    },
+    "auth-middleware": {
+      "gold_count": 3,
+      "node_count": 5,
+      "recall_at_gold": 1.0,
+      "task": "payments auth middleware",
+      "use_embedding": true
+    },
+    "break-glass-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "emergency break-glass production access oncall audit trail",
+      "use_embedding": true
+    },
+    "certificate-lifecycle-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "TLS certificate renewal PKI oncall audit trail",
+      "use_embedding": true
+    },
+    "change-freeze-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "production change freeze oncall exception audit trail",
+      "use_embedding": true
+    },
+    "config-drift-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "feature flag drift oncall rollback runbook",
+      "use_embedding": true
+    },
+    "container-image-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "container image scan digest pin oncall audit trail",
+      "use_embedding": true
+    },
+    "data-platform-stress": {
+      "gold_count": 4,
+      "node_count": 9,
+      "recall_at_gold": 1.0,
+      "task": "lineage catalog oncall runbook backfill",
+      "use_embedding": true
+    },
+    "data-retention-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "customer data retention deletion oncall audit trail",
+      "use_embedding": true
+    },
+    "decision-chain": {
+      "gold_count": 3,
+      "node_count": 5,
+      "recall_at_gold": 1.0,
+      "task": "rollback oncall api gateway",
+      "use_embedding": true
+    },
+    "dr-drill-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "disaster recovery failover drill oncall runbook",
+      "use_embedding": true
+    },
+    "encryption-key-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "encryption key rotation oncall audit trail",
+      "use_embedding": true
+    },
+    "finops-budget-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "cloud budget cap FinOps oncall audit trail",
+      "use_embedding": true
+    },
+    "identity-federation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "enterprise SSO federation oncall audit trail",
+      "use_embedding": true
+    },
+    "immutable-backup-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "regulated immutable backup oncall recovery audit trail",
+      "use_embedding": true
+    },
+    "incident-ladder": {
+      "gold_count": 4,
+      "node_count": 10,
+      "recall_at_gold": 1.0,
+      "task": "fraud detection oncall pipeline",
+      "use_embedding": true
+    },
+    "model-governance-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "production ML model approval oncall audit trail",
+      "use_embedding": true
+    },
+    "multi-tenant": {
+      "gold_count": 3,
+      "node_count": 4,
+      "recall_at_gold": 1.0,
+      "task": "gateway rate limit runbook",
+      "use_embedding": true
+    },
+    "network-segmentation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "network segmentation zero trust oncall audit trail",
+      "use_embedding": true
+    },
+    "privacy-audit-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "data subject access request oncall privacy audit trail",
+      "use_embedding": true
+    },
+    "privileged-session-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "privileged production session oncall audit trail",
+      "use_embedding": true
+    },
+    "release-train": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "canary release gate oncall pipeline runbook",
+      "use_embedding": true
+    },
+    "sandbox-egress-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "ML sandbox outbound egress oncall audit trail",
+      "use_embedding": true
+    },
+    "secrets-rotation-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "API credential rotation oncall audit trail",
+      "use_embedding": true
+    },
+    "service-mesh": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "checkout latency observability trace",
+      "use_embedding": true
+    },
+    "slo-burn-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "error budget burn SLO oncall escalation runbook",
+      "use_embedding": true
+    },
+    "supply-chain-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "third party dependency audit oncall sbom trail",
+      "use_embedding": true
+    },
+    "synthetic-hub-40": {
+      "gold_count": 5,
+      "node_count": 12,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "vendor-review-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "SaaS vendor security review oncall audit trail",
+      "use_embedding": true
+    },
+    "webhook-signing-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "webhook HMAC signing rotation oncall audit trail",
+      "use_embedding": true
+    }
+  },
+  "min_recall_at_gold": 0.66,
+  "published_at": "2026-12-21",
+  "schema_version": 2,
+  "sketch_with_embedding": {
+    "gold_count": 3,
+    "node_count": 5,
+    "recall_at_gold": 1.0,
+    "task": "payments auth middleware",
+    "use_embedding": true
+  }
+}

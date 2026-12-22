@@ -28,6 +28,7 @@ def test_eval_spine_referenced_paths_exist() -> None:
         "eval/check_published_recall_report.py",
         "data/benchmarks/RECALL_REPORT.md",
         "scripts/phase_f_plus_acceptance.sh",
+        "eval/check_packaged_published_benchmarks.py",
     }
     paths |= required
     missing: list[str] = []

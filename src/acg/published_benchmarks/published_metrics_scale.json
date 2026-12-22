@@ -1,0 +1,276 @@
+{
+  "fixtures": {
+    "synthetic-hub-100": {
+      "gold_count": 5,
+      "node_count": 12,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-120": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-140": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-160": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-180": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-200": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-220": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-240": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-260": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-280": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-300": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-320": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-340": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-360": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-380": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-400": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-420": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-60": {
+      "gold_count": 5,
+      "node_count": 12,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
+    "synthetic-hub-80": {
+      "gold_count": 5,
+      "node_count": 12,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    }
+  },
+  "fixtures_hybrid_embedding": {
+    "synthetic-hub-100": {
+      "gold_count": 5,
+      "node_count": 12,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-120": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-140": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-160": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-180": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-200": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-220": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-240": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-260": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-280": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-300": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-320": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-340": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-360": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-380": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-400": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-420": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-60": {
+      "gold_count": 5,
+      "node_count": 12,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-80": {
+      "gold_count": 5,
+      "node_count": 12,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    }
+  },
+  "min_recall_at_gold": 0.66,
+  "published_at": "2026-12-21",
+  "schema_version": 1,
+  "tier": "scale"
+}
