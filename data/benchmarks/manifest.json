@@ -314,6 +314,19 @@
       ]
     },
     {
+      "id": "webhook-signing-ladder",
+      "path": "examples/benchmark/webhook-signing-ladder.jsonl",
+      "namespace": "whsign",
+      "task": "webhook HMAC signing rotation oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:webhook-gateway",
+        "trace:webhook-audit-2026-03",
+        "decision:webhook-signing-policy",
+        "doc:webhook-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

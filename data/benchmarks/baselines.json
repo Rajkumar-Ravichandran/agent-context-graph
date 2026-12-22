@@ -27,6 +27,7 @@
     "network-segmentation-ladder": 1.0,
     "container-image-ladder": 1.0,
     "finops-budget-ladder": 1.0,
-    "certificate-lifecycle-ladder": 1.0
+    "certificate-lifecycle-ladder": 1.0,
+    "webhook-signing-ladder": 1.0
   }
 }

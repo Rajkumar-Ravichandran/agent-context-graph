@@ -181,6 +181,13 @@
       "recall_at_gold": 1.0,
       "task": "SaaS vendor security review oncall audit trail",
       "use_embedding": false
+    },
+    "webhook-signing-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "webhook HMAC signing rotation oncall audit trail",
+      "use_embedding": false
     }
   },
   "fixtures_hybrid_embedding": {
@@ -364,6 +371,13 @@
       "node_count": 6,
       "recall_at_gold": 1.0,
       "task": "SaaS vendor security review oncall audit trail",
+      "use_embedding": true
+    },
+    "webhook-signing-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "webhook HMAC signing rotation oncall audit trail",
       "use_embedding": true
     }
   },

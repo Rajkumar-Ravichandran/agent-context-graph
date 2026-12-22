@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.94] — 2026-12-22
+
+Twenty-seventh default fixture `webhook-signing-ladder`; 126-task discover portfolio — [RELEASE_v0.3.94.md](docs/RELEASE_v0.3.94.md).
+
 ## [0.3.93] — 2026-12-22
 
 Scale `synthetic-hub-320`; 123-task discover portfolio — [RELEASE_v0.3.93.md](docs/RELEASE_v0.3.93.md).

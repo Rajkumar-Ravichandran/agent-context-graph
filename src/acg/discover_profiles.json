@@ -303,6 +303,19 @@
       }
     },
     {
+      "fixture_id": "webhook-signing-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "webhook-signing-ladder",
+        "start_id": "decision:webhook-signing-policy",
+        "required_evidence": [
+          "trace:webhook-audit-2026-03",
+          "doc:webhook-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

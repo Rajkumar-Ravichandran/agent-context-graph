@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:webhook-gateway", "kind": "entity", "label": "Outbound webhook gateway", "props": {"tier": "critical"}, "namespace": "whsign"}
+{"record_type": "node", "id": "entity:partner-registry", "kind": "entity", "label": "Partner integration registry", "props": {}, "namespace": "whsign"}
+{"record_type": "node", "id": "entity:developer-docs", "kind": "entity", "label": "Public developer docs site", "props": {}, "namespace": "whsign"}
+{"record_type": "node", "id": "trace:webhook-audit-2026-03", "kind": "trace", "label": "Webhook signature compliance audit March", "props": {"scope": "production"}, "namespace": "whsign"}
+{"record_type": "node", "id": "trace:docs-refresh", "kind": "trace", "label": "developer docs navigation refresh trace", "props": {}, "namespace": "whsign"}
+{"record_type": "node", "id": "decision:webhook-signing-policy", "kind": "decision", "label": "Rotate webhook signing secrets only after security owner review and partner notification window", "props": {"status": "active"}, "namespace": "whsign", "valid_from": "2026-03-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:docs-banner", "kind": "decision", "label": "Show API changelog banner on developer docs", "props": {"status": "active"}, "namespace": "whsign"}
+{"record_type": "node", "id": "doc:webhook-runbook", "kind": "doc", "label": "Webhook signing oncall runbook", "props": {"path": "docs/webhook-signing.md"}, "namespace": "whsign"}
+{"record_type": "node", "id": "doc:docs-style", "kind": "doc", "label": "Developer docs style guide", "props": {}, "namespace": "whsign"}
+{"record_type": "node", "id": "memory:webhook-oncall", "kind": "memory", "label": "Webhook signing oncall rotation", "props": {}, "namespace": "whsign"}
+{"record_type": "node", "id": "knowledge:webhook-standards", "kind": "knowledge", "label": "Enterprise webhook authenticity standards", "props": {}, "namespace": "whsign"}
+{"record_type": "edge", "id": "informed:webhook", "src_id": "decision:webhook-signing-policy", "dst_id": "trace:webhook-audit-2026-03", "rel_type": "INFORMED_BY", "namespace": "whsign"}
+{"record_type": "edge", "id": "doc:webhook", "src_id": "doc:webhook-runbook", "dst_id": "decision:webhook-signing-policy", "rel_type": "DOCUMENTS", "namespace": "whsign"}
+{"record_type": "edge", "id": "owns:gateway", "src_id": "memory:webhook-oncall", "dst_id": "entity:webhook-gateway", "rel_type": "OWNS", "namespace": "whsign"}
+{"record_type": "edge", "id": "doc:devdocs", "src_id": "doc:docs-style", "dst_id": "decision:docs-banner", "rel_type": "DOCUMENTS", "namespace": "whsign"}
+{"record_type": "edge", "id": "registers:partner", "src_id": "entity:partner-registry", "dst_id": "entity:webhook-gateway", "rel_type": "CALLS", "namespace": "whsign"}

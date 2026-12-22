@@ -77,4 +77,12 @@ BENCH_POLICY_CASES = [
         18920,
         id="certificate-lifecycle-ladder",
     ),
+    pytest.param(
+        "webhook-signing-ladder",
+        "decision:webhook-signing-policy",
+        "2026-03-01T00:00:00Z",
+        "2026-02-28T23:59:59Z",
+        18930,
+        id="webhook-signing-ladder",
+    ),
 ]
