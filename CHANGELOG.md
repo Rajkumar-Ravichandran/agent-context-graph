@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.108] — 2026-12-22
+
+Multi-tier published recall: pinned `RECALL_REPORT.md` + `check_published_recall_report.py` (baseline floors across default, scale, props) — [RELEASE_v0.3.108.md](docs/RELEASE_v0.3.108.md).
+
 ## [0.3.107] — 2026-12-22
 
 Q3 policy ladder factory: parse all 24 template `*-ladder` fixtures from JSONL (`unregistered_policy_ladders: 0`) — [RELEASE_v0.3.107.md](docs/RELEASE_v0.3.107.md).

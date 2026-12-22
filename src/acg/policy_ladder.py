@@ -307,6 +307,7 @@ def policy_ladder_presets(root: Any | None = None) -> dict[str, PolicyLadderSpec
     return load_policy_ladder_presets(root)
 
 
-from pathlib import Path as _Path
-
-PRESETS: dict[str, PolicyLadderSpec] = load_policy_ladder_presets(_Path(__file__).resolve().parents[2])
+def __getattr__(name: str) -> dict[str, PolicyLadderSpec]:
+    if name == "PRESETS":
+        return policy_ladder_presets()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

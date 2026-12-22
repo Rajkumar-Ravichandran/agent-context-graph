@@ -29,7 +29,9 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 | Artifact | Gate |
 |----------|------|
 | [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **156** tasks (52 profiles; 1:1 manifest) |
-| [`eval/publish_recall_report.py`](../eval/publish_recall_report.py) | Human/json recall rollup from pinned `published_metrics.json` |
+| [`data/benchmarks/RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md) | Pinned multi-tier recall narrative (default + scale + props hybrid) |
+| [`eval/publish_recall_report.py`](../eval/publish_recall_report.py) | Regenerate recall markdown/json from `published_metrics*.json` |
+| [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py) | CI + `ci_smoke` — baseline floors + stale `RECALL_REPORT.md` |
 | [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_presets.py) | Policy ladder PRESETS ↔ JSONL parity (Q3) |
 | [`eval/check_release_policy.py`](../eval/check_release_policy.py) | Default/scale fixture caps unless opt-in env (Q4) |
 | `acg export-discover` / `--portfolio` | discover validators; profiles checker = **1:1** manifest ↔ profiles + `published_metrics` tiers + need_graph refs ⊆ fixture JSONL + golden `fixture_need_graphs` ↔ profile `need_graph` |

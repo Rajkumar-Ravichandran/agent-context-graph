@@ -9,9 +9,11 @@ Eval spine and portfolio parity are in place (50+ fixtures, scale opt-in). **Do 
 | Track | What | Why |
 |-------|------|-----|
 | Q1 | Need-graph evidence gate (CLI/HTTP/MCP) | Agents and CI can verify TraceBench evidence without exporting discover JSON |
-| Q2 | `publish_recall_report.py` | Hub/release recall storytelling from pinned `published_metrics.json` |
-| Q3 | Policy ladder generator (planned) | One template instead of dozens of hand-copied JSONL ladders |
-| Q4 | Scale discipline (planned) | Hub scale tiers only when scale recall/regression demands it |
+| Q2 | `RECALL_REPORT.md` + generators | Multi-tier hub/release recall from `published_metrics*.json` + `baselines*.json` |
+| Q3 | Policy ladder generator | 24 JSONL-derived presets; `unregistered_policy_ladders: 0` in CI |
+| Q4 | Scale discipline | `release_policy.json` caps; opt-in `ALLOW_*_BUMP` for fixture growth |
+
+**Post–F+ ops:** pinned multi-tier recall (`RECALL_REPORT.md` + `check_published_recall_report.py`); hub sync per [HUB_SYNC.md](HUB_SYNC.md) on tags.
 
 Ship rhythm: **feature phases** (Q1–Q4) with pytest + `ci_smoke`; avoid version-per-ladder releases unless a fixture encodes a new eval primitive.
 

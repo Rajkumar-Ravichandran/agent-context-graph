@@ -8,6 +8,7 @@ python -m pytest -q
 python eval/check_published_metrics_files.py
 python eval/check_baselines_tiers.py
 python eval/publish_recall_report.py --format json >/dev/null
+python eval/check_published_recall_report.py
 python eval/check_forbidden_naming.py
 acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
 python eval/check_manifest_fixtures_validate.py

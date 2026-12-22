@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.107**)
+## Current snapshot (**v0.3.108**)
 
 | Area | Evidence |
 |------|----------|
@@ -369,6 +369,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | HT | **v0.3.106** Phase F+ ship (need-graph + factory + discipline) |
 | 2026-12-22 | HU | Phase F+ Q3 — all 24 template policy ladders auto-parsed; factory gate green |
 | 2026-12-22 | HV | **v0.3.107** Q3 completion release |
+| 2026-12-22 | HW | Multi-tier `RECALL_REPORT.md` + baseline-aware recall gate |
+| 2026-12-22 | HX | **v0.3.108** published recall ops release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1249,7 +1251,7 @@ Bench + discover portfolio already cover policy temporal gates, hybrid fusion, s
 | Track | Deliverable | Status |
 |-------|-------------|--------|
 | **Q1 Evidence gate** | `acg need-graph check`, `GET /v1/need-graph/check`, MCP `contextgraph_need_graph_check`; discover export uses same reachability helper | `[x]` |
-| **Q2 Recall publication** | `eval/publish_recall_report.py` (markdown/json from `published_metrics.json`) for hub + release notes | `[x]` |
+| **Q2 Recall publication** | `publish_recall_report.py` + pinned [`RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md) (default + scale + props); `check_published_recall_report.py` | `[x]` |
 | **Q3 Ladder factory** | `acg.policy_ladder` (24 JSONL-derived presets) + generator + `check_policy_ladder_presets.py` (`unregistered_policy_ladders: 0`) | `[x]` |
 | **Q4 Scale discipline** | `release_policy.json` + `check_release_policy.py` + [RELEASE_DISCIPLINE.md](RELEASE_DISCIPLINE.md) | `[x]` |
 
@@ -1258,6 +1260,7 @@ Bench + discover portfolio already cover policy temporal gates, hybrid fusion, s
 ```bash
 pytest tests/test_need_graph_check.py tests/test_http_need_graph_check.py tests/test_publish_recall_report.py -q
 python eval/publish_recall_report.py --format json
+python eval/check_published_recall_report.py
 ```
 
 ## Phase AY+ — Continuous improvement `[ongoing]`
@@ -1323,5 +1326,6 @@ python eval/publish_recall_report.py --format json
 - [x] Single ladder list for bench policy temporal + hybrid pytest (`bench_policy_cases` → `bench_hybrid_cases`)
 - [x] Runtime need-graph evidence gate (CLI/HTTP/MCP) shared with discover export
 - [x] Published recall report script for hub/CI human readable metrics
+- [x] Pinned multi-tier `RECALL_REPORT.md` + `check_published_recall_report.py`
 - [x] Policy ladder generator (Q3) — all template `*-ladder` fixtures parsed into presets; generator round-trip gated in CI
 - [x] Scale bump policy documented + enforced in release checklist (Q4)
