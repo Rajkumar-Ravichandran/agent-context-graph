@@ -264,6 +264,19 @@
       }
     },
     {
+      "fixture_id": "container-image-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "container-image-ladder",
+        "start_id": "decision:container-image-policy",
+        "required_evidence": [
+          "trace:image-audit-2025-12",
+          "doc:container-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

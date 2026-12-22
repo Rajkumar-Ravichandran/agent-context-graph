@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:registry-primary", "kind": "entity", "label": "Primary container registry", "props": {"tier": "critical"}, "namespace": "contimg"}
+{"record_type": "node", "id": "entity:ci-runner-pool", "kind": "entity", "label": "Shared CI runner pool", "props": {}, "namespace": "contimg"}
+{"record_type": "node", "id": "entity:internal-wiki", "kind": "entity", "label": "Internal engineering wiki", "props": {}, "namespace": "contimg"}
+{"record_type": "node", "id": "trace:image-audit-2025-12", "kind": "trace", "label": "Container image compliance audit December", "props": {"scope": "production"}, "namespace": "contimg"}
+{"record_type": "node", "id": "trace:wiki-edit", "kind": "trace", "label": "internal wiki edit trace", "props": {}, "namespace": "contimg"}
+{"record_type": "node", "id": "decision:container-image-policy", "kind": "decision", "label": "Deploy container images only after scan pass and immutable digest pin", "props": {"status": "active"}, "namespace": "contimg", "valid_from": "2025-12-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:wiki-banner", "kind": "decision", "label": "Show onboarding banner on internal wiki", "props": {"status": "active"}, "namespace": "contimg"}
+{"record_type": "node", "id": "doc:container-runbook", "kind": "doc", "label": "Container image oncall runbook", "props": {"path": "docs/container-images.md"}, "namespace": "contimg"}
+{"record_type": "node", "id": "doc:wiki-style", "kind": "doc", "label": "Internal wiki style guide", "props": {}, "namespace": "contimg"}
+{"record_type": "node", "id": "memory:container-oncall", "kind": "memory", "label": "Container supply oncall rotation", "props": {}, "namespace": "contimg"}
+{"record_type": "node", "id": "knowledge:artifact-standards", "kind": "knowledge", "label": "Enterprise software artifact standards", "props": {}, "namespace": "contimg"}
+{"record_type": "edge", "id": "informed:image", "src_id": "decision:container-image-policy", "dst_id": "trace:image-audit-2025-12", "rel_type": "INFORMED_BY", "namespace": "contimg"}
+{"record_type": "edge", "id": "doc:container", "src_id": "doc:container-runbook", "dst_id": "decision:container-image-policy", "rel_type": "DOCUMENTS", "namespace": "contimg"}
+{"record_type": "edge", "id": "owns:registry", "src_id": "memory:container-oncall", "dst_id": "entity:registry-primary", "rel_type": "OWNS", "namespace": "contimg"}
+{"record_type": "edge", "id": "doc:wiki", "src_id": "doc:wiki-style", "dst_id": "decision:wiki-banner", "rel_type": "DOCUMENTS", "namespace": "contimg"}
+{"record_type": "edge", "id": "calls:ci", "src_id": "entity:ci-runner-pool", "dst_id": "entity:registry-primary", "rel_type": "CALLS", "namespace": "contimg"}

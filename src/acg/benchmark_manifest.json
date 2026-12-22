@@ -275,6 +275,19 @@
       ]
     },
     {
+      "id": "container-image-ladder",
+      "path": "examples/benchmark/container-image-ladder.jsonl",
+      "namespace": "contimg",
+      "task": "container image scan digest pin oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:registry-primary",
+        "trace:image-audit-2025-12",
+        "decision:container-image-policy",
+        "doc:container-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

@@ -35,6 +35,13 @@
       "task": "feature flag drift oncall rollback runbook",
       "use_embedding": false
     },
+    "container-image-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "container image scan digest pin oncall audit trail",
+      "use_embedding": false
+    },
     "data-platform-stress": {
       "gold_count": 4,
       "node_count": 9,
@@ -196,6 +203,13 @@
       "node_count": 7,
       "recall_at_gold": 1.0,
       "task": "feature flag drift oncall rollback runbook",
+      "use_embedding": true
+    },
+    "container-image-ladder": {
+      "gold_count": 4,
+      "node_count": 6,
+      "recall_at_gold": 1.0,
+      "task": "container image scan digest pin oncall audit trail",
       "use_embedding": true
     },
     "data-platform-stress": {

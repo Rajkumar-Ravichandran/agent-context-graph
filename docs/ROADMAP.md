@@ -4,16 +4,16 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.87**)
+## Current snapshot (**v0.3.88**)
 
 | Area | Evidence |
 |------|----------|
-| Bench recall | **23** default fixtures (+ **11** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
+| Bench recall | **24** default fixtures (+ **11** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **105** tasks (35 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **108** tasks (36 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of,temporal-summary}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **181+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **189+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
 Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
@@ -328,6 +328,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-21 | GE | **v0.3.86** twenty-third default fixture release |
 | 2026-12-21 | GF | Scale `synthetic-hub-260` → **105-task** portfolio |
 | 2026-12-21 | GG | **v0.3.87** scale hub-260 release |
+| 2026-12-22 | GH | Bench `container-image-ladder` → **108-task** portfolio |
+| 2026-12-22 | GI | **v0.3.88** twenty-fourth default fixture release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1065,6 +1067,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship GF under **v0.3.87** tag
 
+## Phase GH — container-image-ladder `[x]`
+
+- [x] Twenty-fourth default-tier fixture + discover profile + bench surface cases; **108-task** golden
+
+## Phase GI — Release v0.3.88 `[x]`
+
+- [x] Ship GH under **v0.3.88** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -1108,6 +1118,7 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Thirtieth manifest fixture / twenty-first default-tier `data-retention-ladder` (PII retention eval slice)
 - [x] Thirty-first manifest fixture / twenty-second default-tier `encryption-key-ladder` (KMS rotation eval slice)
 - [x] Thirty-second manifest fixture / twenty-third default-tier `network-segmentation-ladder` (zero-trust segmentation eval slice)
+- [x] Thirty-third manifest fixture / twenty-fourth default-tier `container-image-ladder` (container artifact eval slice)
 - [x] Scale synthetic PRESETS ↔ manifest bijection + stale JSONL detector in CI
 - [x] Default-tier `synthetic-hub-40` generator preset parity in same checker
 - [x] HTTP `/v1/as-of` parity on ingested bench policy fixture (not sketch-only)
