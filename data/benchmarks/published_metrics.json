@@ -21,6 +21,13 @@
       "task": "payments auth middleware",
       "use_embedding": false
     },
+    "certificate-lifecycle-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "TLS certificate renewal PKI oncall audit trail",
+      "use_embedding": false
+    },
     "change-freeze-ladder": {
       "gold_count": 4,
       "node_count": 6,
@@ -196,6 +203,13 @@
       "node_count": 5,
       "recall_at_gold": 1.0,
       "task": "payments auth middleware",
+      "use_embedding": true
+    },
+    "certificate-lifecycle-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "TLS certificate renewal PKI oncall audit trail",
       "use_embedding": true
     },
     "change-freeze-ladder": {

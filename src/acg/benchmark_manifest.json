@@ -301,6 +301,19 @@
       ]
     },
     {
+      "id": "certificate-lifecycle-ladder",
+      "path": "examples/benchmark/certificate-lifecycle-ladder.jsonl",
+      "namespace": "certlife",
+      "task": "TLS certificate renewal PKI oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:edge-tls-terminator",
+        "trace:cert-audit-2026-01",
+        "decision:cert-lifecycle-policy",
+        "doc:cert-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

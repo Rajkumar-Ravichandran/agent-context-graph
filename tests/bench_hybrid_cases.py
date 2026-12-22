@@ -15,6 +15,7 @@ _HTTP_PORT_BY_FIXTURE: dict[str, int] = {
     "network-segmentation-ladder": 18855,
     "container-image-ladder": 18856,
     "finops-budget-ladder": 18857,
+    "certificate-lifecycle-ladder": 18858,
 }
 
 BENCH_HYBRID_FIXTURE_IDS = [str(case.values[0]) for case in BENCH_POLICY_CASES]

@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:edge-tls-terminator", "kind": "entity", "label": "Edge TLS terminator", "props": {"tier": "critical"}, "namespace": "certlife"}
+{"record_type": "node", "id": "entity:internal-ca", "kind": "entity", "label": "Internal certificate authority", "props": {}, "namespace": "certlife"}
+{"record_type": "node", "id": "entity:status-page", "kind": "entity", "label": "Public status page", "props": {}, "namespace": "certlife"}
+{"record_type": "node", "id": "trace:cert-audit-2026-01", "kind": "trace", "label": "TLS certificate lifecycle compliance audit January", "props": {"scope": "production"}, "namespace": "certlife"}
+{"record_type": "node", "id": "trace:status-refresh", "kind": "trace", "label": "status page copy refresh trace", "props": {}, "namespace": "certlife"}
+{"record_type": "node", "id": "decision:cert-lifecycle-policy", "kind": "decision", "label": "Renew production TLS certificates only after PKI owner review and automated expiry scan", "props": {"status": "active"}, "namespace": "certlife", "valid_from": "2026-02-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:status-banner", "kind": "decision", "label": "Show maintenance banner on status page", "props": {"status": "active"}, "namespace": "certlife"}
+{"record_type": "node", "id": "doc:cert-runbook", "kind": "doc", "label": "TLS certificate lifecycle oncall runbook", "props": {"path": "docs/cert-lifecycle.md"}, "namespace": "certlife"}
+{"record_type": "node", "id": "doc:status-style", "kind": "doc", "label": "Status page style guide", "props": {}, "namespace": "certlife"}
+{"record_type": "node", "id": "memory:cert-oncall", "kind": "memory", "label": "TLS certificate oncall rotation", "props": {}, "namespace": "certlife"}
+{"record_type": "node", "id": "knowledge:tls-standards", "kind": "knowledge", "label": "Enterprise PKI and TLS governance standards", "props": {}, "namespace": "certlife"}
+{"record_type": "edge", "id": "informed:cert", "src_id": "decision:cert-lifecycle-policy", "dst_id": "trace:cert-audit-2026-01", "rel_type": "INFORMED_BY", "namespace": "certlife"}
+{"record_type": "edge", "id": "doc:cert", "src_id": "doc:cert-runbook", "dst_id": "decision:cert-lifecycle-policy", "rel_type": "DOCUMENTS", "namespace": "certlife"}
+{"record_type": "edge", "id": "owns:terminator", "src_id": "memory:cert-oncall", "dst_id": "entity:edge-tls-terminator", "rel_type": "OWNS", "namespace": "certlife"}
+{"record_type": "edge", "id": "doc:status", "src_id": "doc:status-style", "dst_id": "decision:status-banner", "rel_type": "DOCUMENTS", "namespace": "certlife"}
+{"record_type": "edge", "id": "issues:ca", "src_id": "entity:internal-ca", "dst_id": "entity:edge-tls-terminator", "rel_type": "CALLS", "namespace": "certlife"}

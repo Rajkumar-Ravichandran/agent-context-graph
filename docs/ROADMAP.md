@@ -4,13 +4,13 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.91**)
+## Current snapshot (**v0.3.92**)
 
 | Area | Evidence |
 |------|----------|
-| Bench recall | **25** default fixtures (+ **13** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
+| Bench recall | **26** default fixtures (+ **13** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **117** tasks (39 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **120** tasks (40 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of,temporal-summary}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
 | Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **197+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
@@ -336,6 +336,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | GM | **v0.3.90** twenty-fifth default fixture release |
 | 2026-12-22 | GN | Scale `synthetic-hub-300` → **117-task** portfolio |
 | 2026-12-22 | GO | **v0.3.91** scale hub-300 release |
+| 2026-12-22 | GP | Bench `certificate-lifecycle-ladder` → **120-task** portfolio |
+| 2026-12-22 | GQ | **v0.3.92** twenty-sixth default fixture release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1105,6 +1107,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship GN under **v0.3.91** tag
 
+## Phase GP — certificate-lifecycle-ladder `[x]`
+
+- [x] Twenty-sixth default-tier fixture + discover profile + bench surface cases; **120-task** golden
+
+## Phase GQ — Release v0.3.92 `[x]`
+
+- [x] Ship GP under **v0.3.92** tag
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -1150,6 +1160,7 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] Thirty-second manifest fixture / twenty-third default-tier `network-segmentation-ladder` (zero-trust segmentation eval slice)
 - [x] Thirty-third manifest fixture / twenty-fourth default-tier `container-image-ladder` (container artifact eval slice)
 - [x] Thirty-fourth manifest fixture / twenty-fifth default-tier `finops-budget-ladder` (cloud FinOps eval slice)
+- [x] Thirty-fifth manifest fixture / twenty-sixth default-tier `certificate-lifecycle-ladder` (PKI TLS renewal eval slice)
 - [x] Scale synthetic PRESETS ↔ manifest bijection + stale JSONL detector in CI
 - [x] Default-tier `synthetic-hub-40` generator preset parity in same checker
 - [x] HTTP `/v1/as-of` parity on ingested bench policy fixture (not sketch-only)

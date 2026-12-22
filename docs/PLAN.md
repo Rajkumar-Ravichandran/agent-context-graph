@@ -6,7 +6,7 @@
 
 - **Nine default** bench fixtures + **scale** + **props_embedding** tiers; FTS-only fast path: `--fts-only`.
 - Published recall: default + scale + props JSON gated in CI via [`check_bench_report.py`](../eval/check_bench_report.py) (`bench-scale`, `bench-props` jobs).
-- Portfolio: **117-task** `export-discover --portfolio` (39 fixtures, 1:1 manifest); props + scale use `portfolio_namespace`; `check_discover_portfolio_profiles.py`; [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).
+- Portfolio: **120-task** `export-discover --portfolio` (40 fixtures, 1:1 manifest); props + scale use `portfolio_namespace`; `check_discover_portfolio_profiles.py`; [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).
 - Release ops: [`tag_release_checklist.sh`](../scripts/tag_release_checklist.sh), [HUB_SYNC.md](HUB_SYNC.md), [CI.md](CI.md) (ci / publish / portfolio-upstream).
 - Primitives: [PRIMITIVES.md](PRIMITIVES.md).
 - Eval spine map: [EVAL_SPINE.md](EVAL_SPINE.md).

@@ -69,4 +69,12 @@ BENCH_POLICY_CASES = [
         18910,
         id="finops-budget-ladder",
     ),
+    pytest.param(
+        "certificate-lifecycle-ladder",
+        "decision:cert-lifecycle-policy",
+        "2026-02-01T00:00:00Z",
+        "2026-01-31T23:59:59Z",
+        18920,
+        id="certificate-lifecycle-ladder",
+    ),
 ]

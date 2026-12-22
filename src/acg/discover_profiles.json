@@ -290,6 +290,19 @@
       }
     },
     {
+      "fixture_id": "certificate-lifecycle-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "certificate-lifecycle-ladder",
+        "start_id": "decision:cert-lifecycle-policy",
+        "required_evidence": [
+          "trace:cert-audit-2026-01",
+          "doc:cert-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",
