@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.91] — 2026-12-22
+
+Scale `synthetic-hub-300`; 117-task discover portfolio — [RELEASE_v0.3.91.md](docs/RELEASE_v0.3.91.md).
+
 ## [0.3.90] — 2026-12-22
 
 Twenty-fifth default fixture `finops-budget-ladder`; 114-task discover portfolio — [RELEASE_v0.3.90.md](docs/RELEASE_v0.3.90.md).

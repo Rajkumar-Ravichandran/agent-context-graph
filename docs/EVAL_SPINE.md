@@ -13,9 +13,9 @@ One-page map of **eval-gated** artifacts and gates. Apache-2.0 · local-first ·
 | [`eval/refresh_published_metrics.py`](../eval/refresh_published_metrics.py) | Maintainer refresh; re-runs `check_published_metrics_files` on written paths |
 | [`eval/check_published_metrics_files.py`](../eval/check_published_metrics_files.py) | CI + `eval_spine_checks.sh` — hybrid parity; manifest ids/tasks/gold; scale + props tier metadata |
 | [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py) | Compare bench JSON across releases |
-| [`eval/check_manifest_fixtures_validate.py`](../eval/check_manifest_fixtures_validate.py) | All **38** manifest JSONL: `validate --strict-edges` + **`gold_ids` present as nodes** (CI + `ci_smoke`) |
+| [`eval/check_manifest_fixtures_validate.py`](../eval/check_manifest_fixtures_validate.py) | All **39** manifest JSONL: `validate --strict-edges` + **`gold_ids` present as nodes** (CI + `ci_smoke`) |
 | [`eval/check_manifest_policy_temporal.py`](../eval/check_manifest_policy_temporal.py) | Decision-policy fixtures: `valid_from` + as-of before/at ingest gate (CI + `ci_smoke`) |
-| [`eval/check_synthetic_scale_presets.py`](../eval/check_synthetic_scale_presets.py) | Scale synthetics ↔ `hub-60`…`hub-280` PRESETS + default `synthetic-hub-40` ↔ `hub-40` (CI + `ci_smoke`) |
+| [`eval/check_synthetic_scale_presets.py`](../eval/check_synthetic_scale_presets.py) | Scale synthetics ↔ `hub-60`…`hub-300` PRESETS + default `synthetic-hub-40` ↔ `hub-40` (CI + `ci_smoke`) |
 | [`eval/check_baselines_tiers.py`](../eval/check_baselines_tiers.py) | All `baselines*.json` **1:1** with manifest tiers (`eval_spine_checks.sh` + pytest) |
 | [`baselines.json`](../data/benchmarks/baselines.json) | Default-tier recall floors; **1:1** with manifest default fixtures (`tests/test_baselines_manifest.py`, `tests/test_bench_baselines.py`) |
 | [`baselines_scale.json`](../data/benchmarks/baselines_scale.json) | Scale-tier recall floors; **1:1** with `tier: scale` fixtures (`tests/test_baselines_scale_manifest.py`, `tests/test_bench_baselines_scale.py`) |
@@ -28,7 +28,7 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 
 | Artifact | Gate |
 |----------|------|
-| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **114** tasks (38 profiles; 1:1 manifest) |
+| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **117** tasks (39 profiles; 1:1 manifest) |
 | `acg export-discover` / `--portfolio` | discover validators; profiles checker = **1:1** manifest ↔ profiles + `published_metrics` tiers + need_graph refs ⊆ fixture JSONL + golden `fixture_need_graphs` ↔ profile `need_graph` |
 | TraceBench + KGA siblings | [`check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) — TraceBench file must **byte-match** ACG golden · **`portfolio-upstream`** workflow |
 

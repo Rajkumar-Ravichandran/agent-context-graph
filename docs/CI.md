@@ -20,7 +20,7 @@ Gate map: [EVAL_SPINE.md](EVAL_SPINE.md). Workflow: [`.github/workflows/ci.yml`]
 | Job `bench-props` (main/tags) | `acg bench --include-props-embedding` vs `published_metrics_props.json` |
 | `eval/diff_bench_reports.py` | Manual: diff two downloaded `acg-bench-report` artifacts between releases |
 | `export-discover` + `validate_discover_summary.py` | Sketch portable summary |
-| `export-discover --portfolio` + validators | 114-task portfolio summary |
+| `export-discover --portfolio` + validators | 117-task portfolio summary |
 | `python eval/check_discover_portfolio_golden.py` | Checked-in golden matches live generator |
 | `python eval/check_discover_portfolio_profiles.py` | Golden task names / counts ↔ `discover_profiles.json` |
 | `python eval/check_portfolio_upstream.py` | Optional TraceBench sibling `total_tasks` parity (local / full workspace) |

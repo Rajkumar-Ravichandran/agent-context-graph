@@ -545,6 +545,23 @@
       "synthetic": true,
       "seed": 280,
       "tier": "scale"
+    },
+    {
+      "id": "synthetic-hub-300",
+      "path": "examples/benchmark/synthetic-hub-300.jsonl",
+      "namespace": "synth",
+      "task": "oncall service hub runbook policy trace",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:service-hub",
+        "decision:policy",
+        "trace:run-log",
+        "doc:runbook",
+        "memory:oncall"
+      ],
+      "synthetic": true,
+      "seed": 300,
+      "tier": "scale"
     }
   ]
 }
