@@ -1329,5 +1329,6 @@ python eval/check_published_recall_report.py
 - [x] Runtime need-graph evidence gate (CLI/HTTP/MCP) shared with discover export
 - [x] Published recall report script for hub/CI human readable metrics
 - [x] Pinned multi-tier `RECALL_REPORT.md` + `check_published_recall_report.py`
+- [x] GitHub Actions `ci` job parity with `ci_smoke` for Q3 policy ladder + Q4 release policy gates
 - [x] Policy ladder generator (Q3) — all template `*-ladder` fixtures parsed into presets; generator round-trip gated in CI
 - [x] Scale bump policy documented + enforced in release checklist (Q4)
