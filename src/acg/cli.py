@@ -138,6 +138,20 @@ def main(argv: list[str] | None = None) -> int:
     ng_check.add_argument("--evidence", action="append", required=True)
     ng_check.add_argument("--max-depth", type=int, default=3)
 
+    rr_p = sub.add_parser(
+        "recall-report",
+        help="published recall summary (default + scale + props tiers)",
+    )
+    rr_p.add_argument("--format", choices=("json", "markdown"), default="markdown")
+    rr_p.add_argument("--metrics", type=Path, default=None, help="single published_metrics file")
+    rr_p.add_argument("--all-tiers", action="store_true")
+    rr_p.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="write markdown (default pin: data/benchmarks/RECALL_REPORT.md)",
+    )
+
     serve_p = sub.add_parser("serve", help="read-only HTTP API")
     serve_p.add_argument("--db", type=Path, required=True)
     serve_p.add_argument("--namespace", required=True)
@@ -240,6 +254,23 @@ def main(argv: list[str] | None = None) -> int:
                 strict_edges=args.strict_edges,
             )
             print(json.dumps({"status": "ok", **counts}, sort_keys=True))
+            return 0
+        if args.command == "recall-report":
+            from .recall_report import format_report, resolve_report
+
+            report, use_default_out = resolve_report(
+                metrics=args.metrics,
+                all_tiers=args.all_tiers,
+                out=args.out,
+            )
+            body = format_report(
+                report,
+                fmt=args.format,
+                out=args.out,
+                use_default_out=use_default_out and args.format == "markdown",
+            )
+            if body is not None:
+                print(body)
             return 0
         store = GraphStore(args.db)
         store.init_schema()
