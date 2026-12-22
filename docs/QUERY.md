@@ -30,6 +30,25 @@ Defaults: `w_fts=0.55`, `w_graph=0.45` (see `src/acg/context.py`).
 
 Response `nodes[]` items include `scores: { fts, graph_proximity, combined }`.
 
+### Scope reusable memory
+
+Memory nodes can carry an exact scope in `props.scope`. Pass the same JSON object to `acg context`
+to keep only memory nodes with that scope. The filter applies to memory seeds and memory nodes
+reached by graph traversal. Other node kinds remain available as normal. Memory nodes without a
+scope are excluded when a scope filter is active. Without the flag, retrieval behavior is
+unchanged.
+
+```bash
+acg context --db ./acg-demo.db --namespace demo \
+  --task "payments retry timeout" \
+  --memory-scope '{"domain":"payments","stage":"prod"}'
+```
+
+Scope matching requires exact object equality. This prevents a lesson for one domain or stage
+from entering a task context with a different declared scope. It does not prove that the lesson
+is correct, current, or safe. HTTP accepts the same object as a URL-encoded `memory_scope` JSON
+query value. The MCP `contextgraph_context` tool accepts it as an optional object argument.
+
 ## Hybrid embedding (optional)
 
 ```bash

@@ -10,7 +10,7 @@ acg mcp --db ./acg.db --namespace demo
 |------|---------|
 | `contextgraph_search` | FTS search (`schema_version` + `hits`; parity with `/v1/search`) |
 | `contextgraph_traverse` | BFS from a node (same payload as `/v1/traverse`) |
-| `contextgraph_context` | Hybrid task context; set `hybrid_embedding=true` for `acg-hash-v1` fusion |
+| `contextgraph_context` | Hybrid task context; optional exact `memory_scope` filters memory nodes; set `hybrid_embedding=true` for `acg-hash-v1` fusion |
 | `contextgraph_get_node` | Node + incident edges |
 | `contextgraph_temporal_summary` | Recent what/when/why text |
 | `contextgraph_history` | Full events + revisions JSON (parity with CLI/HTTP) |
@@ -20,3 +20,7 @@ acg mcp --db ./acg.db --namespace demo
 | `contextgraph_ingest_batch` | JSON array of `record_type` rows |
 
 Requires `pip install 'agent-context-graph[mcp]'`.
+
+`memory_scope` is an optional object such as `{"domain":"payments","stage":"prod"}`.
+When set, the tool includes memory nodes only when `props.scope` is exactly equal. Other node
+kinds remain available. See [QUERY.md](QUERY.md#scope-reusable-memory) for limits.

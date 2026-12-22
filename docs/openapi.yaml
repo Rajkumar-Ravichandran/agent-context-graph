@@ -78,6 +78,10 @@ paths:
           in: query
           description: When true/1, fuse optional local vectors (same as `acg context --hybrid-embedding`)
           schema: { type: boolean, default: false }
+        - name: memory_scope
+          in: query
+          description: URL-encoded JSON object. Include only memory nodes whose props.scope exactly matches it.
+          schema: { type: string, example: '{"domain":"payments","stage":"prod"}' }
       responses:
         "200":
           description: ranked nodes with explicit scores

@@ -243,8 +243,11 @@ class GraphStore:
         *,
         kind: str | None = None,
         limit: int = 24,
+        memory_scope: dict[str, str] | None = None,
     ) -> list[dict[str, Any]]:
-        hits = self.search_fts(namespace, query, kind=kind, limit=limit)
+        hits = self.search_fts(
+            namespace, query, kind=kind, limit=limit, memory_scope=memory_scope
+        )
         if hits:
             return [h["node"] for h in hits]
         pattern = f"%{query}%"
@@ -256,6 +259,9 @@ class GraphStore:
         if kind:
             sql += " AND kind = ?"
             params.append(kind)
+        if memory_scope is not None:
+            sql += " AND (kind != 'memory' OR json_extract(props_json, '$.scope') = ?)"
+            params.append(json.dumps(memory_scope, sort_keys=True, separators=(",", ":")))
         sql += " ORDER BY label LIMIT ?"
         params.append(limit)
         with self._conn() as conn:
@@ -269,6 +275,7 @@ class GraphStore:
         *,
         kind: str | None = None,
         limit: int = 24,
+        memory_scope: dict[str, str] | None = None,
     ) -> list[dict[str, Any]]:
         fts_q = _fts_query(query)
         if not fts_q:
@@ -276,13 +283,21 @@ class GraphStore:
         sql = """
             SELECT f.node_id, bm25(nodes_fts) AS rank
             FROM nodes_fts f
+            JOIN nodes n ON n.namespace = f.namespace AND n.id = f.node_id
             WHERE f.namespace = ? AND nodes_fts MATCH ?
-            ORDER BY rank
-            LIMIT ?
         """
+        params: list[Any] = [namespace, fts_q]
+        if kind:
+            sql += " AND n.kind = ?"
+            params.append(kind)
+        if memory_scope is not None:
+            sql += " AND (n.kind != 'memory' OR json_extract(n.props_json, '$.scope') = ?)"
+            params.append(json.dumps(memory_scope, sort_keys=True, separators=(",", ":")))
+        sql += " ORDER BY rank LIMIT ?"
+        params.append(limit)
         with self._conn() as conn:
             try:
-                rows = conn.execute(sql, (namespace, fts_q, limit * 3)).fetchall()
+                rows = conn.execute(sql, params).fetchall()
             except sqlite3.OperationalError:
                 return []
             out: list[dict[str, Any]] = []
@@ -294,8 +309,6 @@ class GraphStore:
                 if not nrow:
                     continue
                 node = _node_row(nrow)
-                if kind and node["kind"] != kind:
-                    continue
                 # bm25 lower is better in sqlite; invert for score in (0,1]
                 rank = float(row["rank"])
                 fts_score = 1.0 / (1.0 + max(rank, 0.0))

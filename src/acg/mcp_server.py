@@ -7,9 +7,9 @@ import json
 from .context import build_context
 from .ingest import ingest_batch
 from .models import SCHEMA_VERSION
+from .need_graph import check_need_graph_evidence
 from .query import traverse
 from .store import GraphStore
-from .need_graph import check_need_graph_evidence
 from .temporal import as_of_payload, history_payload, temporal_summary_payload
 
 
@@ -51,8 +51,9 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
         start_node_id: str | None = None,
         max_depth: int = 2,
         hybrid_embedding: bool = False,
+        memory_scope: dict[str, str] | None = None,
     ) -> str:
-        """Hybrid FTS + traverse context for an agent task string."""
+        """Hybrid context for a task, with an optional exact scope for memory nodes."""
         payload = build_context(
             store,
             namespace=namespace,
@@ -60,6 +61,7 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
             start_id=start_node_id,
             max_depth=max_depth,
             use_embedding=hybrid_embedding,
+            memory_scope=memory_scope,
         )
         return json.dumps(payload, sort_keys=True)
 

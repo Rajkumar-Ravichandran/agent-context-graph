@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Scoped experience memory** — `acg context`, HTTP `/v1/context`, and MCP `contextgraph_context` can filter memory nodes by an exact `props.scope` object. Unscoped memory is excluded only when this opt-in filter is set.
+
 ## [0.3.122] — 2026-12-22
 
 Tag workflow verify (`v*` arg, `--wait`); `hub_release_sync.sh` one-shot — [RELEASE_v0.3.122.md](docs/RELEASE_v0.3.122.md).

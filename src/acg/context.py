@@ -30,9 +30,33 @@ def build_context(
     w_embedding: float | None = None,
     use_embedding: bool = False,
     limit: int = 32,
+    memory_scope: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     if not task.strip() and not start_id:
         raise ValueError("task or start_id is required")
+    if memory_scope is not None and (
+        not isinstance(memory_scope, dict)
+        or not 1 <= len(memory_scope) <= 16
+        or any(
+            not isinstance(key, str)
+            or not re.fullmatch(r"[a-z][a-z0-9_]{0,31}", key)
+            or not isinstance(value, str)
+            or not value.strip()
+            or len(value) > 128
+            for key, value in memory_scope.items()
+        )
+    ):
+        raise ValueError(
+            "memory_scope must map 1 to 16 valid keys to non-empty strings"
+        )
+
+    def memory_matches(node: dict[str, Any]) -> bool:
+        return (
+            memory_scope is None
+            or node.get("kind") != "memory"
+            or node.get("props", {}).get("scope") == memory_scope
+        )
+
     if use_embedding:
         w_emb = w_embedding if w_embedding is not None else DEFAULT_W_EMB
         w_fts_eff = w_fts if w_fts is not None else DEFAULT_W_FTS
@@ -45,22 +69,37 @@ def build_context(
     task_vec = provider.embed_text(task) if provider and task.strip() else None
 
     seed_scores: dict[str, float] = {}
+    scope_rejected: set[str] = set()
     if task.strip():
-        fts_hits = store.search_fts(namespace, task, kind=kind, limit=16)
+        fts_hits = store.search_fts(
+            namespace, task, kind=kind, limit=16, memory_scope=memory_scope
+        )
         seed_scores = {h["node"]["id"]: h["fts_score"] for h in fts_hits}
         if not seed_scores:
             tokens = re.findall(r"[A-Za-z0-9_]+", task)
             for token in tokens[:8]:
                 for rank, node in enumerate(
-                    store.search_keyword(namespace, token, kind=kind, limit=8),
+                    store.search_keyword(
+                        namespace,
+                        token,
+                        kind=kind,
+                        limit=8,
+                        memory_scope=memory_scope,
+                    ),
                     start=1,
                 ):
                     score = 1.0 / (rank + len(seed_scores))
                     prev = seed_scores.get(node["id"], 0.0)
                     seed_scores[node["id"]] = max(prev, score)
     if start_id:
-        seed_scores[start_id] = max(seed_scores.get(start_id, 0.0), 1.0)
+        start_node = store.get_node(namespace, start_id)
+        if start_node is not None and memory_matches(start_node):
+            seed_scores[start_id] = max(seed_scores.get(start_id, 0.0), 1.0)
+        elif start_node is not None and start_node.get("kind") == "memory":
+            scope_rejected.add(start_id)
     if not seed_scores:
+        if memory_scope is not None:
+            raise ValueError("no context seeds match the task and memory_scope")
         raise ValueError("no seed nodes from FTS or --from")
 
     merged_nodes: dict[str, dict[str, Any]] = {}
@@ -80,6 +119,9 @@ def build_context(
             all_edges[edge["id"]] = edge
         for node in walked["nodes"]:
             nid = node["id"]
+            if not memory_matches(node):
+                scope_rejected.add(nid)
+                continue
             depth = _min_depth_from_paths(walked["paths"], seed_id, nid)
             graph_prox = 1.0 / (1.0 + depth)
             local_fts = fts_score if nid == seed_id else seed_scores.get(nid, 0.0)
@@ -90,9 +132,7 @@ def build_context(
                     raw = cosine(task_vec, stored)
                     emb_score = (raw + 1.0) / 2.0
             combined = (
-                w_fts_eff * local_fts
-                + w_graph_eff * graph_prox
-                + w_emb * emb_score
+                w_fts_eff * local_fts + w_graph_eff * graph_prox + w_emb * emb_score
             )
             existing = merged_nodes.get(nid)
             scores = {
@@ -123,8 +163,15 @@ def build_context(
         "use_embedding": use_embedding,
         "seeds": list(seed_scores.keys()),
         "nodes": ranked,
-        "edges": list(all_edges.values()),
+        "edges": [
+            edge
+            for edge in all_edges.values()
+            if edge["src_id"] not in scope_rejected
+            and edge["dst_id"] not in scope_rejected
+        ],
     }
+    if memory_scope is not None:
+        out["memory_scope"] = memory_scope
     if use_embedding:
         out["embedding_model"] = provider.provider_id if provider else None
     return out

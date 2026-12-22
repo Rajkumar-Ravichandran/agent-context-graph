@@ -93,6 +93,13 @@ def run_http(
                     start = (qs.get("from") or [None])[0]
                     depth = int((qs.get("depth") or ["2"])[0])
                     hybrid = _query_flag(qs.get("hybrid_embedding"))
+                    scope_raw = (qs.get("memory_scope") or [None])[0]
+                    try:
+                        memory_scope = (
+                            json.loads(scope_raw) if scope_raw is not None else None
+                        )
+                    except json.JSONDecodeError as exc:
+                        raise ValueError("memory_scope must be a JSON object") from exc
                     payload = build_context(
                         store,
                         namespace=ns,
@@ -100,6 +107,7 @@ def run_http(
                         start_id=start,
                         max_depth=depth,
                         use_embedding=hybrid,
+                        memory_scope=memory_scope,
                     )
                     self._json(200, payload)
                     return
