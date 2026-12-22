@@ -134,6 +134,27 @@ def run_http(
                     payload = temporal_summary_payload(store, ns, entity_id)
                     self._json(200, payload)
                     return
+                if parsed.path == "/v1/need-graph/check":
+                    from .need_graph import check_need_graph_evidence
+
+                    start_id = (qs.get("start_id") or qs.get("from") or [None])[0]
+                    evidence = qs.get("evidence") or []
+                    depth = int((qs.get("max_depth") or qs.get("depth") or ["3"])[0])
+                    if not start_id:
+                        self._json(400, {"error": "start_id required"})
+                        return
+                    if not evidence:
+                        self._json(400, {"error": "evidence required (repeat query param)"})
+                        return
+                    payload = check_need_graph_evidence(
+                        store,
+                        namespace=ns,
+                        start_id=start_id,
+                        required_evidence=evidence,
+                        max_depth=depth,
+                    )
+                    self._json(200, payload)
+                    return
                 self._json(404, {"error": "not found"})
             except ValueError as exc:
                 self._json(400, {"error": str(exc)})

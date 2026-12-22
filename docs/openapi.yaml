@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Agent Context Graph read API
-  version: 0.3.103
+  version: 0.3.106
   description: Read-only HTTP surface from `acg serve` (stdlib server).
 servers:
   - url: http://127.0.0.1:8791
@@ -130,6 +130,29 @@ paths:
       responses:
         "200":
           description: node at revision boundary or null
+  /v1/need-graph/check:
+    get:
+      summary: Verify required evidence nodes are reachable from start_id
+      parameters:
+        - name: namespace
+          in: query
+          required: true
+          schema: { type: string }
+        - name: start_id
+          in: query
+          required: true
+          schema: { type: string }
+        - name: evidence
+          in: query
+          required: true
+          schema: { type: string }
+          description: Repeat for each required evidence node id
+        - name: max_depth
+          in: query
+          schema: { type: integer, default: 3 }
+      responses:
+        "200":
+          description: evidence_ok, missing_evidence, reachable_node_count
   /v1/temporal-summary:
     get:
       summary: Recent what/when/why text for an entity

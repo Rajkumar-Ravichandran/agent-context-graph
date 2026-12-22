@@ -126,6 +126,18 @@ def main(argv: list[str] | None = None) -> int:
     tb_p.add_argument("--evidence", action="append", required=True)
     tb_p.add_argument("--out", type=Path, required=True)
 
+    ng_p = sub.add_parser("need-graph", help="need-graph evidence reachability")
+    ng_sub = ng_p.add_subparsers(dest="need_graph_command", required=True)
+    ng_check = ng_sub.add_parser(
+        "check",
+        help="verify required_evidence nodes are reachable from start_id (traverse)",
+    )
+    ng_check.add_argument("--db", type=Path, required=True)
+    ng_check.add_argument("--namespace", required=True)
+    ng_check.add_argument("--start-id", required=True)
+    ng_check.add_argument("--evidence", action="append", required=True)
+    ng_check.add_argument("--max-depth", type=int, default=3)
+
     serve_p = sub.add_parser("serve", help="read-only HTTP API")
     serve_p.add_argument("--db", type=Path, required=True)
     serve_p.add_argument("--namespace", required=True)
@@ -301,6 +313,20 @@ def main(argv: list[str] | None = None) -> int:
             args.out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             print(json.dumps({"status": "ok", "out": str(args.out)}))
             return 0
+        if args.command == "need-graph":
+            from .need_graph import check_need_graph_evidence
+
+            if args.need_graph_command != "check":
+                raise ValueError(f"unknown need-graph command {args.need_graph_command!r}")
+            payload = check_need_graph_evidence(
+                store,
+                namespace=args.namespace,
+                start_id=args.start_id,
+                required_evidence=list(args.evidence),
+                max_depth=args.max_depth,
+            )
+            print(json.dumps(payload, indent=2, sort_keys=True))
+            return 0 if payload["evidence_ok"] else 1
         if args.command == "serve":
             from .http_server import run_http
 

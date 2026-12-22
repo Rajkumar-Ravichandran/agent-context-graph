@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "default_fixture_cap": 32,
+  "scale_hub_seed_cap": 420,
+  "policy": {
+    "default_fixture_growth": "frozen",
+    "new_default_fixture_requires": "ALLOW_DEFAULT_FIXTURE_BUMP=1 on release commit or PR",
+    "scale_hub_step": 20,
+    "new_scale_preset_requires": "ALLOW_SCALE_BUMP=1 and updated published_metrics_scale.json"
+  },
+  "notes": "Raise caps only when intentionally shipping eval expansion (Q4 discipline)."
+}

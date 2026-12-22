@@ -9,6 +9,7 @@ from .ingest import ingest_batch
 from .models import SCHEMA_VERSION
 from .query import traverse
 from .store import GraphStore
+from .need_graph import check_need_graph_evidence
 from .temporal import as_of_payload, history_payload, temporal_summary_payload
 
 
@@ -90,6 +91,22 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
     def contextgraph_as_of(entity_id: str, at_ts: str) -> str:
         """Node snapshot valid at ISO timestamp."""
         payload = as_of_payload(store, namespace, entity_id, at_ts)
+        return json.dumps(payload, sort_keys=True)
+
+    @mcp.tool()
+    def contextgraph_need_graph_check(
+        start_id: str,
+        required_evidence: list[str],
+        max_depth: int = 3,
+    ) -> str:
+        """Verify required evidence node ids are reachable from start_id (parity with CLI/HTTP)."""
+        payload = check_need_graph_evidence(
+            store,
+            namespace=namespace,
+            start_id=start_id,
+            required_evidence=required_evidence,
+            max_depth=max_depth,
+        )
         return json.dumps(payload, sort_keys=True)
 
     @mcp.tool()

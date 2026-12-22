@@ -4,19 +4,19 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.103**)
+## Current snapshot (**v0.3.106**)
 
 | Area | Evidence |
 |------|----------|
-| Bench recall | **31** default fixtures (+ **19** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
+| Bench recall | **32** default fixtures (+ **19** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **153** tasks (51 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **156** tasks (52 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of,temporal-summary}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
 | Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **197+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
 | Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
 
-Next intentional eval expansion (new fixture/profile): Phase **AY+** below.
+**Product focus (Phase F+):** eval spine is saturated — prioritize **runtime primitives and published metrics ops**, not manifest cardinality. See **Phase F+ — Strategy** below; fixture/scale additions are **frozen** unless they unlock a new primitive or close a measured recall gap.
 
 ---
 
@@ -360,6 +360,12 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | HK | **v0.3.102** thirty-first default fixture release |
 | 2026-12-22 | HL | Scale `synthetic-hub-420` → **153-task** portfolio |
 | 2026-12-22 | HM | **v0.3.103** scale hub-420 release |
+| 2026-12-22 | HN | Bench `privileged-session-ladder` → **156-task** portfolio |
+| 2026-12-22 | HO | **v0.3.104** thirty-second default fixture release |
+| 2026-12-22 | HP | Phase F+ Q1 need-graph evidence gate (CLI/HTTP/MCP) |
+| 2026-12-22 | HQ | Phase F+ Q2 `publish_recall_report.py` + ci_smoke hook |
+| 2026-12-22 | HR | Phase F+ Q3 policy ladder factory + preset checker |
+| 2026-12-22 | HS | Phase F+ Q4 `release_policy.json` + expansion caps |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1225,6 +1231,32 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 
 - [x] Ship HL under **v0.3.103** tag
 
+## Phase HN — privileged-session-ladder `[x]`
+
+- [x] Thirty-second default-tier fixture + discover profile + bench surface cases; **156-task** golden
+
+## Phase HO — Release v0.3.104 `[x]`
+
+- [x] Ship HN under **v0.3.104** tag
+
+## Phase F+ — Strategy (eval-saturated → review-grade ops) `[x]`
+
+Bench + discover portfolio already cover policy temporal gates, hybrid fusion, scale opt-in, and hub upstream parity. Further value is **operability and agent-facing gates**, not more copy-paste ladder JSONL.
+
+| Track | Deliverable | Status |
+|-------|-------------|--------|
+| **Q1 Evidence gate** | `acg need-graph check`, `GET /v1/need-graph/check`, MCP `contextgraph_need_graph_check`; discover export uses same reachability helper | `[x]` |
+| **Q2 Recall publication** | `eval/publish_recall_report.py` (markdown/json from `published_metrics.json`) for hub + release notes | `[x]` |
+| **Q3 Ladder factory** | `acg.policy_ladder` + `scripts/generate_policy_ladder.py` + `check_policy_ladder_presets.py` | `[x]` |
+| **Q4 Scale discipline** | `release_policy.json` + `check_release_policy.py` + [RELEASE_DISCIPLINE.md](RELEASE_DISCIPLINE.md) | `[x]` |
+
+### Acceptance (Q1–Q2)
+
+```bash
+pytest tests/test_need_graph_check.py tests/test_http_need_graph_check.py tests/test_publish_recall_report.py -q
+python eval/publish_recall_report.py --format json
+```
+
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
 - [x] TraceBench `summary-portfolio.json` synced for CI `portfolio-upstream` (per release checklist)
@@ -1286,4 +1318,7 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 - [x] HTTP hybrid `build_context` on default bench ladders (not sketch/props-only)
 - [x] MCP hybrid context parity on same bench ladders (HTTP/MCP symmetry)
 - [x] Single ladder list for bench policy temporal + hybrid pytest (`bench_policy_cases` → `bench_hybrid_cases`)
-- [ ] Next intentional eval expansion when product needs it (further primitive depth or new fixture)
+- [x] Runtime need-graph evidence gate (CLI/HTTP/MCP) shared with discover export
+- [x] Published recall report script for hub/CI human readable metrics
+- [x] Policy ladder generator (Q3) — `policy_ladder.PRESETS` + generator; migrate remaining ladders incrementally
+- [x] Scale bump policy documented + enforced in release checklist (Q4)

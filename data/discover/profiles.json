@@ -368,6 +368,19 @@
       }
     },
     {
+      "fixture_id": "privileged-session-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "privileged-session-ladder",
+        "start_id": "decision:privileged-session-policy",
+        "required_evidence": [
+          "trace:privileged-session-2026-08",
+          "doc:privileged-session-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

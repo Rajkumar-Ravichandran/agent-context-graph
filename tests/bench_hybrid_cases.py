@@ -21,6 +21,7 @@ _HTTP_PORT_BY_FIXTURE: dict[str, int] = {
     "sandbox-egress-ladder": 18952,
     "audit-export-ladder": 19050,
     "immutable-backup-ladder": 19150,
+    "privileged-session-ladder": 19250,
 }
 
 BENCH_HYBRID_FIXTURE_IDS = [str(case.values[0]) for case in BENCH_POLICY_CASES]

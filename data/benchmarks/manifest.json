@@ -379,6 +379,19 @@
       ]
     },
     {
+      "id": "privileged-session-ladder",
+      "path": "examples/benchmark/privileged-session-ladder.jsonl",
+      "namespace": "prvsess",
+      "task": "privileged production session oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:production-bastion",
+        "trace:privileged-session-2026-08",
+        "decision:privileged-session-policy",
+        "doc:privileged-session-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

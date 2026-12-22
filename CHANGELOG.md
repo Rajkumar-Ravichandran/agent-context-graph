@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.3.106] — 2026-12-22
+
+Phase F+ Q3 policy ladder factory + Q4 release discipline — [RELEASE_v0.3.106.md](docs/RELEASE_v0.3.106.md).
+
+## [0.3.105] — 2026-12-22
+
+Phase F+ primitives: need-graph evidence gate (CLI/HTTP/MCP) + `publish_recall_report.py`; strategy docs — [RELEASE_v0.3.105.md](docs/RELEASE_v0.3.105.md).
+
+## [0.3.104] — 2026-12-22
+
+Thirty-second default fixture `privileged-session-ladder`; 156-task discover portfolio — [RELEASE_v0.3.104.md](docs/RELEASE_v0.3.104.md).
+
 ## [0.3.103] — 2026-12-22
 
 Scale `synthetic-hub-420`; 153-task discover portfolio — [RELEASE_v0.3.103.md](docs/RELEASE_v0.3.103.md).

@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:production-bastion", "kind": "entity", "label": "Production privileged access bastion", "props": {"tier": "critical"}, "namespace": "prvsess"}
+{"record_type": "node", "id": "entity:session-recorder", "kind": "entity", "label": "Privileged session recording gateway", "props": {}, "namespace": "prvsess"}
+{"record_type": "node", "id": "entity:ops-dashboard", "kind": "entity", "label": "Operations team dashboard", "props": {}, "namespace": "prvsess"}
+{"record_type": "node", "id": "trace:privileged-session-2026-08", "kind": "trace", "label": "Privileged session compliance audit August", "props": {"scope": "production"}, "namespace": "prvsess"}
+{"record_type": "node", "id": "trace:dashboard-refresh", "kind": "trace", "label": "operations dashboard widget refresh trace", "props": {}, "namespace": "prvsess"}
+{"record_type": "node", "id": "decision:privileged-session-policy", "kind": "decision", "label": "Grant interactive production shell access only with MFA, ticket approval, and full session recording", "props": {"status": "active"}, "namespace": "prvsess", "valid_from": "2026-08-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:dashboard-banner", "kind": "decision", "label": "Show rotation banner on operations dashboard", "props": {"status": "active"}, "namespace": "prvsess"}
+{"record_type": "node", "id": "doc:privileged-session-runbook", "kind": "doc", "label": "Privileged session oncall runbook", "props": {"path": "docs/privileged-session.md"}, "namespace": "prvsess"}
+{"record_type": "node", "id": "doc:dashboard-style", "kind": "doc", "label": "Operations dashboard style guide", "props": {}, "namespace": "prvsess"}
+{"record_type": "node", "id": "memory:privileged-session-oncall", "kind": "memory", "label": "Privileged access oncall rotation", "props": {}, "namespace": "prvsess"}
+{"record_type": "node", "id": "knowledge:pam-standards", "kind": "knowledge", "label": "Enterprise privileged access management standards", "props": {}, "namespace": "prvsess"}
+{"record_type": "edge", "id": "informed:session", "src_id": "decision:privileged-session-policy", "dst_id": "trace:privileged-session-2026-08", "rel_type": "INFORMED_BY", "namespace": "prvsess"}
+{"record_type": "edge", "id": "doc:session", "src_id": "doc:privileged-session-runbook", "dst_id": "decision:privileged-session-policy", "rel_type": "DOCUMENTS", "namespace": "prvsess"}
+{"record_type": "edge", "id": "owns:bastion", "src_id": "memory:privileged-session-oncall", "dst_id": "entity:production-bastion", "rel_type": "OWNS", "namespace": "prvsess"}
+{"record_type": "edge", "id": "doc:dashboard", "src_id": "doc:dashboard-style", "dst_id": "decision:dashboard-banner", "rel_type": "DOCUMENTS", "namespace": "prvsess"}
+{"record_type": "edge", "id": "record:bastion", "src_id": "entity:session-recorder", "dst_id": "entity:production-bastion", "rel_type": "CALLS", "namespace": "prvsess"}

@@ -53,3 +53,19 @@ HTTP (`acg serve`):
 - `GET /v1/temporal-summary?namespace=…&id=…` — same JSON as MCP `contextgraph_temporal_summary`.
 
 MCP: `contextgraph_history` and `contextgraph_as_of` return the same JSON payloads; `contextgraph_temporal_summary` matches HTTP `/v1/temporal-summary`.
+
+## Need-graph evidence (`acg need-graph check`)
+
+TraceBench/discover **need_graph** tasks require specific evidence node ids to be reachable from a policy `start_id` within `max_depth`:
+
+```bash
+acg need-graph check --db ./acg.db --namespace audexp \
+  --start-id decision:audit-export-policy \
+  --evidence doc:audit-export-runbook --evidence trace:audit-export-2026-06
+```
+
+Exits **0** when `evidence_ok` is true; prints JSON with `missing_evidence` otherwise.
+
+HTTP: `GET /v1/need-graph/check?namespace=…&start_id=…&evidence=…&evidence=…&max_depth=3`
+
+MCP: `contextgraph_need_graph_check`

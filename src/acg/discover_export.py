@@ -12,6 +12,7 @@ from typing import Any, Iterator
 from .bench import load_manifest, sketch_recall_metrics
 from .discover_profiles import fixture_for_profile, load_discover_profiles
 from .export import export_tracebench_need_graph
+from .need_graph import check_need_graph_evidence
 from .ingest import ingest_jsonl
 from .store import GraphStore
 
@@ -154,8 +155,15 @@ def _tasks_for_profile(
             required_evidence=list(need_cfg["required_evidence"]),
             max_depth=int(need_cfg.get("max_depth", 3)),
         )
+        check = check_need_graph_evidence(
+            store,
+            namespace=query_ns,
+            start_id=need_cfg["start_id"],
+            required_evidence=list(need_cfg["required_evidence"]),
+            max_depth=int(need_cfg.get("max_depth", 3)),
+        )
+        evidence_ok = check["evidence_ok"]
         node_ids = {n["id"] for n in need["need_graph"]["nodes"]}
-        evidence_ok = all(e in node_ids for e in need["required_evidence"])
         tasks.append({
             "task_name": need_name,
             "success": evidence_ok,

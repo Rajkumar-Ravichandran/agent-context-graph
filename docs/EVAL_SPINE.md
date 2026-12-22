@@ -28,7 +28,10 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 
 | Artifact | Gate |
 |----------|------|
-| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **153** tasks (51 profiles; 1:1 manifest) |
+| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **156** tasks (52 profiles; 1:1 manifest) |
+| [`eval/publish_recall_report.py`](../eval/publish_recall_report.py) | Human/json recall rollup from pinned `published_metrics.json` |
+| [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_presets.py) | Policy ladder PRESETS ↔ JSONL parity (Q3) |
+| [`eval/check_release_policy.py`](../eval/check_release_policy.py) | Default/scale fixture caps unless opt-in env (Q4) |
 | `acg export-discover` / `--portfolio` | discover validators; profiles checker = **1:1** manifest ↔ profiles + `published_metrics` tiers + need_graph refs ⊆ fixture JSONL + golden `fixture_need_graphs` ↔ profile `need_graph` |
 | TraceBench + KGA siblings | [`check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) — TraceBench file must **byte-match** ACG golden · **`portfolio-upstream`** workflow |
 

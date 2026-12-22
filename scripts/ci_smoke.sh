@@ -7,11 +7,14 @@ export PATH="${ROOT}/.venv/bin:${PATH}"
 python -m pytest -q
 python eval/check_published_metrics_files.py
 python eval/check_baselines_tiers.py
+python eval/publish_recall_report.py --format json >/dev/null
 python eval/check_forbidden_naming.py
 acg validate --namespace demo examples/sketch/nodes.jsonl --strict-edges
 python eval/check_manifest_fixtures_validate.py
 python eval/check_manifest_policy_temporal.py
 python eval/check_synthetic_scale_presets.py
+python eval/check_policy_ladder_presets.py
+python eval/check_release_policy.py
 acg bench >/tmp/acg-bench-smoke.json
 python eval/check_bench_report.py /tmp/acg-bench-smoke.json
 acg bench --include-props-embedding >/tmp/acg-bench-props-smoke.json

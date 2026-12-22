@@ -15,6 +15,7 @@ acg mcp --db ./acg.db --namespace demo
 | `contextgraph_temporal_summary` | Recent what/when/why text |
 | `contextgraph_history` | Full events + revisions JSON (parity with CLI/HTTP) |
 | `contextgraph_as_of` | Node at ISO timestamp |
+| `contextgraph_need_graph_check` | Reachability check for `required_evidence` from `start_id` |
 | `contextgraph_ingest_batch` | JSON array of `record_type` rows |
 
 Requires `pip install 'agent-context-graph[mcp]'`.

@@ -117,4 +117,12 @@ BENCH_POLICY_CASES = [
         18980,
         id="immutable-backup-ladder",
     ),
+    pytest.param(
+        "privileged-session-ladder",
+        "decision:privileged-session-policy",
+        "2026-08-01T00:00:00Z",
+        "2026-07-31T23:59:59Z",
+        18990,
+        id="privileged-session-ladder",
+    ),
 ]

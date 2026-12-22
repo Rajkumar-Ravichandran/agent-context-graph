@@ -154,6 +154,13 @@
       "task": "data subject access request oncall privacy audit trail",
       "use_embedding": false
     },
+    "privileged-session-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "privileged production session oncall audit trail",
+      "use_embedding": false
+    },
     "release-train": {
       "gold_count": 4,
       "node_count": 7,
@@ -371,6 +378,13 @@
       "node_count": 6,
       "recall_at_gold": 1.0,
       "task": "data subject access request oncall privacy audit trail",
+      "use_embedding": true
+    },
+    "privileged-session-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "privileged production session oncall audit trail",
       "use_embedding": true
     },
     "release-train": {
