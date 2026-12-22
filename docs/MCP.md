@@ -23,4 +23,6 @@ Requires `pip install 'agent-context-graph[mcp]'`.
 
 `memory_scope` is an optional object such as `{"domain":"payments","stage":"prod"}`.
 When set, the tool includes memory nodes only when `props.scope` is exactly equal. Other node
-kinds remain available. See [QUERY.md](QUERY.md#scope-reusable-memory) for limits.
+kinds remain available. `max_context_bytes` is an optional positive integer that sets a byte cap
+for canonical compact JSON and omits node embedding payloads after ranking. See
+[QUERY.md](QUERY.md#scope-reusable-memory) and [QUERY.md](QUERY.md#bound-context-size) for limits.

@@ -82,6 +82,10 @@ paths:
           in: query
           description: URL-encoded JSON object. Include only memory nodes whose props.scope exactly matches it.
           schema: { type: string, example: '{"domain":"payments","stage":"prod"}' }
+        - name: max_context_bytes
+          in: query
+          description: Optional positive byte cap for canonical compact UTF-8 JSON. Budgeted responses omit node embedding payloads and retain whole nodes and edges only.
+          schema: { type: integer, minimum: 1 }
       responses:
         "200":
           description: ranked nodes with explicit scores

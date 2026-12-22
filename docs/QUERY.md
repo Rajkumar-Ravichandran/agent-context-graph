@@ -49,6 +49,25 @@ from entering a task context with a different declared scope. It does not prove 
 is correct, current, or safe. HTTP accepts the same object as a URL-encoded `memory_scope` JSON
 query value. The MCP `contextgraph_context` tool accepts it as an optional object argument.
 
+### Bound context size
+
+Pass a positive `max_context_bytes` value to keep the response within a byte limit:
+
+```bash
+acg context --db ./acg-demo.db --namespace demo \
+  --task "payments retry timeout" --max-context-bytes 12000
+```
+
+The byte count is the UTF-8 size of canonical compact JSON with sorted keys. It includes the
+`context_budget` report. `nodes_omitted` counts nodes removed by the normal result limit or the byte
+cap. `edges_omitted` counts edges from the unbudgeted response that do not remain after node
+selection. `node_embedding_payloads_removed` counts embedding fields removed from retained nodes.
+Budgeted output keeps whole nodes and edges only. It removes node embedding payloads after ranking,
+so score values do not change. It does not estimate model tokens. A limit too small for the response
+metadata returns an error. Without the option, the response is unchanged. HTTP uses the
+`max_context_bytes` query parameter. MCP accepts `max_context_bytes` as an optional integer
+argument.
+
 ## Hybrid embedding (optional)
 
 ```bash

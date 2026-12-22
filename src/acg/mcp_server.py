@@ -52,8 +52,9 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
         max_depth: int = 2,
         hybrid_embedding: bool = False,
         memory_scope: dict[str, str] | None = None,
+        max_context_bytes: int | None = None,
     ) -> str:
-        """Hybrid context for a task, with an optional exact scope for memory nodes."""
+        """Hybrid context with optional memory scope and a canonical JSON byte cap."""
         payload = build_context(
             store,
             namespace=namespace,
@@ -62,6 +63,7 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
             max_depth=max_depth,
             use_embedding=hybrid_embedding,
             memory_scope=memory_scope,
+            max_context_bytes=max_context_bytes,
         )
         return json.dumps(payload, sort_keys=True)
 
