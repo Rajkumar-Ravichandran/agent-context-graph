@@ -30,6 +30,14 @@ python scripts/generate_policy_ladder.py --preset my-ladder-id --out examples/be
 
 Gate: [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_presets.py). All template `*-ladder` fixtures (excluding `incident-ladder`, `release-train`, scale tier) must biject with JSONL-derived presets (`unregistered_policy_ladders: 0`).
 
+## Published recall (Q2)
+
+Pinned narrative: [`data/benchmarks/RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md). Refresh via `acg recall-report --format markdown` or as part of `eval/refresh_published_metrics.py` (unless `--skip-recall-report`).
+
+Gates: `acg recall-report --check`, `GET /v1/recall/check`, MCP `contextgraph_recall_check`, [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py).
+
 ## Tag checklist
 
 [`scripts/tag_release_checklist.sh`](../scripts/tag_release_checklist.sh) runs `ci_smoke` and reminds about Q4 env vars when expanding eval.
+
+Fast Phase F+ slice (no full `ci_smoke`): [`scripts/phase_f_plus_acceptance.sh`](../scripts/phase_f_plus_acceptance.sh).
