@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.117] — 2026-12-22
+
+Tag checklist prefetches Phase F+ acceptance; PLAN/EMBEDDINGS post-F+ ops — [RELEASE_v0.3.117.md](docs/RELEASE_v0.3.117.md).
+
 ## [0.3.116] — 2026-12-22
 
 `scripts/phase_f_plus_acceptance.sh` bundles ROADMAP Q1–Q4 gates; recall ops documented in RELEASE_DISCIPLINE — [RELEASE_v0.3.116.md](docs/RELEASE_v0.3.116.md).

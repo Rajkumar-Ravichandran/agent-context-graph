@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.116**)
+## Current snapshot (**v0.3.117**)
 
 | Area | Evidence |
 |------|----------|
@@ -385,6 +385,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | IJ | **v0.3.115** recall CI gate release |
 | 2026-12-22 | IK | `phase_f_plus_acceptance.sh` + Q2 recall ops in release discipline |
 | 2026-12-22 | IL | **v0.3.116** Phase F+ acceptance ops release |
+| 2026-12-22 | IM | Tag checklist runs `phase_f_plus_acceptance` before `ci_smoke`; PLAN post-F+ |
+| 2026-12-22 | IN | **v0.3.117** release ops discipline |
 
 ## Phase G — TraceBench smoke `[x]`
 

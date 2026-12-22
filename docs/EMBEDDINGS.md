@@ -48,7 +48,10 @@ Refresh pinned recalls after intentional bench changes:
 ```bash
 python eval/refresh_published_metrics.py
 python eval/refresh_published_metrics.py --include-scale
+python eval/refresh_published_metrics.py --include-props-embedding
 ```
+
+Human-readable rollup across default, scale, and props tiers: [`RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md). Gate: `acg recall-report --check` (see [QUERY.md](QUERY.md)).
 
 ## Non-goals
 

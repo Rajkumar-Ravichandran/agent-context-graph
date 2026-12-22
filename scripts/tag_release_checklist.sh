@@ -8,6 +8,7 @@ echo "Version: $(grep -E '^version' pyproject.toml | head -1)"
 echo "Pinned recall: acg recall-report --check  # expect recall_ok true"
 echo "Q4 eval expansion: default cap + scale cap in data/benchmarks/release_policy.json"
 echo "  If you raised fixture cardinality: ALLOW_DEFAULT_FIXTURE_BUMP=1 ALLOW_SCALE_BUMP=1 ./scripts/ci_smoke.sh"
+./scripts/phase_f_plus_acceptance.sh
 ./scripts/ci_smoke.sh
 if git describe --tags --exact-match HEAD &>/dev/null; then
   ./scripts/gh_verify_tag_workflows.sh || true

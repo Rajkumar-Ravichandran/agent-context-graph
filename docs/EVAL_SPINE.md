@@ -22,6 +22,8 @@ One-page map of **eval-gated** artifacts and gates. Apache-2.0 · local-first ·
 | [`baselines_props.json`](../data/benchmarks/baselines_props.json) | Props-tier recall floors; **1:1** with `tier: props_embedding` fixtures (`tests/test_baselines_props_manifest.py`, `tests/test_bench_baselines_props.py`) |
 | Hybrid recall floors | Same `baselines*.json` floors applied to `run_all_fixtures_embedding_bench` per tier (`tests/test_bench_baselines_hybrid.py`) |
 
+| [`scripts/phase_f_plus_acceptance.sh`](../scripts/phase_f_plus_acceptance.sh) | ROADMAP Q1–Q4 fast slice (need-graph + recall + ladder factory + release caps) |
+
 Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 
 ## Discover portfolio
