@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.89] — 2026-12-22
+
+Scale `synthetic-hub-280`; 111-task discover portfolio — [RELEASE_v0.3.89.md](docs/RELEASE_v0.3.89.md).
+
 ## [0.3.88] — 2026-12-22
 
 Twenty-fourth default fixture `container-image-ladder`; 108-task discover portfolio — [RELEASE_v0.3.88.md](docs/RELEASE_v0.3.88.md).
