@@ -33,6 +33,8 @@ DECISION_CHAIN_GOLD = frozenset({
     "entity:api-gateway",
 })
 
+DEFAULT_CONTEXT_BUDGETS = (512, 1024, 2048, 4096)
+
 
 def load_manifest() -> dict[str, Any]:
     data = json.loads(_manifest_path().read_text(encoding="utf-8"))
@@ -213,6 +215,100 @@ def run_all_fixtures_embedding_bench(
             )
         results[fixture["id"]] = metrics
     return {"min_recall_at_gold": min_recall, "fixtures": results}
+
+
+def run_context_budget_bench(
+    budgets: list[int] | tuple[int, ...] = DEFAULT_CONTEXT_BUDGETS,
+    *,
+    include_scale: bool = False,
+) -> dict[str, Any]:
+    """Measure gold-evidence recall as deterministic context byte budgets change."""
+    if not isinstance(budgets, (list, tuple)) or not budgets:
+        raise ValueError("context budgets must be a non-empty list of positive integers")
+    if any(
+        isinstance(budget, bool) or not isinstance(budget, int) or budget < 1
+        for budget in budgets
+    ):
+        raise ValueError("context budgets must be positive integers")
+    if len(set(budgets)) != len(budgets):
+        raise ValueError("context budgets must be unique")
+
+    selected_budgets = sorted(budgets)
+    root = Path(__file__).resolve().parents[2]
+    fixture_results: dict[str, dict[str, dict[str, Any]]] = {}
+    macro_recall: dict[str, float] = {}
+    mean_serialized_bytes: dict[str, float] = {}
+    mean_node_count: dict[str, float] = {}
+    fixtures = list(iter_manifest_fixtures(include_scale=include_scale))
+
+    import tempfile
+
+    for fixture in fixtures:
+        with tempfile.TemporaryDirectory() as temporary:
+            store = GraphStore(Path(temporary) / f"{fixture['id']}.db")
+            store.init_schema()
+            ingest_jsonl(
+                store,
+                root / fixture["path"],
+                namespace=fixture["namespace"],
+                strict_edges=True,
+                per_line_namespace=bool(fixture.get("multi_namespace")),
+            )
+            gold_ids = set(fixture["gold_ids"])
+            if not gold_ids:
+                raise ValueError(f"fixture {fixture['id']!r} has no gold evidence IDs")
+            fixture_results[fixture["id"]] = {}
+            for budget in selected_budgets:
+                try:
+                    payload = build_context(
+                        store,
+                        namespace=fixture["namespace"],
+                        task=fixture["task"],
+                        max_depth=int(fixture.get("max_depth", 2)),
+                        max_context_bytes=budget,
+                    )
+                except ValueError as exc:
+                    raise ValueError(
+                        f"fixture {fixture['id']!r} cannot fit context budget "
+                        f"{budget}: {exc}"
+                    ) from exc
+                found = {row["node"]["id"] for row in payload["nodes"]}
+                hits = sorted(found & gold_ids)
+                key = str(budget)
+                fixture_results[fixture["id"]][key] = {
+                    "max_bytes": budget,
+                    "serialized_bytes": payload["context_budget"]["serialized_bytes"],
+                    "gold_count": len(gold_ids),
+                    "hits": hits,
+                    "misses": sorted(gold_ids - found),
+                    "recall_at_gold": round(len(hits) / len(gold_ids), 4),
+                    "node_count": len(payload["nodes"]),
+                }
+
+    for budget in selected_budgets:
+        key = str(budget)
+        rows = [fixture_rows[key] for fixture_rows in fixture_results.values()]
+        macro_recall[key] = round(
+            sum(row["recall_at_gold"] for row in rows) / len(rows), 4
+        )
+        mean_serialized_bytes[key] = round(
+            sum(row["serialized_bytes"] for row in rows) / len(rows), 1
+        )
+        mean_node_count[key] = round(
+            sum(row["node_count"] for row in rows) / len(rows), 2
+        )
+
+    return {
+        "benchmark": "acg-context-budget-recall",
+        "mode": "deterministic FTS and graph retrieval, no model calls",
+        "scope": "gold-evidence recall only, not generated answer quality",
+        "budgets": selected_budgets,
+        "fixture_count": len(fixtures),
+        "macro_recall_at_gold": macro_recall,
+        "mean_serialized_bytes": mean_serialized_bytes,
+        "mean_node_count": mean_node_count,
+        "fixtures": fixture_results,
+    }
 
 
 def run_sketch_bench(db: Path | None = None) -> dict[str, Any]:

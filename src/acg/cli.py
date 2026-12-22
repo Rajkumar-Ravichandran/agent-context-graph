@@ -93,6 +93,21 @@ def main(argv: list[str] | None = None) -> int:
         help="include tier=props_embedding fixtures (props-supplied-v1 BYO vectors)",
     )
 
+    budget_bench_p = sub.add_parser(
+        "bench-context-budget",
+        help="measure gold-evidence recall across context byte budgets",
+    )
+    budget_bench_p.add_argument(
+        "--budgets",
+        default="512,1024,2048,4096",
+        help="comma-separated positive UTF-8 byte limits",
+    )
+    budget_bench_p.add_argument(
+        "--include-scale",
+        action="store_true",
+        help="include manifest tier=scale synthetic fixtures",
+    )
+
     prov_p = sub.add_parser("providers", help="list embedding providers")
     prov_p.add_argument("--json", action="store_true")
 
@@ -223,6 +238,21 @@ def main(argv: list[str] | None = None) -> int:
                     )
             else:
                 result = run_sketch_bench(args.db)
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0
+        if args.command == "bench-context-budget":
+            from .bench import run_context_budget_bench
+
+            try:
+                budgets = tuple(int(part.strip()) for part in args.budgets.split(","))
+            except ValueError as exc:
+                raise ValueError(
+                    "--budgets must be comma-separated positive integers"
+                ) from exc
+            result = run_context_budget_bench(
+                budgets,
+                include_scale=args.include_scale,
+            )
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0
         if args.command == "export-discover":

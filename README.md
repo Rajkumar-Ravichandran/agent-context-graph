@@ -47,9 +47,17 @@ Apache-2.0.
 
 ```bash
 acg bench   # sketch graph recall@gold — see docs/BENCH.md
+acg bench-context-budget --budgets 512,1024,2048,4096
 ```
 
-Seven default bench fixtures (+ scale + props tiers): published recalls in [`data/benchmarks/published_metrics.json`](data/benchmarks/published_metrics.json) and [`published_metrics_props.json`](data/benchmarks/published_metrics_props.json); CI pins FTS + hybrid JSON — [`docs/BENCH.md`](docs/BENCH.md), [`docs/EMBEDDINGS.md`](docs/EMBEDDINGS.md). Fast local FTS-only: `acg bench --fts-only`.
+Published recalls for default and optional scale/props tiers are in
+[`data/benchmarks/published_metrics.json`](data/benchmarks/published_metrics.json) and
+[`published_metrics_props.json`](data/benchmarks/published_metrics_props.json). CI pins FTS and
+hybrid JSON. See [`docs/BENCH.md`](docs/BENCH.md) and [`docs/EMBEDDINGS.md`](docs/EMBEDDINGS.md).
+Fast local FTS-only: `acg bench --fts-only`.
+
+`bench-context-budget` measures gold-evidence recall and serialized bytes across local context
+limits. It makes no model calls. It does not measure answer quality.
 
 ## Status
 

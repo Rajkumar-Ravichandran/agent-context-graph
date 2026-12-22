@@ -1,5 +1,27 @@
 # Local benchmarks
 
+## Context budget recall sweep
+
+`acg bench-context-budget` evaluates deterministic FTS and graph retrieval at several UTF-8
+context byte limits. The default limits are 512, 1024, 2048, and 4096 bytes. Use
+`--budgets 1024,2048,4096` to set a different comma-separated list. Use `--include-scale` to add
+the scale-tier fixtures.
+
+The JSON report includes macro-average recall against each fixture's gold evidence IDs, per-fixture
+hits and misses, actual serialized bytes, and node counts. The command makes no model or network
+calls. It measures retrieval coverage only. It does not measure generated answer quality, token
+counts, production latency, or performance on real repositories. The fixtures are synthetic.
+This is an exploratory comparison and does not change the pinned benchmark floors.
+
+This sweep answers a different question from nearby tools. Context Mode's benchmark measures
+output reduction and runtime. Its replay notes that it does not measure answer quality. Agent
+Memory Benchmark also measures generated-answer accuracy, speed, and token cost, with a separate
+retrieval-only mode. ACG reports deterministic gold-evidence recall under exact byte limits. The
+scores are not directly comparable.
+
+- [Context Mode benchmark](https://github.com/mksglu/context-mode/blob/main/bench/README.md)
+- [Agent Memory Benchmark](https://github.com/hindsightai/agent-memory-benchmark)
+
 Fixtures: [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) · frozen recall floors: [`baselines.json`](../data/benchmarks/baselines.json) (default), [`baselines_scale.json`](../data/benchmarks/baselines_scale.json) (scale), [`baselines_props.json`](../data/benchmarks/baselines_props.json) (props) · published snapshot: [`published_metrics.json`](../data/benchmarks/published_metrics.json) (CI-gated).
 
 ```bash
