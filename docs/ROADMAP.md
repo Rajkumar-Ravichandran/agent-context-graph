@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.111**)
+## Current snapshot (**v0.3.112**)
 
 | Area | Evidence |
 |------|----------|
@@ -375,6 +375,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | HZ | **v0.3.110** CI parity release |
 | 2026-12-22 | IA | `acg recall-report` CLI + `acg.recall_report` shared with eval scripts |
 | 2026-12-22 | IB | **v0.3.111** recall CLI release |
+| 2026-12-22 | IC | `refresh_published_metrics` ↔ `RECALL_REPORT.md` coupling |
+| 2026-12-22 | ID | **v0.3.112** metrics refresh ops release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1333,5 +1335,6 @@ python eval/check_published_recall_report.py
 - [x] Pinned multi-tier `RECALL_REPORT.md` + `check_published_recall_report.py`
 - [x] GitHub Actions `ci` job parity with `ci_smoke` for Q3 policy ladder + Q4 release policy gates
 - [x] `acg recall-report` agent-facing published metrics primitive (parity with `publish_recall_report.py`)
+- [x] `refresh_published_metrics.py` rewrites `RECALL_REPORT.md` after metrics refresh
 - [x] Policy ladder generator (Q3) — all template `*-ladder` fixtures parsed into presets; generator round-trip gated in CI
 - [x] Scale bump policy documented + enforced in release checklist (Q4)

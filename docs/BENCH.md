@@ -18,6 +18,8 @@ python eval/refresh_published_metrics.py --include-scale   # scale tier only
 python eval/refresh_published_metrics.py --include-props-embedding
 ```
 
+Each refresh (unless `--skip-recall-report`) rewrites [`RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md) and runs `check_published_recall_report.py`.
+
 Scale tier snapshot: [`published_metrics_scale.json`](../data/benchmarks/published_metrics_scale.json). Props embedding tier: [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) (`acg bench --include-props-embedding`).
 
 ## Published recall@gold (2026-12-21)

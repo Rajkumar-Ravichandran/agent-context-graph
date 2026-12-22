@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.112] — 2026-12-22
+
+`refresh_published_metrics.py` regenerates `RECALL_REPORT.md` and runs recall CI gate — [RELEASE_v0.3.112.md](docs/RELEASE_v0.3.112.md).
+
 ## [0.3.111] — 2026-12-22
 
 `acg recall-report` CLI; `acg.recall_report` shared with eval publishers — [RELEASE_v0.3.111.md](docs/RELEASE_v0.3.111.md).

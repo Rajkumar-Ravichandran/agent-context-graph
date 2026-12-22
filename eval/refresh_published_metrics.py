@@ -48,6 +48,23 @@ def _write_payload(path: Path, payload: dict[str, object]) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def _refresh_recall_report() -> None:
+    from acg.recall_report import build_all_tiers_report, format_report
+
+    report = build_all_tiers_report(ROOT)
+    format_report(report, fmt="markdown", use_default_out=True, root=ROOT)
+    checker = ROOT / "eval" / "check_published_recall_report.py"
+    proc = subprocess.run(
+        [sys.executable, str(checker)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        sys.stderr.write(proc.stderr or proc.stdout)
+        raise SystemExit(1)
+
+
 def _verify_written(paths: list[Path]) -> None:
     checker = ROOT / "eval" / "check_published_metrics_files.py"
     proc = subprocess.run(
@@ -72,6 +89,11 @@ def main() -> int:
         "--include-props-embedding",
         action="store_true",
         help="also refresh data/benchmarks/published_metrics_props.json",
+    )
+    parser.add_argument(
+        "--skip-recall-report",
+        action="store_true",
+        help="do not rewrite data/benchmarks/RECALL_REPORT.md",
     )
     args = parser.parse_args()
     manifest = load_manifest()
@@ -144,6 +166,10 @@ def main() -> int:
         written.append(str(props_out))
 
     _verify_written(written_paths)
+    recall_md = str(ROOT / "data" / "benchmarks" / "RECALL_REPORT.md")
+    if not args.skip_recall_report:
+        _refresh_recall_report()
+        written.append(recall_md)
     print(json.dumps({"status": "ok", "written": written}, sort_keys=True))
     return 0
 
