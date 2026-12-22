@@ -262,6 +262,19 @@
       ]
     },
     {
+      "id": "network-segmentation-ladder",
+      "path": "examples/benchmark/network-segmentation-ladder.jsonl",
+      "namespace": "netseg",
+      "task": "network segmentation zero trust oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:edge-gateway",
+        "trace:segmentation-audit-2025-12",
+        "decision:network-segmentation-policy",
+        "doc:segmentation-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

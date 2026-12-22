@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:edge-gateway", "kind": "entity", "label": "Production edge gateway", "props": {"tier": "critical"}, "namespace": "netseg"}
+{"record_type": "node", "id": "entity:analytics-vpc", "kind": "entity", "label": "Analytics VPC", "props": {}, "namespace": "netseg"}
+{"record_type": "node", "id": "entity:docs-site", "kind": "entity", "label": "Public documentation site", "props": {}, "namespace": "netseg"}
+{"record_type": "node", "id": "trace:segmentation-audit-2025-12", "kind": "trace", "label": "Network segmentation compliance audit December", "props": {"scope": "production"}, "namespace": "netseg"}
+{"record_type": "node", "id": "trace:docs-deploy", "kind": "trace", "label": "documentation site deploy trace", "props": {}, "namespace": "netseg"}
+{"record_type": "node", "id": "decision:network-segmentation-policy", "kind": "decision", "label": "Open east-west paths only after security architecture review and egress logging", "props": {"status": "active"}, "namespace": "netseg", "valid_from": "2025-11-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:docs-banner", "kind": "decision", "label": "Show changelog banner on public docs site", "props": {"status": "active"}, "namespace": "netseg"}
+{"record_type": "node", "id": "doc:segmentation-runbook", "kind": "doc", "label": "Network segmentation oncall runbook", "props": {"path": "docs/network-segmentation.md"}, "namespace": "netseg"}
+{"record_type": "node", "id": "doc:docs-style", "kind": "doc", "label": "Documentation site style guide", "props": {}, "namespace": "netseg"}
+{"record_type": "node", "id": "memory:segmentation-oncall", "kind": "memory", "label": "Network segmentation oncall rotation", "props": {}, "namespace": "netseg"}
+{"record_type": "node", "id": "knowledge:zero-trust-standards", "kind": "knowledge", "label": "Enterprise zero-trust network standards", "props": {}, "namespace": "netseg"}
+{"record_type": "edge", "id": "informed:segmentation", "src_id": "decision:network-segmentation-policy", "dst_id": "trace:segmentation-audit-2025-12", "rel_type": "INFORMED_BY", "namespace": "netseg"}
+{"record_type": "edge", "id": "doc:segmentation", "src_id": "doc:segmentation-runbook", "dst_id": "decision:network-segmentation-policy", "rel_type": "DOCUMENTS", "namespace": "netseg"}
+{"record_type": "edge", "id": "owns:edge", "src_id": "memory:segmentation-oncall", "dst_id": "entity:edge-gateway", "rel_type": "OWNS", "namespace": "netseg"}
+{"record_type": "edge", "id": "doc:docs", "src_id": "doc:docs-style", "dst_id": "decision:docs-banner", "rel_type": "DOCUMENTS", "namespace": "netseg"}
+{"record_type": "edge", "id": "calls:analytics", "src_id": "entity:analytics-vpc", "dst_id": "entity:edge-gateway", "rel_type": "CALLS", "namespace": "netseg"}

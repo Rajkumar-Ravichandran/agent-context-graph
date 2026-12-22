@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.86] — 2026-12-21
+
+Twenty-third default fixture `network-segmentation-ladder`; 102-task discover portfolio — [RELEASE_v0.3.86.md](docs/RELEASE_v0.3.86.md).
+
 ## [0.3.85] — 2026-12-21
 
 Scale `synthetic-hub-240`; 99-task discover portfolio — [RELEASE_v0.3.85.md](docs/RELEASE_v0.3.85.md).

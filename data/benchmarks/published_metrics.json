@@ -98,6 +98,13 @@
       "task": "gateway rate limit runbook",
       "use_embedding": false
     },
+    "network-segmentation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "network segmentation zero trust oncall audit trail",
+      "use_embedding": false
+    },
     "privacy-audit-ladder": {
       "gold_count": 4,
       "node_count": 6,
@@ -252,6 +259,13 @@
       "node_count": 4,
       "recall_at_gold": 1.0,
       "task": "gateway rate limit runbook",
+      "use_embedding": true
+    },
+    "network-segmentation-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "network segmentation zero trust oncall audit trail",
       "use_embedding": true
     },
     "privacy-audit-ladder": {

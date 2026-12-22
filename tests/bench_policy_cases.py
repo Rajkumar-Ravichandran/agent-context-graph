@@ -45,4 +45,12 @@ BENCH_POLICY_CASES = [
         18880,
         id="encryption-key-ladder",
     ),
+    pytest.param(
+        "network-segmentation-ladder",
+        "decision:network-segmentation-policy",
+        "2025-11-01T00:00:00Z",
+        "2025-10-31T23:59:59Z",
+        18890,
+        id="network-segmentation-ladder",
+    ),
 ]
