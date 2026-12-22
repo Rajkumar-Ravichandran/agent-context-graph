@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.111] — 2026-12-22
+
+`acg recall-report` CLI; `acg.recall_report` shared with eval publishers — [RELEASE_v0.3.111.md](docs/RELEASE_v0.3.111.md).
+
 ## [0.3.110] — 2026-12-22
 
 GitHub Actions `ci` job runs Phase F+ `check_policy_ladder_presets` + `check_release_policy`; pytest guards `ci_smoke` ↔ workflow parity — [RELEASE_v0.3.110.md](docs/RELEASE_v0.3.110.md).

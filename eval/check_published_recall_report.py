@@ -8,28 +8,30 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "eval"))
+sys.path.insert(0, str(ROOT / "src"))
 
-from publish_recall_report import (  # noqa: E402
-    DEFAULT_RECALL_MD,
+from acg.recall_report import (  # noqa: E402
     build_all_tiers_report,
+    default_recall_md_path,
     markdown_report,
 )
 
 
 def main() -> int:
-    report = build_all_tiers_report()
+    report = build_all_tiers_report(ROOT)
     errors: list[str] = []
+    md_path = default_recall_md_path(ROOT)
     if report["below_baseline_floor"]:
         errors.append(f"fixtures below baseline: {report['below_baseline_floor']}")
-    if not DEFAULT_RECALL_MD.is_file():
-        errors.append(f"missing pinned report: {DEFAULT_RECALL_MD.relative_to(ROOT)}")
+    if not md_path.is_file():
+        errors.append(f"missing pinned report: {md_path.relative_to(ROOT)}")
     else:
         expected = markdown_report(report)
-        actual = DEFAULT_RECALL_MD.read_text(encoding="utf-8")
+        actual = md_path.read_text(encoding="utf-8")
         if actual != expected:
             errors.append(
-                f"{DEFAULT_RECALL_MD.name} stale (run: python eval/publish_recall_report.py --format markdown)"
+                "RECALL_REPORT.md stale (run: acg recall-report --format markdown "
+                "or python eval/publish_recall_report.py --format markdown)"
             )
     if errors:
         print(json.dumps({"status": "error", "errors": errors}), file=sys.stderr)

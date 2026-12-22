@@ -53,4 +53,4 @@ Seven default bench fixtures (+ scale + props tiers): published recalls in [`dat
 
 ## Status
 
-**v0.3.110** — [CHANGELOG](CHANGELOG.md) · [EVAL_SPINE](docs/EVAL_SPINE.md) · [ROADMAP](docs/ROADMAP.md) (Phase F+ complete). Release notes: [RELEASE_v0.3.110.md](docs/RELEASE_v0.3.110.md) · pinned recall: [`RECALL_REPORT.md`](data/benchmarks/RECALL_REPORT.md).
+**v0.3.111** — [CHANGELOG](CHANGELOG.md) · [EVAL_SPINE](docs/EVAL_SPINE.md) · [ROADMAP](docs/ROADMAP.md) (Phase F+ complete). Release notes: [RELEASE_v0.3.111.md](docs/RELEASE_v0.3.111.md) · `acg recall-report` · [`RECALL_REPORT.md`](data/benchmarks/RECALL_REPORT.md).

@@ -69,3 +69,14 @@ Exits **0** when `evidence_ok` is true; prints JSON with `missing_evidence` othe
 HTTP: `GET /v1/need-graph/check?namespace=…&start_id=…&evidence=…&evidence=…&max_depth=3`
 
 MCP: `contextgraph_need_graph_check`
+
+## Published recall (`acg recall-report`)
+
+Roll up pinned **`published_metrics*.json`** (default, scale, props tiers) with per-fixture floors from **`baselines*.json`**:
+
+```bash
+acg recall-report --format json
+acg recall-report --format markdown   # writes data/benchmarks/RECALL_REPORT.md
+```
+
+JSON shape matches `python eval/publish_recall_report.py --format json`. CI: [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py).
