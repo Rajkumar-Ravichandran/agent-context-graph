@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.97] — 2026-12-22
+
+Scale `synthetic-hub-360`; 135-task discover portfolio — [RELEASE_v0.3.97.md](docs/RELEASE_v0.3.97.md).
+
 ## [0.3.96] — 2026-12-22
 
 Twenty-eighth default fixture `break-glass-ladder`; 132-task discover portfolio — [RELEASE_v0.3.96.md](docs/RELEASE_v0.3.96.md).

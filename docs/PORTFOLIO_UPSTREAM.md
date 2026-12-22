@@ -1,6 +1,6 @@
 # Portfolio upstream parity
 
-When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **132** from forty-four profiles × three tasks each — one per manifest fixture). Scale and **props_embedding** profiles use **`portfolio_namespace`** so ingest does not clobber siblings ([`discover_export.py`](../src/acg/discover_export.py)).
+When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), keep these artifacts aligned on **`total_tasks`** (currently **135** from forty-five profiles × three tasks each — one per manifest fixture). Scale and **props_embedding** profiles use **`portfolio_namespace`** so ingest does not clobber siblings ([`discover_export.py`](../src/acg/discover_export.py)).
 
 ## Checklist
 
@@ -33,7 +33,7 @@ Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portf
 
 ## Tests
 
-- `tests/test_discover_portfolio.py` — golden byte parity, **132** tasks, `failed_tasks == 0`.
+- `tests/test_discover_portfolio.py` — golden byte parity, **135** tasks, `failed_tasks == 0`.
 - `tests/test_check_discover_portfolio_profiles.py` — manifest ↔ golden structure gate + published_metrics tiers + need_graph refs ⊆ fixture nodes (`tests/test_discover_need_graph_refs.py`).
 - `tests/test_discover_portfolio_namespace.py` — `portfolio_namespace` isolation for co-located synthetic hubs.
 - `tests/test_portfolio_upstream_parity.py` — runs upstream check when TraceBench summary is present on disk.
