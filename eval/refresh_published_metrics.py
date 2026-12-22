@@ -190,6 +190,8 @@ def main() -> int:
     if not args.skip_recall_report:
         _refresh_recall_report()
         written.append(recall_md)
+    else:
+        _sync_packaged_published_benchmarks()
     print(json.dumps({"status": "ok", "written": written}, sort_keys=True))
     return 0
 

@@ -34,6 +34,7 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 | [`data/benchmarks/RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md) | Pinned multi-tier recall narrative (default + scale + props hybrid) |
 | `acg recall-report` / [`eval/publish_recall_report.py`](../eval/publish_recall_report.py) | Regenerate recall markdown/json (`acg.recall_report`) |
 | [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py) | CI + `ci_smoke` — baseline floors + stale `RECALL_REPORT.md` |
+| [`eval/check_packaged_published_benchmarks.py`](../eval/check_packaged_published_benchmarks.py) | Wheel `published_benchmarks/*` ↔ `data/benchmarks` |
 | [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_presets.py) | Policy ladder PRESETS ↔ JSONL parity (Q3) |
 | [`eval/check_release_policy.py`](../eval/check_release_policy.py) | Default/scale fixture caps unless opt-in env (Q4) |
 | `acg export-discover` / `--portfolio` | discover validators; profiles checker = **1:1** manifest ↔ profiles + `published_metrics` tiers + need_graph refs ⊆ fixture JSONL + golden `fixture_need_graphs` ↔ profile `need_graph` |

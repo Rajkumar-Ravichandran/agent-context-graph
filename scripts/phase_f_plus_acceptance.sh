@@ -13,6 +13,7 @@ python -m pytest -q \
   tests/test_policy_ladder_presets.py
 acg recall-report --check >/dev/null
 python eval/check_published_recall_report.py
+python eval/check_packaged_published_benchmarks.py
 python eval/check_policy_ladder_presets.py
 python eval/check_release_policy.py
 echo "phase_f_plus_acceptance: ok"

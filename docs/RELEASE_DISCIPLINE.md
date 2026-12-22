@@ -34,7 +34,7 @@ Gate: [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_preset
 
 Pinned narrative: [`data/benchmarks/RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md). Refresh via `acg recall-report --format markdown` or as part of `eval/refresh_published_metrics.py` (unless `--skip-recall-report`).
 
-Gates: `acg recall-report --check`, `GET /v1/recall/check`, MCP `contextgraph_recall_check`, [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py).
+Gates: `acg recall-report --check`, `GET /v1/recall/check`, MCP `contextgraph_recall_check`, [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py), [`eval/check_packaged_published_benchmarks.py`](../eval/check_packaged_published_benchmarks.py) (wheel parity).
 
 ## Tag checklist
 

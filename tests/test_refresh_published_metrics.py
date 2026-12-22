@@ -11,3 +11,4 @@ def test_refresh_published_metrics_validates_after_write() -> None:
     assert "_verify_written" in text
     assert "_refresh_recall_report" in text
     assert "check_published_recall_report" in text
+    assert "_sync_packaged_published_benchmarks" in text

@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.118**)
+## Current snapshot (**v0.3.119**)
 
 | Area | Evidence |
 |------|----------|
@@ -389,6 +389,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | IN | **v0.3.117** release ops discipline |
 | 2026-12-22 | IO | Wheel `published_benchmarks/*` for pip `acg recall-report` |
 | 2026-12-22 | IP | **v0.3.118** packaged recall metrics release |
+| 2026-12-22 | IQ | Wheel sync on metrics refresh (`--skip-recall-report`); F+ acceptance gate |
+| 2026-12-22 | IR | **v0.3.119** wheel sync hygiene release |
 
 ## Phase G — TraceBench smoke `[x]`
 

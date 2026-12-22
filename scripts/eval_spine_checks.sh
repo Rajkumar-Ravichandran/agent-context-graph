@@ -7,6 +7,7 @@ export PATH="${ROOT}/.venv/bin:${PATH}"
 python eval/check_published_metrics_files.py
 python eval/check_baselines_tiers.py
 python eval/check_published_recall_report.py
+python eval/check_packaged_published_benchmarks.py
 acg recall-report --check >/dev/null
 python eval/check_manifest_fixtures_validate.py
 python eval/check_manifest_policy_temporal.py
