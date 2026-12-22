@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from acg.context import build_context
+from acg.context import build_context, canonical_context_json
 from acg.ingest import ingest_batch, ingest_jsonl
 from acg.store import GraphStore
 
@@ -35,7 +35,12 @@ def _mcp_context_payload(
         memory_scope=memory_scope,
         max_context_bytes=max_context_bytes,
     )
-    return json.loads(json.dumps(payload, sort_keys=True))
+    encoded = (
+        canonical_context_json(payload)
+        if max_context_bytes is not None
+        else json.dumps(payload, sort_keys=True)
+    )
+    return json.loads(encoded)
 
 
 def test_mcp_contextgraph_context_matches_build_context_without_embedding(
@@ -149,6 +154,10 @@ def test_mcp_context_byte_budget_matches_build_context(tmp_path: Path) -> None:
         start_id="doc:root",
         max_depth=2,
         max_context_bytes=1000,
+    )
+    assert (
+        len(canonical_context_json(expected).encode("utf-8"))
+        == expected["context_budget"]["serialized_bytes"]
     )
     assert (
         _mcp_context_payload(

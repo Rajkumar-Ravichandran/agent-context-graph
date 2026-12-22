@@ -58,10 +58,13 @@ acg context --db ./acg-demo.db --namespace demo \
   --task "payments retry timeout" --max-context-bytes 12000
 ```
 
-The byte count is the UTF-8 size of canonical compact JSON with sorted keys. It includes the
-`context_budget` report. `nodes_omitted` counts nodes removed by the normal result limit or the byte
-cap. `edges_omitted` counts edges from the unbudgeted response that do not remain after node
-selection. `node_embedding_payloads_removed` counts embedding fields removed from retained nodes.
+The byte count is the UTF-8 size of canonical compact JSON with sorted keys. The CLI, HTTP, and
+MCP interfaces use this same compact form when the option is set, so the serialized JSON body
+does not exceed the cap. The CLI newline is a line terminator and is not part of the JSON body.
+The count includes the `context_budget` report. `nodes_omitted` counts nodes removed by the normal
+result limit or the byte cap. `edges_omitted` counts edges from the unbudgeted response that do
+not remain after node selection. `node_embedding_payloads_removed` counts embedding fields
+removed from retained nodes.
 Budgeted output keeps whole nodes and edges only. It removes node embedding payloads after ranking,
 so score values do not change. It does not estimate model tokens. A limit too small for the response
 metadata returns an error. Without the option, the response is unchanged. HTTP uses the

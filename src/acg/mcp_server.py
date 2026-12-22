@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from .context import build_context
+from .context import build_context, canonical_context_json
 from .ingest import ingest_batch
 from .models import SCHEMA_VERSION
 from .need_graph import check_need_graph_evidence
@@ -43,7 +43,9 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
             max_depth=max_depth,
             rel_types=rel_types,
         )
-        return json.dumps(payload, sort_keys=True)
+        if max_context_bytes is None:
+            return json.dumps(payload, sort_keys=True)
+        return canonical_context_json(payload)
 
     @mcp.tool()
     def contextgraph_context(

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Add an optional deterministic byte budget to context retrieval across Python, CLI, HTTP, and MCP.
+- Enforce the context byte budget in serialized CLI, HTTP, and MCP responses.
 - **Scoped experience memory** — `acg context`, HTTP `/v1/context`, and MCP `contextgraph_context` can filter memory nodes by an exact `props.scope` object. Unscoped memory is excluded only when this opt-in filter is set.
 
 ## [0.3.122] — 2026-12-22

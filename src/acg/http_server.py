@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from .context import build_context
+from .context import build_context, canonical_context_json
 from .query import traverse
 from .store import GraphStore
 from .temporal import as_of_payload, history_payload, temporal_summary_payload
@@ -36,8 +36,15 @@ def run_http(
         def log_message(self, format: str, *args: Any) -> None:
             return
 
-        def _json(self, status: int, payload: dict[str, Any]) -> None:
-            body = json.dumps(payload, sort_keys=True).encode("utf-8")
+        def _json(
+            self, status: int, payload: dict[str, Any], *, compact: bool = False
+        ) -> None:
+            encoded = (
+                canonical_context_json(payload)
+                if compact
+                else json.dumps(payload, sort_keys=True)
+            )
+            body = encoded.encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -116,7 +123,7 @@ def run_http(
                         memory_scope=memory_scope,
                         max_context_bytes=max_context_bytes,
                     )
-                    self._json(200, payload)
+                    self._json(200, payload, compact=max_context_bytes is not None)
                     return
                 if parsed.path == "/v1/node":
                     node_id = (qs.get("id") or [None])[0]
