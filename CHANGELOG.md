@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.107] — 2026-12-22
+
+Q3 policy ladder factory: parse all 24 template `*-ladder` fixtures from JSONL (`unregistered_policy_ladders: 0`) — [RELEASE_v0.3.107.md](docs/RELEASE_v0.3.107.md).
+
 ## [0.3.106] — 2026-12-22
 
 Phase F+ Q3 policy ladder factory + Q4 release discipline — [RELEASE_v0.3.106.md](docs/RELEASE_v0.3.106.md).

@@ -21,6 +21,7 @@ class PolicyLadderSpec:
     portal_entity_label: str
     audit_trace_id: str
     audit_trace_label: str
+    audit_trace_props: dict[str, Any]
     policy_decision_id: str
     policy_decision_label: str
     banner_decision_id: str
@@ -38,6 +39,7 @@ class PolicyLadderSpec:
     owns_edge_id: str
     portal_doc_edge_id: str
     secondary_calls_edge_id: str
+    secondary_calls_dst_id: str
     distractor_trace_id: str
     distractor_trace_label: str
     portal_style_doc_label: str
@@ -75,7 +77,7 @@ def generate_rows(spec: PolicyLadderSpec) -> list[dict[str, Any]]:
             "id": spec.audit_trace_id,
             "kind": "trace",
             "label": spec.audit_trace_label,
-            "props": {"scope": "production"},
+            "props": dict(spec.audit_trace_props),
             "namespace": ns,
         },
         {
@@ -171,7 +173,7 @@ def generate_rows(spec: PolicyLadderSpec) -> list[dict[str, Any]]:
             "record_type": "edge",
             "id": spec.secondary_calls_edge_id,
             "src_id": spec.secondary_entity_id,
-            "dst_id": spec.primary_entity_id,
+            "dst_id": spec.secondary_calls_dst_id,
             "rel_type": "CALLS",
             "namespace": ns,
         },
@@ -183,116 +185,128 @@ def render_jsonl(spec: PolicyLadderSpec) -> str:
     return "".join(json.dumps(row) + "\n" for row in generate_rows(spec))
 
 
-PRESETS: dict[str, PolicyLadderSpec] = {
-    "immutable-backup-ladder": PolicyLadderSpec(
-        fixture_id="immutable-backup-ladder",
-        namespace="immbak",
-        task="regulated immutable backup oncall recovery audit trail",
-        valid_from="2026-07-01T00:00:00Z",
-        primary_entity_id="entity:backup-vault",
-        primary_entity_label="Immutable enterprise backup vault",
-        secondary_entity_id="entity:restore-orchestrator",
-        secondary_entity_label="Disaster recovery restore orchestrator",
-        portal_entity_id="entity:status-portal",
-        portal_entity_label="Infrastructure status portal",
-        audit_trace_id="trace:immutable-backup-2026-07",
-        audit_trace_label="Immutable backup compliance audit July",
-        policy_decision_id="decision:immutable-backup-policy",
-        policy_decision_label=(
-            "Enable object-lock immutability on production backups only after "
-            "security review and retention attestation"
-        ),
-        banner_decision_id="decision:status-banner",
-        banner_decision_label="Show maintenance banner on status portal",
-        runbook_doc_id="doc:immutable-backup-runbook",
-        runbook_doc_label="Immutable backup oncall runbook",
-        runbook_path="docs/immutable-backup.md",
-        portal_style_doc_id="doc:portal-style",
-        memory_id="memory:immutable-backup-oncall",
-        memory_label="Immutable backup oncall rotation",
-        knowledge_id="knowledge:immutability-standards",
-        knowledge_label="Enterprise backup immutability governance standards",
-        informed_edge_id="informed:backup",
-        runbook_edge_id="doc:backup",
-        owns_edge_id="owns:vault",
-        portal_doc_edge_id="doc:portal",
-        secondary_calls_edge_id="restore:vault",
-        distractor_trace_id="trace:portal-refresh",
-        distractor_trace_label="status portal banner refresh trace",
-        portal_style_doc_label="Status portal style guide",
-    ),
-    "privileged-session-ladder": PolicyLadderSpec(
-        fixture_id="privileged-session-ladder",
-        namespace="prvsess",
-        task="privileged production session oncall audit trail",
-        valid_from="2026-08-01T00:00:00Z",
-        primary_entity_id="entity:production-bastion",
-        primary_entity_label="Production privileged access bastion",
-        secondary_entity_id="entity:session-recorder",
-        secondary_entity_label="Privileged session recording gateway",
-        portal_entity_id="entity:ops-dashboard",
-        portal_entity_label="Operations team dashboard",
-        audit_trace_id="trace:privileged-session-2026-08",
-        audit_trace_label="Privileged session compliance audit August",
-        policy_decision_id="decision:privileged-session-policy",
-        policy_decision_label=(
-            "Grant interactive production shell access only with MFA, ticket approval, "
-            "and full session recording"
-        ),
-        banner_decision_id="decision:dashboard-banner",
-        banner_decision_label="Show rotation banner on operations dashboard",
-        runbook_doc_id="doc:privileged-session-runbook",
-        runbook_doc_label="Privileged session oncall runbook",
-        runbook_path="docs/privileged-session.md",
-        portal_style_doc_id="doc:dashboard-style",
-        memory_id="memory:privileged-session-oncall",
-        memory_label="Privileged access oncall rotation",
-        knowledge_id="knowledge:pam-standards",
-        knowledge_label="Enterprise privileged access management standards",
-        informed_edge_id="informed:session",
-        runbook_edge_id="doc:session",
-        owns_edge_id="owns:bastion",
-        portal_doc_edge_id="doc:dashboard",
-        secondary_calls_edge_id="record:bastion",
-        distractor_trace_id="trace:dashboard-refresh",
-        distractor_trace_label="operations dashboard widget refresh trace",
-        portal_style_doc_label="Operations dashboard style guide",
-    ),
-    "audit-export-ladder": PolicyLadderSpec(
-        fixture_id="audit-export-ladder",
-        namespace="audexp",
-        task="regulated audit log export oncall audit trail",
-        valid_from="2026-06-01T00:00:00Z",
-        primary_entity_id="entity:compliance-archive",
-        primary_entity_label="Regulated compliance archive API",
-        secondary_entity_id="entity:siem-gateway",
-        secondary_entity_label="Central SIEM ingestion gateway",
-        portal_entity_id="entity:legal-portal",
-        portal_entity_label="Legal team request portal",
-        audit_trace_id="trace:audit-export-2026-06",
-        audit_trace_label="Regulated audit log export compliance review June",
-        policy_decision_id="decision:audit-export-policy",
-        policy_decision_label=(
-            "Export production audit logs externally only after legal counsel approval "
-            "and redaction checklist"
-        ),
-        banner_decision_id="decision:legal-banner",
-        banner_decision_label="Show policy update banner on legal portal",
-        runbook_doc_id="doc:audit-export-runbook",
-        runbook_doc_label="Audit log export oncall runbook",
-        runbook_path="docs/audit-export.md",
-        portal_style_doc_id="doc:legal-style",
-        memory_id="memory:audit-export-oncall",
-        memory_label="Audit export oncall rotation",
-        knowledge_id="knowledge:audit-export-standards",
-        knowledge_label="Enterprise regulated audit export standards",
-        informed_edge_id="informed:export",
-        runbook_edge_id="doc:export",
-        owns_edge_id="owns:archive",
-        portal_doc_edge_id="doc:legal",
-        secondary_calls_edge_id="ingests:siem",
-        distractor_trace_id="trace:legal-refresh",
-        distractor_trace_label="legal portal intake form refresh trace",
-        portal_style_doc_label="Legal portal style guide",
-    ),
-}
+_POLICY_LADDER_EXCLUDE = frozenset({"incident-ladder", "release-train"})
+
+
+def is_policy_ladder_fixture(fixture: dict) -> bool:
+    fid = str(fixture.get("id", ""))
+    if not fid.endswith("-ladder"):
+        return False
+    if fixture.get("tier") == "scale":
+        return False
+    return fid not in _POLICY_LADDER_EXCLUDE
+
+
+def parse_policy_ladder_rows(
+    rows: list[dict[str, Any]],
+    *,
+    fixture_id: str,
+    task: str,
+    namespace: str | None = None,
+) -> PolicyLadderSpec:
+    nodes = [r for r in rows if r.get("record_type") == "node"]
+    edges = [r for r in rows if r.get("record_type") == "edge"]
+    if len(nodes) != 11 or len(edges) != 5:
+        raise ValueError(f"{fixture_id}: expected 11 nodes and 5 edges, got {len(nodes)}/{len(edges)}")
+    ns = namespace or str(nodes[0]["namespace"])
+    policy = next(n for n in nodes if n["kind"] == "decision" and n.get("valid_from"))
+    banner = next(n for n in nodes if n["kind"] == "decision" and not n.get("valid_from"))
+    entities = [n for n in nodes if n["kind"] == "entity"]
+    owns = next(e for e in edges if e["rel_type"] == "OWNS")
+    calls = next(e for e in edges if e["rel_type"] == "CALLS")
+    primary = next(n for n in entities if n["id"] == owns["dst_id"])
+    secondary = next(n for n in entities if n["id"] == calls["src_id"])
+    portal = next(
+        n for n in entities if n["id"] not in (primary["id"], secondary["id"])
+    )
+    informed = next(e for e in edges if e["rel_type"] == "INFORMED_BY")
+    traces = [n for n in nodes if n["kind"] == "trace"]
+    audit = next(n for n in nodes if n["id"] == informed["dst_id"])
+    distractor = next(n for n in traces if n["id"] != audit["id"])
+    docs = [n for n in nodes if n["kind"] == "doc"]
+    runbook = next(n for n in docs if "path" in (n.get("props") or {}))
+    portal_doc = next(n for n in docs if n["id"] != runbook["id"])
+    memory = next(n for n in nodes if n["kind"] == "memory")
+    knowledge = next(n for n in nodes if n["kind"] == "knowledge")
+    runbook_edge = next(
+        e for e in edges if e["rel_type"] == "DOCUMENTS" and e["src_id"] == runbook["id"]
+    )
+    portal_edge = next(
+        e for e in edges if e["rel_type"] == "DOCUMENTS" and e["src_id"] == portal_doc["id"]
+    )
+    return PolicyLadderSpec(
+        fixture_id=fixture_id,
+        namespace=ns,
+        task=task,
+        valid_from=str(policy["valid_from"]),
+        primary_entity_id=str(primary["id"]),
+        primary_entity_label=str(primary["label"]),
+        secondary_entity_id=str(secondary["id"]),
+        secondary_entity_label=str(secondary["label"]),
+        portal_entity_id=str(portal["id"]),
+        portal_entity_label=str(portal["label"]),
+        audit_trace_id=str(audit["id"]),
+        audit_trace_label=str(audit["label"]),
+        audit_trace_props=dict(audit.get("props") or {}),
+        policy_decision_id=str(policy["id"]),
+        policy_decision_label=str(policy["label"]),
+        banner_decision_id=str(banner["id"]),
+        banner_decision_label=str(banner["label"]),
+        runbook_doc_id=str(runbook["id"]),
+        runbook_doc_label=str(runbook["label"]),
+        runbook_path=str((runbook.get("props") or {})["path"]),
+        portal_style_doc_id=str(portal_doc["id"]),
+        memory_id=str(memory["id"]),
+        memory_label=str(memory["label"]),
+        knowledge_id=str(knowledge["id"]),
+        knowledge_label=str(knowledge["label"]),
+        informed_edge_id=str(informed["id"]),
+        runbook_edge_id=str(runbook_edge["id"]),
+        owns_edge_id=str(owns["id"]),
+        portal_doc_edge_id=str(portal_edge["id"]),
+        secondary_calls_edge_id=str(calls["id"]),
+        secondary_calls_dst_id=str(calls["dst_id"]),
+        distractor_trace_id=str(distractor["id"]),
+        distractor_trace_label=str(distractor["label"]),
+        portal_style_doc_label=str(portal_doc["label"]),
+    )
+
+
+def load_policy_ladder_presets(root: Any) -> dict[str, PolicyLadderSpec]:
+    from pathlib import Path
+
+    from .bench import fixture_jsonl_path, load_manifest
+
+    root_path = Path(root)
+    manifest = load_manifest()
+    out: dict[str, PolicyLadderSpec] = {}
+    for fixture in manifest["fixtures"]:
+        if not is_policy_ladder_fixture(fixture):
+            continue
+        fid = str(fixture["id"])
+        path = fixture_jsonl_path(fixture, root_path)
+        rows = [
+            json.loads(line)
+            for line in path.read_text(encoding="utf-8").strip().splitlines()
+            if line.strip()
+        ]
+        out[fid] = parse_policy_ladder_rows(
+            rows,
+            fixture_id=fid,
+            task=str(fixture["task"]),
+            namespace=str(fixture["namespace"]),
+        )
+    return out
+
+
+def policy_ladder_presets(root: Any | None = None) -> dict[str, PolicyLadderSpec]:
+    if root is None:
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+    return load_policy_ladder_presets(root)
+
+
+from pathlib import Path as _Path
+
+PRESETS: dict[str, PolicyLadderSpec] = load_policy_ladder_presets(_Path(__file__).resolve().parents[2])

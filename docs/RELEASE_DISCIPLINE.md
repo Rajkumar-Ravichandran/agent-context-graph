@@ -28,7 +28,7 @@ Do **not** hand-edit JSONL for new 11-node policy benches. Register a [`PolicyLa
 python scripts/generate_policy_ladder.py --preset my-ladder-id --out examples/benchmark/my-ladder-id.jsonl
 ```
 
-Gate: [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_presets.py). Migrate legacy ladders into `PRESETS` over time (`unregistered_policy_ladders` count in checker output).
+Gate: [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_presets.py). All template `*-ladder` fixtures (excluding `incident-ladder`, `release-train`, scale tier) must biject with JSONL-derived presets (`unregistered_policy_ladders: 0`).
 
 ## Tag checklist
 
