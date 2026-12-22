@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:backup-vault", "kind": "entity", "label": "Immutable enterprise backup vault", "props": {"tier": "critical"}, "namespace": "immbak"}
+{"record_type": "node", "id": "entity:restore-orchestrator", "kind": "entity", "label": "Disaster recovery restore orchestrator", "props": {}, "namespace": "immbak"}
+{"record_type": "node", "id": "entity:status-portal", "kind": "entity", "label": "Infrastructure status portal", "props": {}, "namespace": "immbak"}
+{"record_type": "node", "id": "trace:immutable-backup-2026-07", "kind": "trace", "label": "Immutable backup compliance audit July", "props": {"scope": "production"}, "namespace": "immbak"}
+{"record_type": "node", "id": "trace:portal-refresh", "kind": "trace", "label": "status portal banner refresh trace", "props": {}, "namespace": "immbak"}
+{"record_type": "node", "id": "decision:immutable-backup-policy", "kind": "decision", "label": "Enable object-lock immutability on production backups only after security review and retention attestation", "props": {"status": "active"}, "namespace": "immbak", "valid_from": "2026-07-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:status-banner", "kind": "decision", "label": "Show maintenance banner on status portal", "props": {"status": "active"}, "namespace": "immbak"}
+{"record_type": "node", "id": "doc:immutable-backup-runbook", "kind": "doc", "label": "Immutable backup oncall runbook", "props": {"path": "docs/immutable-backup.md"}, "namespace": "immbak"}
+{"record_type": "node", "id": "doc:portal-style", "kind": "doc", "label": "Status portal style guide", "props": {}, "namespace": "immbak"}
+{"record_type": "node", "id": "memory:immutable-backup-oncall", "kind": "memory", "label": "Immutable backup oncall rotation", "props": {}, "namespace": "immbak"}
+{"record_type": "node", "id": "knowledge:immutability-standards", "kind": "knowledge", "label": "Enterprise backup immutability governance standards", "props": {}, "namespace": "immbak"}
+{"record_type": "edge", "id": "informed:backup", "src_id": "decision:immutable-backup-policy", "dst_id": "trace:immutable-backup-2026-07", "rel_type": "INFORMED_BY", "namespace": "immbak"}
+{"record_type": "edge", "id": "doc:backup", "src_id": "doc:immutable-backup-runbook", "dst_id": "decision:immutable-backup-policy", "rel_type": "DOCUMENTS", "namespace": "immbak"}
+{"record_type": "edge", "id": "owns:vault", "src_id": "memory:immutable-backup-oncall", "dst_id": "entity:backup-vault", "rel_type": "OWNS", "namespace": "immbak"}
+{"record_type": "edge", "id": "doc:portal", "src_id": "doc:portal-style", "dst_id": "decision:status-banner", "rel_type": "DOCUMENTS", "namespace": "immbak"}
+{"record_type": "edge", "id": "restore:vault", "src_id": "entity:restore-orchestrator", "dst_id": "entity:backup-vault", "rel_type": "CALLS", "namespace": "immbak"}

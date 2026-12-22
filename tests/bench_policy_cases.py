@@ -109,4 +109,12 @@ BENCH_POLICY_CASES = [
         18970,
         id="audit-export-ladder",
     ),
+    pytest.param(
+        "immutable-backup-ladder",
+        "decision:immutable-backup-policy",
+        "2026-07-01T00:00:00Z",
+        "2026-06-30T23:59:59Z",
+        18980,
+        id="immutable-backup-ladder",
+    ),
 ]

@@ -355,6 +355,19 @@
       }
     },
     {
+      "fixture_id": "immutable-backup-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "immutable-backup-ladder",
+        "start_id": "decision:immutable-backup-policy",
+        "required_evidence": [
+          "trace:immutable-backup-2026-07",
+          "doc:immutable-backup-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

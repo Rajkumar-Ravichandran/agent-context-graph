@@ -366,6 +366,19 @@
       ]
     },
     {
+      "id": "immutable-backup-ladder",
+      "path": "examples/benchmark/immutable-backup-ladder.jsonl",
+      "namespace": "immbak",
+      "task": "regulated immutable backup oncall recovery audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:backup-vault",
+        "trace:immutable-backup-2026-07",
+        "decision:immutable-backup-policy",
+        "doc:immutable-backup-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

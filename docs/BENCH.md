@@ -53,13 +53,14 @@ Scale tier snapshot: [`published_metrics_scale.json`](../data/benchmarks/publish
 | `break-glass-ladder` | 4 | **1.0** | 7 | emergency break-glass production access oncall audit trail |
 | `sandbox-egress-ladder` | 4 | **1.0** | 7 | ML sandbox outbound egress oncall audit trail |
 | `audit-export-ladder` | 4 | **1.0** | 7 | regulated audit log export oncall audit trail |
+| `immutable-backup-ladder` | 4 | **1.0** | 7 | regulated immutable backup oncall recovery audit trail |
 | `incident-ladder` | 4 | **1.0** | 10 | fraud detection oncall pipeline |
 | `data-platform-stress` | 4 | **1.0** | 9 | lineage catalog oncall runbook backfill |
 | `synthetic-hub-40` | 5 | **1.0** | 12 | oncall service hub runbook policy trace |
 
 **Hybrid embedding (`acg-hash-v1`):** `acg bench` emits `all_fixtures_hybrid_embedding`; every fixture has matching rows in `fixtures_hybrid_embedding` inside [`published_metrics.json`](../data/benchmarks/published_metrics.json) (schema v2); all **1.0** as of 2026-12-21. Sketch column: `with_embedding`.
 
-**Gates:** `min_recall_at_gold` **0.66** per fixture; pytest + CI [`eval/check_bench_report.py`](../eval/check_bench_report.py) pin live bench JSON to `published_metrics` (default **60** recall rows). Scale tier: `published_metrics_scale.json` via `acg bench --include-scale` and the `bench-scale` workflow job. Props tier: `published_metrics_props.json` (+ **2** recall rows for `auth-middleware-props-supplied`) via `bench-props`. Cross-tag diff: [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py) (default + `hybrid:` fixture keys).
+**Gates:** `min_recall_at_gold` **0.66** per fixture; pytest + CI [`eval/check_bench_report.py`](../eval/check_bench_report.py) pin live bench JSON to `published_metrics` (default **62** recall rows). Scale tier: `published_metrics_scale.json` via `acg bench --include-scale` and the `bench-scale` workflow job. Props tier: `published_metrics_props.json` (+ **2** recall rows for `auth-middleware-props-supplied`) via `bench-props`. Cross-tag diff: [`eval/diff_bench_reports.py`](../eval/diff_bench_reports.py) (default + `hybrid:` fixture keys).
 
 ### Props embedding tier (`published_metrics_props.json`)
 
@@ -183,6 +184,10 @@ Namespace `bench` — decision / doc / entity chain for rollback and oncall voca
 
 ~11 JSONL nodes (SIEM gateway/legal portal distractors); regulated audit log export policy + compliance oncall vocabulary.
 
+### `immutable-backup-ladder`
+
+~11 JSONL nodes (restore orchestrator/status portal distractors); immutable backup object-lock policy + recovery oncall vocabulary.
+
 ### `incident-ladder`
 
 22 nodes (fraud/payments/mobile distractors); exercises recall on a denser platform graph.
@@ -216,4 +221,4 @@ Presets: `hub-60`, `hub-80`, `hub-100`, `hub-120`, `hub-140`, `hub-160`, `hub-18
 
 ## Discover portfolio
 
-Multi-fixture portable summary (**49** discover profiles / **147** tasks: full bench manifest; props + scale tiers use `portfolio_namespace`): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio`. CI gates: `check_discover_portfolio_golden.py`, `check_discover_portfolio_profiles.py` — see [TRACE_BENCH.md](TRACE_BENCH.md) and [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).
+Multi-fixture portable summary (**50** discover profiles / **150** tasks: full bench manifest; props + scale tiers use `portfolio_namespace`): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio`. CI gates: `check_discover_portfolio_golden.py`, `check_discover_portfolio_profiles.py` — see [TRACE_BENCH.md](TRACE_BENCH.md) and [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).

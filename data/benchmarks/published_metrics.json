@@ -112,6 +112,13 @@
       "task": "enterprise SSO federation oncall audit trail",
       "use_embedding": false
     },
+    "immutable-backup-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "regulated immutable backup oncall recovery audit trail",
+      "use_embedding": false
+    },
     "incident-ladder": {
       "gold_count": 4,
       "node_count": 10,
@@ -322,6 +329,13 @@
       "node_count": 7,
       "recall_at_gold": 1.0,
       "task": "enterprise SSO federation oncall audit trail",
+      "use_embedding": true
+    },
+    "immutable-backup-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "regulated immutable backup oncall recovery audit trail",
       "use_embedding": true
     },
     "incident-ladder": {

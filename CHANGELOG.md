@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.102] — 2026-12-22
+
+Thirty-first default fixture `immutable-backup-ladder`; 150-task discover portfolio — [RELEASE_v0.3.102.md](docs/RELEASE_v0.3.102.md).
+
 ## [0.3.101] — 2026-12-22
 
 Scale `synthetic-hub-400`; 147-task discover portfolio — [RELEASE_v0.3.101.md](docs/RELEASE_v0.3.101.md).

@@ -31,6 +31,7 @@
     "webhook-signing-ladder": 1.0,
     "break-glass-ladder": 1.0,
     "sandbox-egress-ladder": 1.0,
-    "audit-export-ladder": 1.0
+    "audit-export-ladder": 1.0,
+    "immutable-backup-ladder": 1.0
   }
 }

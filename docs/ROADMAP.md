@@ -4,13 +4,13 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.101**)
+## Current snapshot (**v0.3.102**)
 
 | Area | Evidence |
 |------|----------|
-| Bench recall | **30** default fixtures (+ **18** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
+| Bench recall | **31** default fixtures (+ **18** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **147** tasks (49 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **150** tasks (50 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of,temporal-summary}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
 | Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **197+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
@@ -356,6 +356,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | HG | **v0.3.100** thirtieth default fixture release |
 | 2026-12-22 | HH | Scale `synthetic-hub-400` → **147-task** portfolio |
 | 2026-12-22 | HI | **v0.3.101** scale hub-400 release |
+| 2026-12-22 | HJ | Bench `immutable-backup-ladder` → **150-task** portfolio |
+| 2026-12-22 | HK | **v0.3.102** thirty-first default fixture release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1204,6 +1206,14 @@ Post-tag helper: `./scripts/tag_release_checklist.sh` · Hub copy: [HUB_SYNC.md]
 ## Phase HI — Release v0.3.101 `[x]`
 
 - [x] Ship HH under **v0.3.101** tag
+
+## Phase HJ — immutable-backup-ladder `[x]`
+
+- [x] Thirty-first default-tier fixture + discover profile + bench surface cases; **150-task** golden
+
+## Phase HK — Release v0.3.102 `[x]`
+
+- [x] Ship HJ under **v0.3.102** tag
 
 ## Phase AY+ — Continuous improvement `[ongoing]`
 
