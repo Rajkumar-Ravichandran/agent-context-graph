@@ -77,6 +77,13 @@
       "task": "oncall service hub runbook policy trace",
       "use_embedding": false
     },
+    "synthetic-hub-320": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": false
+    },
     "synthetic-hub-60": {
       "gold_count": 5,
       "node_count": 12,
@@ -164,6 +171,13 @@
       "use_embedding": true
     },
     "synthetic-hub-300": {
+      "gold_count": 5,
+      "node_count": 15,
+      "recall_at_gold": 1.0,
+      "task": "oncall service hub runbook policy trace",
+      "use_embedding": true
+    },
+    "synthetic-hub-320": {
       "gold_count": 5,
       "node_count": 15,
       "recall_at_gold": 1.0,
