@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.122] — 2026-12-22
+
+Tag workflow verify (`v*` arg, `--wait`); `hub_release_sync.sh` one-shot — [RELEASE_v0.3.122.md](docs/RELEASE_v0.3.122.md).
+
 ## [0.3.121] — 2026-12-22
 
 Portfolio hub companion version sync script; publish ↔ `build_wheel_smoke` parity test — [RELEASE_v0.3.121.md](docs/RELEASE_v0.3.121.md).

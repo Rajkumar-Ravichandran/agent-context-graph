@@ -15,7 +15,7 @@ if git describe --tags --exact-match HEAD &>/dev/null; then
 fi
 echo ""
 echo "Next (manual):"
-echo "  - Re-run ./scripts/gh_verify_tag_workflows.sh after Actions finish (ci + publish + portfolio-upstream)"
+echo "  - Re-run ./scripts/gh_verify_tag_workflows.sh vX.Y.Z --wait after Actions finish"
 echo "  - gh release create (if not already)"
 echo "  - Local github-portfolio/: docs/HUB_SYNC.md"
 echo "  - HUB_ROOT=/path/to/github-portfolio python scripts/sync_hub_companion_version.py"

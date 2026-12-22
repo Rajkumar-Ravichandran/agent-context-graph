@@ -9,7 +9,7 @@ Run this checklist after **`main` is green**, you have cut a **`v*`** tag, and (
 | Step | Action |
 |------|--------|
 | 1 | `./scripts/tag_release_checklist.sh` on the tag commit (includes `ci_smoke.sh`) |
-| 2 | `./scripts/gh_verify_tag_workflows.sh` — **`ci`**, **`publish`**, **`portfolio-upstream`** on the tag commit |
+| 2 | `./scripts/gh_verify_tag_workflows.sh vX.Y.Z` (optional `--wait`) — **`ci`**, **`publish`**, **`portfolio-upstream`** on the tag commit |
 | 3 | If discover profiles changed: [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md) + **`portfolio-upstream`** workflow (runs automatically on `v*` tags when enabled in CI) |
 | 4 | Update hub files below (or run **`sync_hub_companion_version.py`** + **`print_hub_trend_row.py`**) |
 | 5 | `docs/ROADMAP.md` execution log if the milestone warrants a new phase note |
@@ -22,7 +22,13 @@ Skip hub edits for doc-only patches that do not change eval gates, version story
 
 ```bash
 export HUB_ROOT=/path/to/github-portfolio   # or --hub-root
-python scripts/sync_hub_companion_version.py
+./scripts/hub_release_sync.sh "short twist: what shipped in this tag"
+```
+
+`hub_release_sync.sh` runs **`sync_hub_companion_version.py`** and appends **`print_hub_trend_row.py`** to `TREND_LEDGER.jsonl`. Version-only bump without a new trend line:
+
+```bash
+python scripts/sync_hub_companion_version.py --hub-root "$HUB_ROOT"
 ```
 
 Updates **`PORTFOLIO_INDEX.md`** and **`EVAL_STACK.md`** agent-context-graph `**vX.Y.Z**` from `pyproject.toml`.

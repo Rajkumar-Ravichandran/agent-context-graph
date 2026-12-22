@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.121**)
+## Current snapshot (**v0.3.122**)
 
 | Area | Evidence |
 |------|----------|
@@ -395,6 +395,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | IT | **v0.3.120** recall MCP + wheel publish gate release |
 | 2026-12-22 | IU | `sync_hub_companion_version.py` + publish/wheel smoke parity test |
 | 2026-12-22 | IV | **v0.3.121** portfolio hub sync helper release |
+| 2026-12-22 | IW | `gh_verify_tag_workflows.sh` tag arg + `--wait`; `hub_release_sync.sh` |
+| 2026-12-22 | IX | **v0.3.122** tag verify + hub one-shot release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1360,3 +1362,4 @@ Bench + discover portfolio already cover policy temporal gates, hybrid fusion, s
 - [x] MCP `contextgraph_recall_check` parity test (`tests/test_mcp_recall_check.py`)
 - [x] Publish workflow + `build_wheel_smoke.sh` run `acg recall-report --check` on installed wheel
 - [x] Portfolio hub companion version sync (`scripts/sync_hub_companion_version.py` + [HUB_SYNC.md](HUB_SYNC.md))
+- [x] Hub one-shot release (`scripts/hub_release_sync.sh`); tag workflow verify accepts `v*` + `--wait`
