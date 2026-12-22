@@ -327,6 +327,19 @@
       ]
     },
     {
+      "id": "break-glass-ladder",
+      "path": "examples/benchmark/break-glass-ladder.jsonl",
+      "namespace": "brkglass",
+      "task": "emergency break-glass production access oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:admin-console",
+        "trace:break-glass-audit-2026-04",
+        "decision:break-glass-policy",
+        "doc:break-glass-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",

@@ -316,6 +316,19 @@
       }
     },
     {
+      "fixture_id": "break-glass-ladder",
+      "need_graph": {
+        "benchmark_id": "acg-agent-context-v1",
+        "case_id": "break-glass-ladder",
+        "start_id": "decision:break-glass-policy",
+        "required_evidence": [
+          "trace:break-glass-audit-2026-04",
+          "doc:break-glass-runbook"
+        ],
+        "max_depth": 3
+      }
+    },
+    {
       "fixture_id": "incident-ladder",
       "need_graph": {
         "benchmark_id": "acg-agent-context-v1",

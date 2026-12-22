@@ -28,7 +28,7 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 
 | Artifact | Gate |
 |----------|------|
-| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **129** tasks (43 profiles; 1:1 manifest) |
+| [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) | Golden **132** tasks (44 profiles; 1:1 manifest) |
 | `acg export-discover` / `--portfolio` | discover validators; profiles checker = **1:1** manifest ↔ profiles + `published_metrics` tiers + need_graph refs ⊆ fixture JSONL + golden `fixture_need_graphs` ↔ profile `need_graph` |
 | TraceBench + KGA siblings | [`check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) — TraceBench file must **byte-match** ACG golden · **`portfolio-upstream`** workflow |
 

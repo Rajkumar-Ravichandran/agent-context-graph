@@ -17,6 +17,7 @@ _HTTP_PORT_BY_FIXTURE: dict[str, int] = {
     "finops-budget-ladder": 18857,
     "certificate-lifecycle-ladder": 18858,
     "webhook-signing-ladder": 18859,
+    "break-glass-ladder": 18950,
 }
 
 BENCH_HYBRID_FIXTURE_IDS = [str(case.values[0]) for case in BENCH_POLICY_CASES]

@@ -21,6 +21,13 @@
       "task": "payments auth middleware",
       "use_embedding": false
     },
+    "break-glass-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "emergency break-glass production access oncall audit trail",
+      "use_embedding": false
+    },
     "certificate-lifecycle-ladder": {
       "gold_count": 4,
       "node_count": 7,
@@ -210,6 +217,13 @@
       "node_count": 5,
       "recall_at_gold": 1.0,
       "task": "payments auth middleware",
+      "use_embedding": true
+    },
+    "break-glass-ladder": {
+      "gold_count": 4,
+      "node_count": 7,
+      "recall_at_gold": 1.0,
+      "task": "emergency break-glass production access oncall audit trail",
       "use_embedding": true
     },
     "certificate-lifecycle-ladder": {

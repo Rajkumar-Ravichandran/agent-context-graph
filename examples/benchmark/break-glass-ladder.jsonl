@@ -1,0 +1,16 @@
+{"record_type": "node", "id": "entity:admin-console", "kind": "entity", "label": "Production admin console", "props": {"tier": "critical"}, "namespace": "brkglass"}
+{"record_type": "node", "id": "entity:identity-provider", "kind": "entity", "label": "Corporate identity provider", "props": {}, "namespace": "brkglass"}
+{"record_type": "node", "id": "entity:internal-wiki", "kind": "entity", "label": "Internal engineering wiki", "props": {}, "namespace": "brkglass"}
+{"record_type": "node", "id": "trace:break-glass-audit-2026-04", "kind": "trace", "label": "Break-glass access compliance audit April", "props": {"scope": "production"}, "namespace": "brkglass"}
+{"record_type": "node", "id": "trace:wiki-refresh", "kind": "trace", "label": "internal wiki navigation refresh trace", "props": {}, "namespace": "brkglass"}
+{"record_type": "node", "id": "decision:break-glass-policy", "kind": "decision", "label": "Grant emergency production access only after security lead approval and time-boxed session", "props": {"status": "active"}, "namespace": "brkglass", "valid_from": "2026-04-01T00:00:00Z"}
+{"record_type": "node", "id": "decision:wiki-banner", "kind": "decision", "label": "Show onboarding banner on internal wiki", "props": {"status": "active"}, "namespace": "brkglass"}
+{"record_type": "node", "id": "doc:break-glass-runbook", "kind": "doc", "label": "Break-glass access oncall runbook", "props": {"path": "docs/break-glass.md"}, "namespace": "brkglass"}
+{"record_type": "node", "id": "doc:wiki-style", "kind": "doc", "label": "Internal wiki style guide", "props": {}, "namespace": "brkglass"}
+{"record_type": "node", "id": "memory:break-glass-oncall", "kind": "memory", "label": "Break-glass access oncall rotation", "props": {}, "namespace": "brkglass"}
+{"record_type": "node", "id": "knowledge:privileged-access-standards", "kind": "knowledge", "label": "Enterprise privileged access emergency standards", "props": {}, "namespace": "brkglass"}
+{"record_type": "edge", "id": "informed:brkglass", "src_id": "decision:break-glass-policy", "dst_id": "trace:break-glass-audit-2026-04", "rel_type": "INFORMED_BY", "namespace": "brkglass"}
+{"record_type": "edge", "id": "doc:brkglass", "src_id": "doc:break-glass-runbook", "dst_id": "decision:break-glass-policy", "rel_type": "DOCUMENTS", "namespace": "brkglass"}
+{"record_type": "edge", "id": "owns:console", "src_id": "memory:break-glass-oncall", "dst_id": "entity:admin-console", "rel_type": "OWNS", "namespace": "brkglass"}
+{"record_type": "edge", "id": "doc:wiki", "src_id": "doc:wiki-style", "dst_id": "decision:wiki-banner", "rel_type": "DOCUMENTS", "namespace": "brkglass"}
+{"record_type": "edge", "id": "federates:idp", "src_id": "entity:identity-provider", "dst_id": "entity:admin-console", "rel_type": "CALLS", "namespace": "brkglass"}

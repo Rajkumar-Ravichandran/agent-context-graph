@@ -85,4 +85,12 @@ BENCH_POLICY_CASES = [
         18930,
         id="webhook-signing-ladder",
     ),
+    pytest.param(
+        "break-glass-ladder",
+        "decision:break-glass-policy",
+        "2026-04-01T00:00:00Z",
+        "2026-03-31T23:59:59Z",
+        18940,
+        id="break-glass-ladder",
+    ),
 ]
