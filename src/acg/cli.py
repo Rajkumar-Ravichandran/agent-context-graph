@@ -63,6 +63,11 @@ def main(argv: list[str] | None = None) -> int:
     ctx_p.add_argument("--kind", default=None)
     ctx_p.add_argument("--hybrid-embedding", action="store_true")
     ctx_p.add_argument("--w-embedding", type=float, default=None)
+    ctx_p.add_argument(
+        "--memory-scope",
+        default=None,
+        help='exact JSON scope for memory nodes, for example {"domain":"payments","stage":"prod"}',
+    )
 
     bench_p = sub.add_parser("bench", help="run local sketch recall benchmarks")
     bench_p.add_argument("--db", type=Path, default=None)
@@ -314,6 +319,14 @@ def main(argv: list[str] | None = None) -> int:
             }, indent=2, sort_keys=True))
             return 0
         if args.command == "context":
+            try:
+                memory_scope = (
+                    json.loads(args.memory_scope)
+                    if args.memory_scope is not None
+                    else None
+                )
+            except json.JSONDecodeError as exc:
+                raise ValueError("memory_scope must be a JSON object") from exc
             payload = build_context(
                 store,
                 namespace=args.namespace,
@@ -324,6 +337,7 @@ def main(argv: list[str] | None = None) -> int:
                 kind=args.kind,
                 use_embedding=args.hybrid_embedding,
                 w_embedding=args.w_embedding,
+                memory_scope=memory_scope,
             )
             print(json.dumps(payload, indent=2, sort_keys=True))
             return 0
