@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from .bench import run_sketch_bench
-from .context import build_context
+from .context import build_context, canonical_context_json
 from .discover_export import summary_from_sketch_db
 from .export import export_tracebench_need_graph, import_bundle, write_bundle
 from .ingest import ingest_jsonl
@@ -346,7 +346,10 @@ def main(argv: list[str] | None = None) -> int:
                 memory_scope=memory_scope,
                 max_context_bytes=args.max_context_bytes,
             )
-            print(json.dumps(payload, indent=2, sort_keys=True))
+            if args.max_context_bytes is None:
+                print(json.dumps(payload, indent=2, sort_keys=True))
+            else:
+                print(canonical_context_json(payload))
             return 0
         if args.command == "history":
             payload = history_payload(store, args.namespace, args.entity_id)

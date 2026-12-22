@@ -194,9 +194,12 @@ def test_cli_accepts_context_byte_budget(tmp_path, capsys):
         )
         == 0
     )
-    payload = json.loads(capsys.readouterr().out)
+    output = capsys.readouterr().out
+    payload = json.loads(output)
     assert payload["context_budget"]["serialized_bytes"] == _canonical_size(payload)
     assert payload["context_budget"]["serialized_bytes"] <= 1000
+    output_bytes = len(output.rstrip("\n").encode("utf-8"))
+    assert output_bytes == payload["context_budget"]["serialized_bytes"]
 
 
 def test_http_accepts_and_validates_context_byte_budget(tmp_path):
@@ -218,7 +221,9 @@ def test_http_accepts_and_validates_context_byte_budget(tmp_path):
     time.sleep(0.15)
     url = f"http://127.0.0.1:{port}/v1/context?from=doc%3Alarge-root&max_context_bytes=1000"
     with urllib.request.urlopen(url, timeout=3) as response:
-        payload = json.loads(response.read())
+        body = response.read()
+        payload = json.loads(body)
+    assert len(body) == payload["context_budget"]["serialized_bytes"]
     assert payload["context_budget"]["serialized_bytes"] <= 1000
 
     with pytest.raises(urllib.error.HTTPError) as error:

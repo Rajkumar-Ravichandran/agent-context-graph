@@ -17,6 +17,16 @@ DEFAULT_W_GRAPH = 0.35
 DEFAULT_W_EMB = 0.15
 
 
+def canonical_context_json(payload: dict[str, Any]) -> str:
+    """Serialize context as the compact UTF-8 JSON measured by its byte budget."""
+    return json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+
+
 def build_context(
     store: GraphStore,
     *,
@@ -257,14 +267,7 @@ def _set_serialized_size(payload: dict[str, Any]) -> int:
     budget = payload["context_budget"]
     budget["serialized_bytes"] = 0
     for _ in range(8):
-        size = len(
-            json.dumps(
-                payload,
-                sort_keys=True,
-                separators=(",", ":"),
-                ensure_ascii=False,
-            ).encode("utf-8")
-        )
+        size = len(canonical_context_json(payload).encode("utf-8"))
         if budget["serialized_bytes"] == size:
             return size
         budget["serialized_bytes"] = size
