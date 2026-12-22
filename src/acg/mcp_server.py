@@ -94,6 +94,13 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
         return json.dumps(payload, sort_keys=True)
 
     @mcp.tool()
+    def contextgraph_recall_check() -> str:
+        """Verify pinned published_metrics recalls meet baselines floors (parity with CLI/HTTP)."""
+        from .recall_report import check_published_recall_payload
+
+        return json.dumps(check_published_recall_payload(), sort_keys=True)
+
+    @mcp.tool()
     def contextgraph_need_graph_check(
         start_id: str,
         required_evidence: list[str],

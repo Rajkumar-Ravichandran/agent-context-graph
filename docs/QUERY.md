@@ -80,4 +80,10 @@ acg recall-report --format markdown   # writes data/benchmarks/RECALL_REPORT.md
 acg recall-report --check             # exit 1 if below baselines*.json floors
 ```
 
-`--check` prints JSON with `recall_ok` (same rollup as `--format json`). CI: [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py).
+`--check` prints JSON with `recall_ok` (same rollup as `--format json`).
+
+HTTP: `GET /v1/recall/check` (no namespace; same JSON as `--check`).
+
+MCP: `contextgraph_recall_check`.
+
+CI: [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py).

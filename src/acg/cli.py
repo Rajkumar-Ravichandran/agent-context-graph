@@ -263,23 +263,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "recall-report":
             from .recall_report import format_report, resolve_report
 
-            if args.check and args.format != "json":
-                args.format = "json"
+            if args.check:
+                from .recall_report import check_published_recall_payload
+
+                payload = check_published_recall_payload()
+                print(json.dumps(payload, indent=2, sort_keys=True))
+                return 0 if payload["recall_ok"] else 1
             report, use_default_out = resolve_report(
                 metrics=args.metrics,
                 all_tiers=args.all_tiers,
                 out=args.out,
             )
-            recall_ok = not report.get("below_baseline_floor")
-            if args.check:
-                print(
-                    json.dumps(
-                        {"status": "ok", "recall_ok": recall_ok, **report},
-                        indent=2,
-                        sort_keys=True,
-                    )
-                )
-                return 0 if recall_ok else 1
             body = format_report(
                 report,
                 fmt=args.format,

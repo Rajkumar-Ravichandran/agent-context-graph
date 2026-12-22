@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Agent Context Graph read API
-  version: 0.3.113
+  version: 0.3.114
   description: Read-only HTTP surface from `acg serve` (stdlib server).
 servers:
   - url: http://127.0.0.1:8791
@@ -130,6 +130,12 @@ paths:
       responses:
         "200":
           description: node at revision boundary or null
+  /v1/recall/check:
+    get:
+      summary: Verify pinned published_metrics recalls meet baselines floors
+      responses:
+        "200":
+          description: recall_ok, below_baseline_floor, per-tier rollup (no namespace)
   /v1/need-graph/check:
     get:
       summary: Verify required evidence nodes are reachable from start_id

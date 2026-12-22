@@ -4,7 +4,7 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
-## Current snapshot (**v0.3.113**)
+## Current snapshot (**v0.3.114**)
 
 | Area | Evidence |
 |------|----------|
@@ -379,6 +379,8 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | ID | **v0.3.112** metrics refresh ops release |
 | 2026-12-22 | IE | `acg recall-report --check` exit gate for pinned recalls |
 | 2026-12-22 | IF | **v0.3.113** recall check gate release |
+| 2026-12-22 | IG | HTTP `/v1/recall/check` + MCP `contextgraph_recall_check` parity |
+| 2026-12-22 | IH | **v0.3.114** recall HTTP/MCP release |
 
 ## Phase G — TraceBench smoke `[x]`
 
@@ -1259,7 +1261,7 @@ Bench + discover portfolio already cover policy temporal gates, hybrid fusion, s
 | Track | Deliverable | Status |
 |-------|-------------|--------|
 | **Q1 Evidence gate** | `acg need-graph check`, `GET /v1/need-graph/check`, MCP `contextgraph_need_graph_check`; discover export uses same reachability helper | `[x]` |
-| **Q2 Recall publication** | `publish_recall_report.py` + pinned [`RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md) (default + scale + props); `check_published_recall_report.py` | `[x]` |
+| **Q2 Recall publication** | `acg recall-report` + pinned [`RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md); CLI/HTTP/MCP `--check` / `/v1/recall/check` / `contextgraph_recall_check` | `[x]` |
 | **Q3 Ladder factory** | `acg.policy_ladder` (24 JSONL-derived presets) + generator + `check_policy_ladder_presets.py` (`unregistered_policy_ladders: 0`) | `[x]` |
 | **Q4 Scale discipline** | `release_policy.json` + `check_release_policy.py` + [RELEASE_DISCIPLINE.md](RELEASE_DISCIPLINE.md) | `[x]` |
 
@@ -1339,5 +1341,6 @@ python eval/check_published_recall_report.py
 - [x] `acg recall-report` agent-facing published metrics primitive (parity with `publish_recall_report.py`)
 - [x] `refresh_published_metrics.py` rewrites `RECALL_REPORT.md` after metrics refresh
 - [x] `acg recall-report --check` exit gate for sub-baseline pinned recalls
+- [x] Recall gate HTTP `/v1/recall/check` + MCP `contextgraph_recall_check`
 - [x] Policy ladder generator (Q3) — all template `*-ladder` fixtures parsed into presets; generator round-trip gated in CI
 - [x] Scale bump policy documented + enforced in release checklist (Q4)

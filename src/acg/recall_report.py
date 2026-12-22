@@ -228,6 +228,13 @@ def _markdown_legacy(report: dict) -> str:
     return "\n".join(lines)
 
 
+def check_published_recall_payload(root: Path | None = None) -> dict[str, Any]:
+    """CLI/HTTP/MCP gate: recalls meet baselines*.json floors across tiers."""
+    report = build_all_tiers_report(root)
+    recall_ok = not bool(report.get("below_baseline_floor"))
+    return {"status": "ok", "recall_ok": recall_ok, **report}
+
+
 def resolve_report(
     *,
     root: Path | None = None,

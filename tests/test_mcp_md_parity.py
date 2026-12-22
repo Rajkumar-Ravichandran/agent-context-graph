@@ -16,6 +16,7 @@ TOOL_TEST_FILES: dict[str, tuple[str, ...]] = {
     "contextgraph_as_of": ("tests/test_mcp_temporal.py",),
     "contextgraph_temporal_summary": ("tests/test_mcp_temporal.py",),
     "contextgraph_need_graph_check": ("tests/test_need_graph_check.py",),
+    "contextgraph_recall_check": ("tests/test_cli_recall_report.py",),
     "contextgraph_ingest_batch": ("tests/test_mcp_ingest_batch.py",),
 }
 

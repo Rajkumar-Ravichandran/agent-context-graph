@@ -49,3 +49,9 @@ def test_cli_recall_report_check_exit_zero() -> None:
     payload = json.loads(proc.stdout)
     assert payload["recall_ok"] is True
     assert not payload["below_baseline_floor"]
+
+
+def test_mcp_recall_check_tool_present() -> None:
+    assert "contextgraph_recall_check" in (ROOT / "src" / "acg" / "mcp_server.py").read_text(
+        encoding="utf-8"
+    )

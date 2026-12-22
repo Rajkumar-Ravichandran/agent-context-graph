@@ -61,6 +61,11 @@ def run_http(
             if parsed.path == "/health":
                 self._json(200, {"status": "ok", "auth_required": bool(token)})
                 return
+            if parsed.path == "/v1/recall/check":
+                from .recall_report import check_published_recall_payload
+
+                self._json(200, check_published_recall_payload())
+                return
             ns = (qs.get("namespace") or [None])[0] or ns_default
             if not ns:
                 self._json(400, {"error": "namespace query param required"})
