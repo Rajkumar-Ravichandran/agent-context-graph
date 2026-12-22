@@ -11,6 +11,7 @@ def test_phase_f_plus_acceptance_script_declares_gates() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
     assert "test_need_graph_check" in text
     assert "test_http_recall_check" in text
+    assert "test_mcp_recall_check" in text
     assert "check_policy_ladder_presets" in text
     assert "check_release_policy" in text
     assert "check_packaged_published_benchmarks" in text

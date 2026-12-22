@@ -10,6 +10,7 @@ python -m pytest -q \
   tests/test_publish_recall_report.py \
   tests/test_cli_recall_report.py \
   tests/test_http_recall_check.py \
+  tests/test_mcp_recall_check.py \
   tests/test_policy_ladder_presets.py
 acg recall-report --check >/dev/null
 python eval/check_published_recall_report.py

@@ -30,6 +30,7 @@ jobs:
       - run: python -m build
       - run: twine check dist/*
       - run: pip install dist/*.whl --force-reinstall
+      - run: acg recall-report --check
       - run: pytest -q tests/test_packaged_data.py tests/test_version_parity.py
       - uses: actions/upload-artifact@v4
         with:
