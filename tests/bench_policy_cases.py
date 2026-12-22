@@ -101,4 +101,12 @@ BENCH_POLICY_CASES = [
         18960,
         id="sandbox-egress-ladder",
     ),
+    pytest.param(
+        "audit-export-ladder",
+        "decision:audit-export-policy",
+        "2026-06-01T00:00:00Z",
+        "2026-05-31T23:59:59Z",
+        18970,
+        id="audit-export-ladder",
+    ),
 ]

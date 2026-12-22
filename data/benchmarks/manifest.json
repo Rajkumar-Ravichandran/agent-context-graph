@@ -353,6 +353,19 @@
       ]
     },
     {
+      "id": "audit-export-ladder",
+      "path": "examples/benchmark/audit-export-ladder.jsonl",
+      "namespace": "audexp",
+      "task": "regulated audit log export oncall audit trail",
+      "max_depth": 2,
+      "gold_ids": [
+        "entity:compliance-archive",
+        "trace:audit-export-2026-06",
+        "decision:audit-export-policy",
+        "doc:audit-export-runbook"
+      ]
+    },
+    {
       "id": "incident-ladder",
       "path": "examples/benchmark/incident-ladder.jsonl",
       "namespace": "platform",
