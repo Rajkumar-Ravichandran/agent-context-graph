@@ -366,6 +366,7 @@ acg context --db … --namespace demo --task "payments auth" --depth 2
 | 2026-12-22 | HQ | Phase F+ Q2 `publish_recall_report.py` + ci_smoke hook |
 | 2026-12-22 | HR | Phase F+ Q3 policy ladder factory + preset checker |
 | 2026-12-22 | HS | Phase F+ Q4 `release_policy.json` + expansion caps |
+| 2026-12-22 | HT | **v0.3.106** Phase F+ ship (need-graph + factory + discipline) |
 
 ## Phase G — TraceBench smoke `[x]`
 
