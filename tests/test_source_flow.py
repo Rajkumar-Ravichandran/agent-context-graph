@@ -7,7 +7,12 @@ from pathlib import Path
 import pytest
 
 from acg.cli import main
-from acg.source_flow import SourceFlowError, scan_python_flows, write_flow_report
+from acg.source_flow import (
+    SourceFlowError,
+    ensure_flow_output_safe,
+    scan_python_flows,
+    write_flow_report,
+)
 
 
 def _repo(path: Path, files: dict[str, str]) -> Path:
@@ -102,6 +107,56 @@ def test_flow_finds_nested_source_and_sink_call(tmp_path: Path) -> None:
     assert report["finding_count"] == 1
     assert report["findings"][0]["source"]["line"] == 3
     assert report["findings"][0]["sink"]["line"] == 3
+
+
+def test_flow_follows_source_reachable_function_wrappers(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "main.py": (
+                "import os\n"
+                "def read_value():\n"
+                "    return input()\n"
+                "def wrap_value():\n"
+                "    return read_value()\n"
+                "def main():\n"
+                "    os.system(wrap_value())\n"
+            ),
+        },
+    )
+    report = scan_python_flows(repo, _rules(tmp_path / "rules.json"))
+
+    assert report["finding_count"] == 1
+    finding = report["findings"][0]
+    assert finding["source"]["call"] == "input"
+    assert finding["source"]["line"] == 3
+    assert finding["sink"]["call"] == "os.system"
+    assert finding["sink"]["line"] == 7
+
+
+def test_flow_reachability_includes_function_default_calls(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "main.py": (
+                "import os\n"
+                "def read_value():\n"
+                "    return input()\n"
+                "def wrap_value(value=read_value()):\n"
+                "    return value\n"
+                "def main():\n"
+                "    os.system(wrap_value())\n"
+            ),
+        },
+    )
+    report = scan_python_flows(repo, _rules(tmp_path / "rules.json"))
+
+    assert report["finding_count"] == 1
+    finding = report["findings"][0]
+    assert finding["source"]["call"] == "input"
+    assert finding["source"]["line"] == 3
+    assert finding["sink"]["call"] == "os.system"
+    assert finding["sink"]["line"] == 7
 
 
 def test_flow_tracks_method_receiver_and_branch_union(tmp_path: Path) -> None:
@@ -857,6 +912,28 @@ def test_report_writer_rejects_unrelated_file_and_symlink(tmp_path: Path) -> Non
     with pytest.raises(SourceFlowError, match="output path already exists"):
         write_flow_report(symlink, report)
     assert target.read_text(encoding="utf-8") == "keep target"
+
+
+def test_pinned_report_parent_ignores_symlink_replacement(tmp_path: Path) -> None:
+    repo = _repo(tmp_path / "repo", {"main.py": "pass\n"})
+    rules = _rules(tmp_path / "rules.json")
+    report = scan_python_flows(repo, rules)
+    intended = tmp_path / "intended"
+    redirected = tmp_path / "redirected"
+    intended.mkdir()
+    redirected.mkdir()
+    route = tmp_path / "route"
+    route.symlink_to(intended, target_is_directory=True)
+
+    with ensure_flow_output_safe(
+        repo, route / "report.json", rules_path=rules
+    ) as target:
+        route.unlink()
+        route.symlink_to(redirected, target_is_directory=True)
+        write_flow_report(target, report)
+
+    assert (intended / "report.json").is_file()
+    assert not (redirected / "report.json").exists()
 
 
 def test_scan_does_not_execute_project_code(tmp_path: Path) -> None:
