@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Correct temporal `as-of` version selection at update boundaries and after the latest revision.
 - Remove all hosted GitHub Actions workflows. Keep test, benchmark, package, and portfolio checks available as local commands.
 - Add a bounded, offline Python source-flow audit with explicit source and sink rules.
 - Add deterministic Python source scanning with provenance, import/definition edges, and conservative call resolution.
