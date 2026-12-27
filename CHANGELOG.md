@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Add a bounded, offline Python source-flow audit with explicit source and sink rules.
 - Add deterministic Python source scanning with provenance, import/definition edges, and conservative call resolution.
 - Add an optional deterministic byte budget to context retrieval across Python, CLI, HTTP, and MCP.
 - Enforce the context byte budget in serialized CLI, HTTP, and MCP responses.

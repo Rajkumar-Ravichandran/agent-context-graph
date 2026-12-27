@@ -13,6 +13,11 @@ from .export import export_tracebench_need_graph, import_bundle, write_bundle
 from .ingest import ingest_jsonl
 from .models import SCHEMA_VERSION
 from .query import traverse
+from .source_flow import (
+    ensure_flow_output_safe,
+    scan_python_flows,
+    write_flow_report,
+)
 from .source_scan import SourceScanError, scan_python_sources, write_jsonl_atomic
 from .store import GraphStore
 from .temporal import as_of_payload, history_payload
@@ -42,6 +47,14 @@ def main(argv: list[str] | None = None) -> int:
     scan_python_p.add_argument("--repo", type=Path, default=Path("."))
     scan_python_p.add_argument("--namespace", default="source")
     scan_python_p.add_argument("--out", type=Path, required=True)
+
+    flow_p = sub.add_parser(
+        "audit-python-flows",
+        help="find configured source-to-sink flows in tracked Python code",
+    )
+    flow_p.add_argument("--repo", type=Path, default=Path("."))
+    flow_p.add_argument("--rules", type=Path, required=True)
+    flow_p.add_argument("--out", type=Path, required=True)
 
     val_p = sub.add_parser("validate", help="validate JSONL without writing")
     val_p.add_argument("--namespace", required=True)
@@ -327,6 +340,22 @@ def main(argv: list[str] | None = None) -> int:
             write_jsonl_atomic(destination, rows)
             print(json.dumps({"status": "ok", "out": str(destination), **summary}, sort_keys=True))
             return 0
+        if args.command == "audit-python-flows":
+            ensure_flow_output_safe(args.repo, args.out, rules_path=args.rules)
+            report = scan_python_flows(args.repo, args.rules)
+            write_flow_report(args.out, report)
+            print(json.dumps({
+                "status": "ok",
+                "out": str(args.out.expanduser().absolute()),
+                "git_head": report["git_head"],
+                "scan_state": report["scan_state"],
+                "files": report["files"],
+                "finding_count": report["finding_count"],
+                "analysis_status": report["analysis_status"],
+                "analysis_incomplete_reasons": report["analysis_incomplete_reasons"],
+                "stats": report["stats"],
+            }, sort_keys=True))
+            return 3 if report["analysis_status"] == "incomplete" else 0
         if args.command == "recall-report":
             from .recall_report import format_report, resolve_report
 
