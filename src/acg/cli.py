@@ -9,11 +9,11 @@ from pathlib import Path
 
 from .bench import run_sketch_bench
 from .context import build_context, canonical_context_json
-from .discover_export import summary_from_sketch_db
 from .export import export_tracebench_need_graph, import_bundle, write_bundle
 from .ingest import ingest_jsonl
 from .models import SCHEMA_VERSION
 from .query import traverse
+from .source_scan import SourceScanError, scan_python_sources, write_jsonl_atomic
 from .store import GraphStore
 from .temporal import as_of_payload, history_payload
 from .validate import validate_jsonl_file
@@ -34,6 +34,14 @@ def main(argv: list[str] | None = None) -> int:
     ingest_p.add_argument("--dry-run", action="store_true")
     ingest_p.add_argument("--no-schema-validate", action="store_true")
     ingest_p.add_argument("path", type=Path)
+
+    scan_python_p = sub.add_parser(
+        "scan-python",
+        help="extract tracked Python definitions and static relationships to JSONL",
+    )
+    scan_python_p.add_argument("--repo", type=Path, default=Path("."))
+    scan_python_p.add_argument("--namespace", default="source")
+    scan_python_p.add_argument("--out", type=Path, required=True)
 
     val_p = sub.add_parser("validate", help="validate JSONL without writing")
     val_p.add_argument("--namespace", required=True)
@@ -300,6 +308,24 @@ def main(argv: list[str] | None = None) -> int:
                 strict_edges=args.strict_edges,
             )
             print(json.dumps({"status": "ok", **counts}, sort_keys=True))
+            return 0
+        if args.command == "scan-python":
+            rows, summary = scan_python_sources(args.repo, namespace=args.namespace)
+            repo_root = Path(summary.pop("repo_root"))
+            destination = args.out.expanduser().absolute()
+            try:
+                relative_output = destination.resolve(strict=False).relative_to(repo_root).as_posix()
+            except ValueError:
+                relative_output = None
+            source_paths = {
+                row["props"]["path"]
+                for row in rows
+                if row["record_type"] == "node" and row["props"].get("symbol_kind") == "module"
+            }
+            if relative_output in source_paths:
+                raise SourceScanError("output path must not replace a tracked Python source file")
+            write_jsonl_atomic(destination, rows)
+            print(json.dumps({"status": "ok", "out": str(destination), **summary}, sort_keys=True))
             return 0
         if args.command == "recall-report":
             from .recall_report import format_report, resolve_report
