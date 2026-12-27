@@ -351,29 +351,62 @@ class GraphStore:
         node_id: str,
         at_ts: str,
     ) -> dict[str, Any] | None:
-        parse_ts(at_ts)
+        requested_at = parse_ts(at_ts)
         with self._conn() as conn:
-            row = conn.execute(
-                """
-                SELECT * FROM node_revisions
-                WHERE namespace = ? AND node_id = ? AND revision_ts <= ?
-                ORDER BY revision_ts DESC, revision_id DESC
-                LIMIT 1
-                """,
-                (namespace, node_id, at_ts),
-            ).fetchone()
-            if row:
-                node = _revision_as_node(row)
-                if node_valid_at(node, at_ts):
-                    return node
-                return None
-            row = conn.execute(
+            current_row = conn.execute(
                 "SELECT * FROM nodes WHERE namespace = ? AND id = ?",
                 (namespace, node_id),
             ).fetchone()
-        if not row:
+            if current_row is None:
+                return None
+            current = _node_row(current_row)
+
+            revision_rows = conn.execute(
+                """
+                SELECT * FROM node_revisions
+                WHERE namespace = ? AND node_id = ?
+                ORDER BY revision_id ASC
+                """,
+                (namespace, node_id),
+            ).fetchall()
+
+        # Revision rows store the previous node state at the time that state was
+        # replaced. The first replacement at or after the requested time
+        # identifies the historical state. After the last replacement, the
+        # current node is authoritative. Parse timestamps in Python so UTC
+        # offsets and `Z` input use chronological comparison instead of SQLite
+        # text ordering.
+        ordered_revisions = sorted(
+            revision_rows,
+            key=lambda row: (parse_ts(row["revision_ts"]), row["revision_id"]),
+        )
+        node = current
+        revisions_at_requested_time: list[sqlite3.Row] = []
+        for revision_row in ordered_revisions:
+            revision = _revision_row(revision_row)
+            revision_ts = parse_ts(revision["revision_ts"])
+            if revision_ts == requested_at:
+                revisions_at_requested_time.append(revision_row)
+                continue
+            if revision_ts > requested_at:
+                selected_revision = (
+                    revisions_at_requested_time[-1]
+                    if revisions_at_requested_time
+                    else revision_row
+                )
+                node = _revision_as_node(selected_revision)
+                break
+        else:
+            if revisions_at_requested_time:
+                node = _revision_as_node(revisions_at_requested_time[-1])
+        created_at = current.get("created_at")
+        valid_from = node.get("valid_from")
+        if (
+            created_at
+            and requested_at < parse_ts(created_at)
+            and (not valid_from or requested_at < parse_ts(valid_from))
+        ):
             return None
-        node = _node_row(row)
         if node_valid_at(node, at_ts):
             return node
         return None
