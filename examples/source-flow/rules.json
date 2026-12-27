@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {"id": "stdin", "call": "input"},
+    {"id": "http-query", "call": "request.args.get"}
+  ],
+  "sinks": [
+    {"id": "shell-command", "call": "os.system", "arguments": [0]},
+    {"id": "process-arguments", "call": "subprocess.run", "arguments": [0]},
+    {"id": "sql-statement", "call": "cursor.execute", "arguments": [0]}
+  ]
+}
