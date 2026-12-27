@@ -109,6 +109,56 @@ def test_flow_finds_nested_source_and_sink_call(tmp_path: Path) -> None:
     assert report["findings"][0]["sink"]["line"] == 3
 
 
+def test_flow_follows_source_reachable_function_wrappers(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "main.py": (
+                "import os\n"
+                "def read_value():\n"
+                "    return input()\n"
+                "def wrap_value():\n"
+                "    return read_value()\n"
+                "def main():\n"
+                "    os.system(wrap_value())\n"
+            ),
+        },
+    )
+    report = scan_python_flows(repo, _rules(tmp_path / "rules.json"))
+
+    assert report["finding_count"] == 1
+    finding = report["findings"][0]
+    assert finding["source"]["call"] == "input"
+    assert finding["source"]["line"] == 3
+    assert finding["sink"]["call"] == "os.system"
+    assert finding["sink"]["line"] == 7
+
+
+def test_flow_reachability_includes_function_default_calls(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "main.py": (
+                "import os\n"
+                "def read_value():\n"
+                "    return input()\n"
+                "def wrap_value(value=read_value()):\n"
+                "    return value\n"
+                "def main():\n"
+                "    os.system(wrap_value())\n"
+            ),
+        },
+    )
+    report = scan_python_flows(repo, _rules(tmp_path / "rules.json"))
+
+    assert report["finding_count"] == 1
+    finding = report["findings"][0]
+    assert finding["source"]["call"] == "input"
+    assert finding["source"]["line"] == 3
+    assert finding["sink"]["call"] == "os.system"
+    assert finding["sink"]["line"] == 7
+
+
 def test_flow_tracks_method_receiver_and_branch_union(tmp_path: Path) -> None:
     repo = _repo(
         tmp_path / "repo",

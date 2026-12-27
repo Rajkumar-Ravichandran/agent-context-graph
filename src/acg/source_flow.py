@@ -268,21 +268,74 @@ class _FileFlow:
             )
             > 1
         }
-        self.ambiguous_has_source = {
-            name: any(
-                self._contains_source(node)
-                for node in self.function_definitions
-                if node.name == name
-            )
-            for name in self.ambiguous_functions
-        }
         for name in self.ambiguous_functions:
             self.functions.pop(name, None)
+        source_reachable = self._source_reachability()
         self.function_has_source = {
-            name: self._contains_source(node) for name, node in self.functions.items()
+            name: source_reachable[name] for name in self.functions
+        }
+        self.ambiguous_has_source = {
+            name: source_reachable[name] for name in self.ambiguous_functions
         }
         self.default_flows: dict[tuple[str, str], _Flow] = {}
         self.call_stack: list[str] = []
+
+    def _called_functions(
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef
+    ) -> set[str]:
+        class LocalCallFinder(ast.NodeVisitor):
+            def __init__(self) -> None:
+                self.calls: set[str] = set()
+
+            def visit_Call(self, call: ast.Call) -> None:
+                if isinstance(call.func, ast.Name):
+                    self.calls.add(call.func.id)
+                self.generic_visit(call)
+
+            def visit_FunctionDef(self, nested: ast.FunctionDef) -> None:
+                return
+
+            def visit_AsyncFunctionDef(self, nested: ast.AsyncFunctionDef) -> None:
+                return
+
+            def visit_Lambda(self, nested: ast.Lambda) -> None:
+                return
+
+            def visit_ClassDef(self, nested: ast.ClassDef) -> None:
+                return
+
+        finder = LocalCallFinder()
+        for default in [*node.args.defaults, *node.args.kw_defaults]:
+            if default is not None:
+                finder.visit(default)
+        for statement in node.body:
+            finder.visit(statement)
+        return finder.calls
+
+    def _source_reachability(self) -> dict[str, bool]:
+        definitions: dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]] = {}
+        for node in self.tree.body:
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            definitions.setdefault(node.name, []).append(node)
+        reachable = {
+            name: any(self._contains_source(node) for node in nodes)
+            for name, nodes in definitions.items()
+        }
+        calls = {
+            name: set().union(*(self._called_functions(node) for node in nodes))
+            for name, nodes in definitions.items()
+        }
+        changed = True
+        while changed:
+            changed = False
+            for name, callees in calls.items():
+                if not reachable[name] and any(
+                    reachable.get(callee, False) for callee in callees
+                ):
+                    reachable[name] = True
+                    changed = True
+        return reachable
 
     def _contains_source(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
         source_calls = set(self.sources)
