@@ -341,9 +341,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"status": "ok", "out": str(destination), **summary}, sort_keys=True))
             return 0
         if args.command == "audit-python-flows":
-            ensure_flow_output_safe(args.repo, args.out, rules_path=args.rules)
-            report = scan_python_flows(args.repo, args.rules)
-            write_flow_report(args.out, report)
+            with ensure_flow_output_safe(
+                args.repo, args.out, rules_path=args.rules
+            ) as output_target:
+                report = scan_python_flows(args.repo, args.rules)
+                write_flow_report(output_target, report)
             print(json.dumps({
                 "status": "ok",
                 "out": str(args.out.expanduser().absolute()),

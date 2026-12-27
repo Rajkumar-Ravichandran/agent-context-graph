@@ -6,8 +6,8 @@ import ast
 import hashlib
 import json
 import os
+import secrets
 import stat
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -32,6 +32,26 @@ MAX_FLOW_REPORT_BYTES = 32_000_000
 
 class SourceFlowError(ValueError):
     """Rules or source code could not be analyzed within defined limits."""
+
+
+@dataclass
+class FlowOutputTarget:
+    """A report destination bound to an already-open parent directory."""
+
+    parent_fd: int
+    name: str
+    path: Path
+
+    def close(self) -> None:
+        if self.parent_fd >= 0:
+            os.close(self.parent_fd)
+            self.parent_fd = -1
+
+    def __enter__(self) -> FlowOutputTarget:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
 
 
 @dataclass(frozen=True, order=True)
@@ -978,64 +998,112 @@ def scan_python_flows(repo: Path, rules_path: Path) -> dict[str, Any]:
 
 def ensure_flow_output_safe(
     repo: Path, output: Path, *, rules_path: Path | None = None
-) -> None:
-    """Reject an output path that would replace a tracked Python source file."""
+) -> FlowOutputTarget:
+    """Validate and pin an output destination before the scan starts."""
     try:
         root, _, _, tracked_paths = _repo_metadata(repo)
-        destination = output.expanduser().absolute().resolve(strict=False)
     except SourceScanError as exc:
         raise SourceFlowError(str(exc)) from exc
+    target = _open_flow_output_target(output)
     try:
-        relative = destination.relative_to(root).as_posix()
-    except ValueError:
-        relative = None
-    if relative is not None and relative in set(tracked_paths):
-        raise SourceFlowError(
-            "output path must not replace a tracked Python source file"
-        )
-    if rules_path is not None:
+        destination = target.path.resolve(strict=False)
         try:
-            if destination == rules_path.expanduser().absolute().resolve(strict=False):
-                raise SourceFlowError("output path must not replace the rules file")
-        except OSError as exc:
-            raise SourceFlowError(f"cannot resolve rules path: {exc}") from exc
-    try:
-        os.lstat(output.expanduser().absolute())
-    except FileNotFoundError:
-        return
-    except OSError as exc:
-        raise SourceFlowError(f"cannot inspect output path: {exc}") from exc
-    raise SourceFlowError("output path already exists; select a new path")
+            relative = destination.relative_to(root).as_posix()
+        except ValueError:
+            relative = None
+        if relative is not None and relative in set(tracked_paths):
+            raise SourceFlowError(
+                "output path must not replace a tracked Python source file"
+            )
+        if rules_path is not None:
+            try:
+                if destination == rules_path.expanduser().absolute().resolve(strict=False):
+                    raise SourceFlowError("output path must not replace the rules file")
+            except OSError as exc:
+                raise SourceFlowError(f"cannot resolve rules path: {exc}") from exc
+        return target
+    except Exception:
+        target.close()
+        raise
 
 
-def write_flow_report(path: Path, report: dict[str, Any]) -> None:
-    """Write a report atomically without replacing an existing path."""
+def _open_flow_output_target(path: Path) -> FlowOutputTarget:
+    """Open every resolved parent component without following symlinks."""
     destination = path.expanduser().absolute()
-    if not destination.parent.is_dir():
-        raise SourceFlowError(f"output directory does not exist: {destination.parent}")
+    name = destination.name
+    if name in {"", ".", ".."}:
+        raise SourceFlowError("output path must name a file")
     try:
-        os.lstat(destination)
-    except FileNotFoundError:
-        pass
+        parent = destination.parent.resolve(strict=True)
     except OSError as exc:
-        raise SourceFlowError(f"cannot inspect existing output path: {exc}") from exc
-    else:
-        raise SourceFlowError("output path already exists; select a new path")
+        raise SourceFlowError(f"cannot resolve output directory: {exc}") from exc
+    if not parent.is_dir():
+        raise SourceFlowError(f"output directory does not exist: {parent}")
+
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    parent_fd = -1
+    try:
+        parent_fd = os.open(parent.anchor, flags)
+        for component in parent.parts[1:]:
+            next_fd = os.open(component, flags, dir_fd=parent_fd)
+            os.close(parent_fd)
+            parent_fd = next_fd
+        current = os.stat(parent, follow_symlinks=True)
+        pinned = os.fstat(parent_fd)
+        if (current.st_dev, current.st_ino) != (pinned.st_dev, pinned.st_ino):
+            raise SourceFlowError("output directory changed during validation")
+        try:
+            os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise SourceFlowError("output path already exists; select a new path")
+        return FlowOutputTarget(parent_fd, name, parent / name)
+    except SourceFlowError:
+        if parent_fd >= 0:
+            os.close(parent_fd)
+        raise
+    except OSError as exc:
+        if parent_fd >= 0:
+            os.close(parent_fd)
+        raise SourceFlowError(f"cannot inspect output path: {exc}") from exc
+
+
+def write_flow_report(
+    path: Path | FlowOutputTarget, report: dict[str, Any]
+) -> None:
+    """Write a report atomically without replacing an existing path."""
     payload = (
         json.dumps(report, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
     ).encode("utf-8")
     if len(payload) > MAX_FLOW_REPORT_BYTES:
         raise SourceFlowError(f"flow report exceeds {MAX_FLOW_REPORT_BYTES} bytes")
+    owns_target = not isinstance(path, FlowOutputTarget)
+    target = _open_flow_output_target(path) if owns_target else path
     temporary: str | None = None
     try:
-        fd, temporary = tempfile.mkstemp(
-            prefix=f".{destination.name}.", dir=destination.parent
-        )
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+        for _ in range(10):
+            temporary = f".{target.name}.{secrets.token_hex(8)}.tmp"
+            try:
+                fd = os.open(temporary, flags, 0o600, dir_fd=target.parent_fd)
+                break
+            except FileExistsError:
+                temporary = None
+        else:
+            raise SourceFlowError("cannot create a unique temporary report file")
         with os.fdopen(fd, "wb") as handle:
             handle.write(payload)
             handle.flush()
             os.fsync(handle.fileno())
-        os.link(temporary, destination, follow_symlinks=False)
+        os.link(
+            temporary,
+            target.name,
+            src_dir_fd=target.parent_fd,
+            dst_dir_fd=target.parent_fd,
+            follow_symlinks=False,
+        )
+        os.fsync(target.parent_fd)
     except OSError as exc:
         if isinstance(exc, FileExistsError):
             raise SourceFlowError(
@@ -1045,6 +1113,8 @@ def write_flow_report(path: Path, report: dict[str, Any]) -> None:
     finally:
         if temporary is not None:
             try:
-                os.unlink(temporary)
+                os.unlink(temporary, dir_fd=target.parent_fd)
             except OSError:
                 pass
+        if owns_target:
+            target.close()
