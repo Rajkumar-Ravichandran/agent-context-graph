@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mirror GitHub Actions ci job (local smoke).
+# Run the local verification smoke suite. No hosted workflow is used.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

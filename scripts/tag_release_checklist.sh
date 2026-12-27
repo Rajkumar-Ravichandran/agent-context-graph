@@ -10,12 +10,8 @@ echo "Q4 eval expansion: default cap + scale cap in data/benchmarks/release_poli
 echo "  If you raised fixture cardinality: ALLOW_DEFAULT_FIXTURE_BUMP=1 ALLOW_SCALE_BUMP=1 ./scripts/ci_smoke.sh"
 ./scripts/phase_f_plus_acceptance.sh
 ./scripts/ci_smoke.sh
-if git describe --tags --exact-match HEAD &>/dev/null; then
-  ./scripts/gh_verify_tag_workflows.sh || true
-fi
 echo ""
 echo "Next (manual):"
-echo "  - Re-run ./scripts/gh_verify_tag_workflows.sh vX.Y.Z --wait after Actions finish"
 echo "  - gh release create (if not already)"
 echo "  - Local github-portfolio/: docs/HUB_SYNC.md"
 echo "  - HUB_ROOT=/path/to/github-portfolio python scripts/sync_hub_companion_version.py"

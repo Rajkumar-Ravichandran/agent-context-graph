@@ -21,7 +21,7 @@ When **`data/discover/profiles.json`** changes (add/remove profiles or tasks), k
 export ACG_TRACE_BENCH_ROOT=/path/to/TraceBench   # optional
 export ACG_KGA_ROOT=/path/to/knowledge-graph-data-agent   # optional
 python eval/check_portfolio_upstream.py
-# strict (matches GitHub workflow):
+# strict local parity check:
 python eval/check_portfolio_upstream.py --require-tracebench --require-kga \
   --tracebench-summary /path/to/TraceBench/examples/acg/summary-portfolio.json \
   --kga-root /path/to/knowledge-graph-data-agent
@@ -29,7 +29,7 @@ python eval/check_portfolio_upstream.py --require-tracebench --require-kga \
 
 Default: if `../TraceBench-sequence-benchmark-current/examples/acg/summary-portfolio.json` exists beside this repo’s parent folder, it is compared to the live ACG generator.
 
-**GitHub Actions:** workflow [**portfolio-upstream**](../.github/workflows/portfolio-upstream.yml) runs on every **`v*` tag** and via `workflow_dispatch` — clones TraceBench + KGA and runs `check_portfolio_upstream.py --require-tracebench --require-kga`. When TraceBench summary is present, checker requires **full JSON parity** with `examples/discover/summary-portfolio.json` (not task count alone). Default PR CI does not check out sibling repos.
+When the TraceBench summary is present, the checker requires **full JSON parity** with `examples/discover/summary-portfolio.json`, not only a task-count match. Run this check locally because hosted workflows are disabled for this repository.
 
 ## Tests
 

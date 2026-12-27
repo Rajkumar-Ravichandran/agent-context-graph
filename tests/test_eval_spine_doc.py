@@ -13,7 +13,6 @@ def test_eval_spine_referenced_paths_exist() -> None:
     paths.update(re.findall(r"`(eval/[^`]+)`", text))
     paths.update(re.findall(r"`(scripts/[^`]+)`", text))
     paths.add("scripts/eval_spine_checks.sh")
-    # workflow path mentioned in prose only — ensure eval spine lists core gates
     required = {
         "data/benchmarks/published_metrics.json",
         "eval/check_bench_report.py",

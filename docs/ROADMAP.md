@@ -4,17 +4,20 @@ This document is the **authoritative execution plan** for turning ACG from a v0.
 
 **Status legend:** `[ ]` planned · `[~]` in progress · `[x]` done
 
+**Hosted workflow note:** Older phase entries below record the former GitHub Actions setup. The
+workflows were removed on 2026-12-27. Current verification runs locally as described in [CI.md](CI.md).
+
 ## Current snapshot (**v0.3.122**)
 
 | Area | Evidence |
 |------|----------|
-| Bench recall | **32** default fixtures (+ **19** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via `bench-props` CI job |
+| Bench recall | **32** default fixtures (+ **19** scale + props tiers); FTS + hybrid JSON ↔ [`published_metrics.json`](../data/benchmarks/published_metrics.json); [`published_metrics_props.json`](../data/benchmarks/published_metrics_props.json) via local `acg bench --include-props-embedding` |
 | Optional hybrid BYO | `props-supplied-v1` ([EMBEDDINGS.md](EMBEDDINGS.md)); bench fixture `auth-middleware-props-supplied` (`--include-props-embedding`); default `acg bench` uses `acg-hash-v1` |
-| Discover portfolio | **156** tasks (52 fixtures); **1:1** bench manifest; profile checker + golden + [`portfolio-upstream`](https://github.com/Rajkumar-Ravichandran/agent-context-graph/actions/workflows/portfolio-upstream.yml) on `v*` tags |
+| Discover portfolio | **156** tasks (52 fixtures); **1:1** bench manifest; profile checker + golden + local sibling parity checks |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of,temporal-summary}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **197+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in eval spine; TraceBench golden JSON parity on tags |
-| Release ops | `tag_release_checklist.sh` · triple workflow on tags (see Phase AO/AU) |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **197+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in the local eval spine; TraceBench golden JSON parity checked locally |
+| Release ops | `tag_release_checklist.sh` · manual release and package steps ([PUBLISHING.md](PUBLISHING.md)) |
 
 **Product focus (Phase F+):** eval spine is saturated — prioritize **runtime primitives and published metrics ops**, not manifest cardinality. See **Phase F+ — Strategy** below; fixture/scale additions are **frozen** unless they unlock a new primitive or close a measured recall gap.
 
