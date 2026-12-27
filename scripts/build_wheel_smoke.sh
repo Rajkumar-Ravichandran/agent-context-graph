@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local parity with publish workflow build job (no upload).
+# Build and check a wheel locally. No upload is performed.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

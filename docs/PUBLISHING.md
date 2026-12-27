@@ -1,29 +1,40 @@
-# Publishing & installs
+# Publishing and installs
 
-**Recommended:** install from a release tag or `main`:
+Install from a release tag or from the main branch:
 
 ```bash
 pip install "agent-context-graph @ git+https://github.com/Rajkumar-Ravichandran/agent-context-graph@v0.3.17"
-# dev:
-pip install -e ".[dev]"   # from a clone
 ```
 
-Wheel/sdist includes packaged `benchmark_manifest.json`, `discover_profiles.json`, and `published_benchmarks/*` (pinned metrics, baselines, `RECALL_REPORT.md`) so `acg bench`, `export-discover --portfolio`, and `acg recall-report` work without a full source tree. CI: `eval/check_packaged_published_benchmarks.py`.
-
-## PyPI (optional, maintainer)
-
-Every **`v*` tag push** runs the [publish workflow](../.github/workflows/publish.yml) **build** job: `python -m build`, `twine check`, `acg recall-report --check` on the installed wheel, and packaged-data pytest — no secrets required (dry-run).
-
-To upload wheels, run **Publish** via `workflow_dispatch` with input **upload** enabled, after a green tag build, with repository secrets:
-
-- `PYPI_API_TOKEN` — upload to PyPI
-- `TEST_PYPI_API_TOKEN` — optional dry-run on TestPyPI when the workflow input `testpypi` is true
-
-Local build smoke (same gates as tag build job):
+For development, clone the repository and install its development dependencies:
 
 ```bash
-pip install build twine
-./scripts/build_wheel_smoke.sh
+pip install -e ".[dev]"
 ```
 
-Bump `version` in `pyproject.toml`, tag (`git tag v0.3.x`), push tag, then dispatch publish after `./scripts/ci_smoke.sh` passes.
+The wheel and source distribution include `benchmark_manifest.json`, `discover_profiles.json`,
+and `published_benchmarks/*`. These files support `acg bench`, `acg export-discover --portfolio`,
+and `acg recall-report` after installation.
+
+## Local package checks
+
+The repository does not build, test, or upload packages with hosted automation. Run the package
+checks in a disposable virtual environment:
+
+```bash
+python3 -m venv .venv-release
+source .venv-release/bin/activate
+python -m pip install build twine
+./scripts/build_wheel_smoke.sh
+deactivate
+```
+
+Remove `.venv-release` after the check. The script builds a wheel, runs `twine check`, installs
+the wheel, and checks packaged data and version parity.
+
+## Manual release
+
+Update the package version, run `./scripts/tag_release_checklist.sh`, and create the release tag.
+Create a GitHub Release and upload a package only when you choose to do so. For PyPI, use
+`python -m twine upload dist/*` from an isolated release environment. Keep the API token in the
+environment or a credential manager. Do not add it to this repository.

@@ -91,7 +91,7 @@ def main() -> int:
     parser.add_argument(
         "--require-tracebench",
         action="store_true",
-        help="fail when TraceBench summary path is missing (CI checkout workflows)",
+        help="fail when the TraceBench summary path is missing",
     )
     parser.add_argument(
         "--kga-root",

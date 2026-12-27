@@ -38,7 +38,7 @@ Docs: [BENCH.md](BENCH.md) · [EMBEDDINGS.md](EMBEDDINGS.md)
 | [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_presets.py) | Policy ladder PRESETS ↔ JSONL parity (Q3) |
 | [`eval/check_release_policy.py`](../eval/check_release_policy.py) | Default/scale fixture caps unless opt-in env (Q4) |
 | `acg export-discover` / `--portfolio` | discover validators; profiles checker = **1:1** manifest ↔ profiles + `published_metrics` tiers + need_graph refs ⊆ fixture JSONL + golden `fixture_need_graphs` ↔ profile `need_graph` |
-| TraceBench + KGA siblings | [`check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) — TraceBench file must **byte-match** ACG golden · **`portfolio-upstream`** workflow |
+| TraceBench + KGA siblings | [`check_portfolio_upstream.py`](../eval/check_portfolio_upstream.py) — TraceBench file must **byte-match** ACG golden; run locally with both sibling repositories available |
 
 Docs: [TRACE_BENCH.md](TRACE_BENCH.md) · [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md)
 
@@ -52,10 +52,9 @@ Docs: [TRACE_BENCH.md](TRACE_BENCH.md) · [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPST
 ## Release ops
 
 ```bash
-./scripts/ci_smoke.sh                 # full local CI parity (pytest + default + props bench)
+./scripts/ci_smoke.sh                 # local pytest + default + props bench checks
 ./scripts/eval_spine_checks.sh          # discover + naming only (fast)
 ./scripts/tag_release_checklist.sh      # on tag commit
-./scripts/gh_verify_tag_workflows.sh    # after GitHub Actions finish
 ```
 
 [CI.md](CI.md) · [HUB_SYNC.md](HUB_SYNC.md) · [ROADMAP.md](ROADMAP.md)
