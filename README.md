@@ -17,7 +17,7 @@
 | Durability | Bundle v2 export/import, Docker demo |
 | Portfolio | **156-task** `export-discover --portfolio` (52 profiles: 1:1 bench manifest incl. scale hub-60/80/100/120/140/160/180/200/220/240/260/280/300/320/340/360/380/400/420); TraceBench `acg-discover-import` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150)); upstream checklist [PORTFOLIO_UPSTREAM.md](docs/PORTFOLIO_UPSTREAM.md) |
 
-**Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Eval spine:** [docs/EVAL_SPINE.md](docs/EVAL_SPINE.md) · **CI:** [docs/CI.md](docs/CI.md) · **Queries:** [docs/QUERY.md](docs/QUERY.md)
+**Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Eval spine:** [docs/EVAL_SPINE.md](docs/EVAL_SPINE.md) · **Local checks:** [docs/CI.md](docs/CI.md) · **Queries:** [docs/QUERY.md](docs/QUERY.md)
 
 ## Quick start
 
@@ -71,8 +71,9 @@ acg bench-temporal-memory
 
 Published recalls for default and optional scale/props tiers are in
 [`data/benchmarks/published_metrics.json`](data/benchmarks/published_metrics.json) and
-[`published_metrics_props.json`](data/benchmarks/published_metrics_props.json). CI pins FTS and
-hybrid JSON. See [`docs/BENCH.md`](docs/BENCH.md) and [`docs/EMBEDDINGS.md`](docs/EMBEDDINGS.md).
+[`published_metrics_props.json`](data/benchmarks/published_metrics_props.json). Local checks pin
+FTS and hybrid benchmark results. See [`docs/BENCH.md`](docs/BENCH.md) and
+[`docs/EMBEDDINGS.md`](docs/EMBEDDINGS.md).
 Fast local FTS-only: `acg bench --fts-only`.
 
 `bench-context-budget` measures gold-evidence recall and serialized bytes across local context

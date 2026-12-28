@@ -140,4 +140,4 @@ HTTP: `GET /v1/recall/check` (no namespace; same JSON as `--check`).
 
 MCP: `contextgraph_recall_check`.
 
-CI: [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py).
+Local check: [`eval/check_published_recall_report.py`](../eval/check_published_recall_report.py).

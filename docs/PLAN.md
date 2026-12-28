@@ -9,7 +9,7 @@ Phase F+ tracks **Q1–Q4** are shipped ([ROADMAP.md](ROADMAP.md)). Eval spine: 
 | Ops | Command |
 |-----|---------|
 | Fast F+ gates | `./scripts/phase_f_plus_acceptance.sh` |
-| Full local CI | `./scripts/ci_smoke.sh` |
+| Full local checks | `./scripts/ci_smoke.sh` |
 | Tag cut | `./scripts/tag_release_checklist.sh` (F+ acceptance then `ci_smoke`) |
 | Hybrid BYO bench | `acg bench --include-props-embedding`; tier in [`RECALL_REPORT.md`](../data/benchmarks/RECALL_REPORT.md) |
 | Hub sync | [HUB_SYNC.md](HUB_SYNC.md) on `v*` tags |
@@ -18,7 +18,7 @@ Ship rhythm: **primitives and operability** (gates, recall publication, generato
 
 ## Baseline capabilities (unchanged)
 
-- Published recall: default + scale + props JSON gated in CI ([`check_bench_report.py`](../eval/check_bench_report.py)).
+- Published recall: default + scale + props JSON checked locally ([`check_bench_report.py`](../eval/check_bench_report.py)).
 - Portfolio: `export-discover --portfolio` + TraceBench/KGA upstream ([PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md)).
 - Primitives: [PRIMITIVES.md](PRIMITIVES.md) · Eval map: [EVAL_SPINE.md](EVAL_SPINE.md).
 
