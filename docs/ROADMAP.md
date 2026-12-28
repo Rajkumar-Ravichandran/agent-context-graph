@@ -16,7 +16,7 @@ workflows were removed on 2026-12-27. Current verification runs locally as descr
 | Discover portfolio | **156** tasks (52 fixtures); **1:1** bench manifest; profile checker + golden + local sibling parity checks |
 | Primitives | Explicit fusion + MCP/HTTP query parity gated in pytest — [PRIMITIVES.md](PRIMITIVES.md) |
 | Access | HTTP `/v1/{search,traverse,context,node,history,as-of,temporal-summary}` parity tests; OpenAPI version ↔ package ([QUERY.md](QUERY.md)) |
-| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **197+** pytest ([CI.md](CI.md)); `check_baselines_tiers.py` in the local eval spine; TraceBench golden JSON parity checked locally |
+| Eval map | [EVAL_SPINE.md](EVAL_SPINE.md) · **197+** pytest ([local checks](CI.md)); `check_baselines_tiers.py` in the local eval spine; TraceBench golden JSON parity checked locally |
 | Release ops | `tag_release_checklist.sh` · manual release and package steps ([PUBLISHING.md](PUBLISHING.md)) |
 
 **Product focus (Phase F+):** eval spine is saturated — prioritize **runtime primitives and published metrics ops**, not manifest cardinality. See **Phase F+ — Strategy** below; fixture/scale additions are **frozen** unless they unlock a new primitive or close a measured recall gap.

@@ -22,15 +22,15 @@ scores are not directly comparable.
 - [Context Mode benchmark](https://github.com/mksglu/context-mode/blob/main/bench/README.md)
 - [Agent Memory Benchmark](https://github.com/hindsightai/agent-memory-benchmark)
 
-Fixtures: [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) · frozen recall floors: [`baselines.json`](../data/benchmarks/baselines.json) (default), [`baselines_scale.json`](../data/benchmarks/baselines_scale.json) (scale), [`baselines_props.json`](../data/benchmarks/baselines_props.json) (props) · published snapshot: [`published_metrics.json`](../data/benchmarks/published_metrics.json) (CI-gated).
+Fixtures: [`data/benchmarks/manifest.json`](../data/benchmarks/manifest.json) · frozen recall floors: [`baselines.json`](../data/benchmarks/baselines.json) (default), [`baselines_scale.json`](../data/benchmarks/baselines_scale.json) (scale), [`baselines_props.json`](../data/benchmarks/baselines_props.json) (props) · published snapshot: [`published_metrics.json`](../data/benchmarks/published_metrics.json) (checked locally).
 
 ```bash
 acg bench | tee /tmp/bench.json
-python eval/check_bench_report.py /tmp/bench.json   # CI parity (FTS + hybrid)
+python eval/check_bench_report.py /tmp/bench.json   # published-metric parity (FTS + hybrid)
 pytest tests/test_bench_manifest.py tests/test_bench_baselines.py tests/test_bench_baselines_hybrid.py tests/test_baselines_manifest.py tests/test_bench_baselines_scale.py tests/test_baselines_scale_manifest.py tests/test_bench_baselines_props.py tests/test_baselines_props_manifest.py tests/test_published_metrics.py -q
 ```
 
-Faster local FTS-only (not full CI): `acg bench --fts-only` + `check_bench_report.py --fts-only` — see [EMBEDDINGS.md](EMBEDDINGS.md).
+Faster local FTS-only (not full smoke suite): `acg bench --fts-only` + `check_bench_report.py --fts-only` — see [EMBEDDINGS.md](EMBEDDINGS.md).
 
 Refresh the published snapshot after intentional recall changes:
 
@@ -103,7 +103,7 @@ Gold: `function:auth-middleware`, `service:checkout-api`, `team:payments`.
 
 ### `auth-middleware-props-supplied`
 
-Same gold set as `auth-middleware` with BYO embeddings in node props (`props-supplied-v1`); gated separately in CI job `bench-props`.
+Same gold set as `auth-middleware` with BYO embeddings in node props (`props-supplied-v1`); checked separately by the local props-embedding benchmark.
 
 ### `multi-tenant`
 
@@ -221,7 +221,7 @@ Register presets in [`src/acg/policy_ladder.py`](../src/acg/policy_ladder.py) an
 python scripts/generate_policy_ladder.py --preset audit-export-ladder --out examples/benchmark/audit-export-ladder.jsonl
 ```
 
-CI: [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_presets.py). Release caps: [RELEASE_DISCIPLINE.md](RELEASE_DISCIPLINE.md).
+Local check: [`eval/check_policy_ladder_presets.py`](../eval/check_policy_ladder_presets.py). Release caps: [RELEASE_DISCIPLINE.md](RELEASE_DISCIPLINE.md).
 
 ### `privileged-session-ladder`
 
@@ -260,4 +260,4 @@ Presets: `hub-60`, `hub-80`, `hub-100`, `hub-120`, `hub-140`, `hub-160`, `hub-18
 
 ## Discover portfolio
 
-Multi-fixture portable summary (**52** discover profiles / **156** tasks: full bench manifest; props + scale tiers use `portfolio_namespace`): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio`. CI gates: `check_discover_portfolio_golden.py`, `check_discover_portfolio_profiles.py` — see [TRACE_BENCH.md](TRACE_BENCH.md) and [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).
+Multi-fixture portable summary (**52** discover profiles / **156** tasks: full bench manifest; props + scale tiers use `portfolio_namespace`): [`examples/discover/summary-portfolio.json`](../examples/discover/summary-portfolio.json) via `acg export-discover --portfolio`. Local gates: `check_discover_portfolio_golden.py`, `check_discover_portfolio_profiles.py` — see [TRACE_BENCH.md](TRACE_BENCH.md) and [PORTFOLIO_UPSTREAM.md](PORTFOLIO_UPSTREAM.md).
