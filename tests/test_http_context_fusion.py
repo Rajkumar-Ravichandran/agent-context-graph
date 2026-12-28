@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
+import socket
 import threading
 import time
 import urllib.request
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 from acg.context import build_context
@@ -103,6 +105,53 @@ def test_http_context_at_timestamp_matches_build_context(tmp_path: Path) -> None
     query = urlencode({"task": "payments auth middleware", "at_ts": at_ts})
     body = _get(port, f"/v1/context?{query}")
     assert body == expected
+
+
+def test_http_traverse_at_timestamp_returns_historical_edges(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "temporal-edge-traverse.db")
+    store.init_schema()
+    for node_id, label in (
+        ("entity:service", "service"),
+        ("entity:old-owner", "old owner"),
+        ("entity:new-owner", "new owner"),
+    ):
+        store.restore_node_snapshot({
+            "namespace": "demo", "id": node_id, "kind": "entity",
+            "label": label, "props": {}, "created_at": "2023-01-01T00:00:00Z",
+        })
+    base_edge = {
+        "id": "edge:owner", "namespace": "demo", "src_id": "entity:service",
+        "dst_id": "entity:old-owner", "rel_type": "OWNS", "props": {},
+    }
+    with patch(
+        "acg.store._utc_now",
+        side_effect=["2024-01-01T00:00:00+00:00", "2025-01-01T00:00:00+00:00"],
+    ):
+        store.upsert_edge(base_edge)
+        store.upsert_edge({**base_edge, "dst_id": "entity:new-owner"})
+
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
+    thread = threading.Thread(
+        target=run_http,
+        kwargs={
+            "store": store,
+            "host": "127.0.0.1",
+            "port": port,
+            "default_namespace": "demo",
+        },
+        daemon=True,
+    )
+    thread.start()
+    time.sleep(0.15)
+
+    body = _get(
+        port,
+        "/v1/traverse?from=entity%3Aservice&depth=1&at_ts=2024-06-01T00%3A00%3A00Z",
+    )
+
+    assert body["edges"][0]["dst_id"] == "entity:old-owner"
 
 
 def test_http_context_hybrid_embedding_query_flag(tmp_path: Path) -> None:

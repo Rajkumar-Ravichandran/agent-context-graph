@@ -10,7 +10,7 @@
 |-------|----------|
 | Graph primitives | `NodeKind` + `schemas/` validation |
 | Traverse + search | FTS5 + **`acg context`** hybrid (explicit scores) |
-| Temporal | Revisions, `history`, **`as-of`**, event diffs |
+| Temporal | Node and edge revisions, validity windows, `history`, **`as-of`**, event diffs |
 | Namespaces | All rows isolated by `namespace` |
 | Source code | Read-only Python AST graph and explicit source-flow audit |
 | Agents | MCP (8 tools), read-only **HTTP** on `:8791` |
@@ -48,6 +48,10 @@ supported resolution rules, limits, and known gaps.
 `audit-python-flows` checks configured source and sink calls with conservative local data-flow
 rules. It does not prove exploitability or safety. See [docs/SOURCE_FLOW_AUDIT.md](docs/SOURCE_FLOW_AUDIT.md)
 for the rule format, evidence, and analysis limits.
+
+Edges can include `valid_from` and `valid_to`. When an edge with the same ID changes, ACG stores its
+previous endpoints, relationship type, properties, and validity window. Use `acg traverse --at-ts`
+or `acg context --at-ts` to query the historical graph. Portable bundle v3 preserves edge history.
 
 ## MCP
 

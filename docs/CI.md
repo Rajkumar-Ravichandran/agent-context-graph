@@ -11,7 +11,7 @@ pip install -e ".[dev]"
 ./scripts/ci_smoke.sh
 ```
 
-The script runs `pytest -q` (**371+ tests**), published-metric and recall checks, fixture validation, default and
+The script runs `pytest -q` (**321+ tests**), published-metric and recall checks, fixture validation, default and
 props-embedding benchmarks, and discover-export parity checks. It writes temporary reports and
 databases under `/tmp`.
 

@@ -165,22 +165,17 @@ def build_context(
     merged_nodes: dict[str, dict[str, Any]] = {}
     all_edges: dict[str, dict[str, Any]] = {}
     for seed_id, fts_score in seed_scores.items():
-        if at_ts is not None:
-            historical_node = store.get_node_as_of(namespace, seed_id, at_ts)
-            if historical_node is None:
-                continue
-            walked = {"nodes": [historical_node], "edges": [], "paths": []}
-        else:
-            try:
-                walked = traverse(
-                    store,
-                    namespace=namespace,
-                    start_id=seed_id,
-                    max_depth=max_depth,
-                    rel_types=rel_types,
-                )
-            except ValueError:
-                continue
+        try:
+            walked = traverse(
+                store,
+                namespace=namespace,
+                start_id=seed_id,
+                max_depth=max_depth,
+                rel_types=rel_types,
+                at_ts=at_ts,
+            )
+        except ValueError:
+            continue
         for edge in walked["edges"]:
             all_edges[edge["id"]] = edge
         for node in walked["nodes"]:

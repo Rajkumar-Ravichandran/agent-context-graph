@@ -2,15 +2,16 @@ from __future__ import annotations
 
 import json
 import sys
-from types import ModuleType
 from pathlib import Path
+from types import ModuleType
+from typing import ClassVar
 
 import pytest
 
 import acg.store as store_module
+from acg import mcp_server
 from acg.cli import main
 from acg.context import build_context
-from acg import mcp_server
 from acg.store import GraphStore
 
 
@@ -204,9 +205,19 @@ def test_mcp_context_tool_accepts_historical_timestamp(
         "valid_to": None,
         "revision_ts": "2025-01-01T00:00:00Z",
     })
+    store.restore_node_snapshot(_node("memory:owner", "project owner", "owner"))
+    store.restore_edge_snapshot({
+        "namespace": "demo",
+        "id": "edge:project-owner",
+        "src_id": "memory:project",
+        "dst_id": "memory:owner",
+        "rel_type": "OWNS",
+        "props": {},
+        "created_at": "2024-01-01T00:00:00Z",
+    })
 
     class FakeFastMCP:
-        tools = {}
+        tools: ClassVar[dict[str, object]] = {}
 
         def __init__(self, _name: str) -> None:
             self.tools = {}
@@ -237,9 +248,15 @@ def test_mcp_context_tool_accepts_historical_timestamp(
         task="project atlas deploys in region north",
         at_ts="2024-06-01T00:00:00Z",
     ))
+    traversal = json.loads(FakeFastMCP.tools["contextgraph_traverse"](
+        node_id="memory:project",
+        max_depth=1,
+        at_ts="2024-06-01T00:00:00Z",
+    ))
 
     assert payload["at_ts"] == "2024-06-01T00:00:00Z"
     assert payload["nodes"][0]["node"]["props"]["value"] == "north"
+    assert traversal["edges"][0]["id"] == "edge:project-owner"
 
 
 def test_temporal_search_stops_at_candidate_limit(

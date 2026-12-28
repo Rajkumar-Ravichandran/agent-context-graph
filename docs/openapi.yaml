@@ -54,6 +54,10 @@ paths:
         - name: depth
           in: query
           schema: { type: integer, default: 2 }
+        - name: at_ts
+          in: query
+          description: Timezone-aware ISO timestamp for historical node and edge traversal
+          schema: { type: string, format: date-time }
       responses:
         "200":
           description: nodes, edges, paths
@@ -88,7 +92,7 @@ paths:
           schema: { type: integer, minimum: 1 }
         - name: at_ts
           in: query
-          description: Optional timezone-aware ISO timestamp. Search historical node revisions and return states valid at this time. Timestamped context returns nodes only.
+          description: Optional timezone-aware ISO timestamp. Search historical node revisions and return the matching temporal graph, including edge revisions.
           schema: { type: string, format: date-time }
       responses:
         "200":

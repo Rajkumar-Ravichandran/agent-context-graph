@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-DB_SCHEMA_VERSION = 4
+DB_SCHEMA_VERSION = 5
 
 
 def _get_version(conn: sqlite3.Connection) -> int | None:
@@ -45,6 +45,9 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         elif version == 3:
             _upgrade_3_to_4(conn)
             version = 4
+        elif version == 4:
+            _upgrade_4_to_5(conn)
+            version = 5
         else:
             raise RuntimeError(f"unsupported acg schema version {version}")
     _ensure_fts(conn)
@@ -56,7 +59,7 @@ def _create_v2(conn: sqlite3.Connection) -> None:
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
         );
-        INSERT INTO acg_meta (key, value) VALUES ('schema_version', '4');
+        INSERT INTO acg_meta (key, value) VALUES ('schema_version', '5');
 
         CREATE TABLE nodes (
             id TEXT NOT NULL,
@@ -79,6 +82,8 @@ def _create_v2(conn: sqlite3.Connection) -> None:
             dst_id TEXT NOT NULL,
             rel_type TEXT NOT NULL,
             props_json TEXT NOT NULL DEFAULT '{}',
+            valid_from TEXT,
+            valid_to TEXT,
             created_at TEXT NOT NULL,
             PRIMARY KEY (namespace, id),
             FOREIGN KEY (namespace, src_id) REFERENCES nodes(namespace, id),
@@ -86,6 +91,21 @@ def _create_v2(conn: sqlite3.Connection) -> None:
         );
         CREATE INDEX idx_edges_ns_src ON edges(namespace, src_id);
         CREATE INDEX idx_edges_ns_dst ON edges(namespace, dst_id);
+
+        CREATE TABLE edge_revisions (
+            revision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            namespace TEXT NOT NULL,
+            edge_id TEXT NOT NULL,
+            src_id TEXT NOT NULL,
+            dst_id TEXT NOT NULL,
+            rel_type TEXT NOT NULL,
+            props_json TEXT NOT NULL,
+            valid_from TEXT,
+            valid_to TEXT,
+            revision_ts TEXT NOT NULL
+        );
+        CREATE INDEX idx_edge_revisions_ns_edge_ts
+            ON edge_revisions(namespace, edge_id, revision_ts);
 
         CREATE TABLE events (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -164,6 +184,34 @@ def _upgrade_3_to_4(conn: sqlite3.Connection) -> None:
     conn.execute(
         "INSERT INTO acg_meta (key, value) VALUES ('schema_version', '4') "
         "ON CONFLICT(key) DO UPDATE SET value = '4'"
+    )
+
+
+def _upgrade_4_to_5(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(edges)").fetchall()}
+    if "valid_from" not in cols:
+        conn.execute("ALTER TABLE edges ADD COLUMN valid_from TEXT")
+    if "valid_to" not in cols:
+        conn.execute("ALTER TABLE edges ADD COLUMN valid_to TEXT")
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS edge_revisions (
+            revision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            namespace TEXT NOT NULL,
+            edge_id TEXT NOT NULL,
+            src_id TEXT NOT NULL,
+            dst_id TEXT NOT NULL,
+            rel_type TEXT NOT NULL,
+            props_json TEXT NOT NULL,
+            valid_from TEXT,
+            valid_to TEXT,
+            revision_ts TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_edge_revisions_ns_edge_ts
+            ON edge_revisions(namespace, edge_id, revision_ts);
+    """)
+    conn.execute(
+        "INSERT INTO acg_meta (key, value) VALUES ('schema_version', '5') "
+        "ON CONFLICT(key) DO UPDATE SET value = '5'"
     )
 
 
