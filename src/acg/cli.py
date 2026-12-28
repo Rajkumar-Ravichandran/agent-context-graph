@@ -61,12 +61,13 @@ def main(argv: list[str] | None = None) -> int:
     val_p.add_argument("--strict-edges", action="store_true")
     val_p.add_argument("path", type=Path)
 
-    trav_p = sub.add_parser("traverse", help="BFS traverse from a node")
+    trav_p = sub.add_parser("traverse", help="BFS traverse from a node, optionally at a time")
     trav_p.add_argument("--db", type=Path, required=True)
     trav_p.add_argument("--namespace", required=True)
     trav_p.add_argument("--from", dest="start", required=True)
     trav_p.add_argument("--depth", type=int, default=2)
     trav_p.add_argument("--rel-type", action="append", dest="rel_types")
+    trav_p.add_argument("--at-ts", default=None, help="include only node and edge states valid at this ISO timestamp")
 
     search_p = sub.add_parser("search", help="search nodes (FTS5)")
     search_p.add_argument("--db", type=Path, required=True)
@@ -85,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     ctx_p.add_argument(
         "--at-ts",
         default=None,
-        help="return only node states valid at this ISO timestamp",
+        help="return node and relationship states valid at this ISO timestamp",
     )
     ctx_p.add_argument("--hybrid-embedding", action="store_true")
     ctx_p.add_argument("--w-embedding", type=float, default=None)
@@ -417,6 +418,7 @@ def main(argv: list[str] | None = None) -> int:
                 start_id=args.start,
                 max_depth=args.depth,
                 rel_types=args.rel_types,
+                at_ts=args.at_ts,
             )
             print(json.dumps(payload, indent=2, sort_keys=True))
             return 0

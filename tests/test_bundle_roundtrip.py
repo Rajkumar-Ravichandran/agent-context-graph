@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import patch
 
 from acg.export import import_bundle, write_bundle
 from acg.ingest import ingest_jsonl
@@ -65,3 +66,41 @@ def test_bundle_preserves_temporal_ledger(tmp_path: Path) -> None:
     asof = as_of_payload(dst, "demo", "memory:bundle-test", rev_ts)
     assert asof["node"] is not None
     assert asof["node"]["label"] == "v1"
+
+
+def test_bundle_roundtrip_preserves_edge_history(tmp_path: Path) -> None:
+    source = GraphStore(tmp_path / "edge-history-src.db")
+    source.init_schema()
+    for node_id in ("entity:service", "entity:old", "entity:new"):
+        source.restore_node_snapshot({
+            "namespace": "demo", "id": node_id, "kind": "entity",
+            "label": node_id, "props": {}, "created_at": "2023-01-01T00:00:00Z",
+        })
+    with patch(
+        "acg.store._utc_now",
+        side_effect=["2024-01-01T00:00:00+00:00", "2025-01-01T00:00:00+00:00"],
+    ):
+        source.upsert_edge({
+            "id": "edge:owner", "namespace": "demo", "src_id": "entity:service",
+            "dst_id": "entity:old", "rel_type": "OWNS", "props": {"version": 1},
+        })
+        source.upsert_edge({
+            "id": "edge:owner", "namespace": "demo", "src_id": "entity:service",
+            "dst_id": "entity:new", "rel_type": "OWNS", "props": {"version": 2},
+        })
+
+    bundle = tmp_path / "edge-history-bundle"
+    write_bundle(source, "demo", bundle)
+    assert (bundle / "edge_revisions.jsonl").is_file()
+
+    destination = GraphStore(tmp_path / "edge-history-dst.db")
+    destination.init_schema()
+    result = import_bundle(destination, bundle)
+
+    assert result["edge_revisions"] == 1
+    assert destination.list_edge_revisions("demo", "edge:owner")[0]["dst_id"] == "entity:old"
+    historical = destination.get_edge_as_of(
+        "demo", "edge:owner", "2024-06-01T00:00:00Z"
+    )
+    assert historical is not None
+    assert historical["dst_id"] == "entity:old"

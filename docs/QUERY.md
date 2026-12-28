@@ -11,7 +11,7 @@ Falls back to `LIKE` only when FTS returns no rows.
 
 ## Traverse (`acg traverse`)
 
-Deterministic BFS with optional `rel_type` allowlist and `max_depth` cap. Returns `nodes`, `edges`, and `paths`.
+Deterministic BFS with optional `rel_type` allowlist and `max_depth` cap. Returns `nodes`, `edges`, and `paths`. Pass `--at-ts` to traverse node and edge revisions at a timezone-aware timestamp. HTTP accepts `at_ts` on `/v1/traverse`; MCP accepts it on `contextgraph_traverse`.
 
 ## Context (`acg context`)
 
@@ -74,9 +74,10 @@ argument.
 ### Point-in-time context
 
 Pass a timezone-aware ISO timestamp with `acg context --at-ts` to search historical node revisions,
-filter nodes by their validity window, and return the matching node state at that time. HTTP accepts
-`at_ts` on `/v1/context`; MCP accepts `at_ts` on `contextgraph_context`. Timestamped context returns
-nodes only. ACG does not keep temporal edge revisions, so it omits graph edges in this mode.
+filter nodes and relationships by their validity windows, and return the matching graph state at
+that time. HTTP accepts `at_ts` on `/v1/context`; MCP accepts `at_ts` on `contextgraph_context`.
+Changed edges keep their previous endpoints, relationship type, properties, and validity window in
+`edge_revisions`. Edges that are unchanged by ingest do not create a revision.
 Historical search uses deterministic FTS5 term matching
 because node revisions do not store embeddings. It rejects `--hybrid-embedding` with `--at-ts`
 instead of ranking old node text with current vectors. Current and historical candidates use the
@@ -90,7 +91,7 @@ postings. Use a more specific task. Without a timestamp, context behavior is unc
 acg context --hybrid-embedding --w-embedding 0.15 ...
 ```
 
-Uses deterministic **`acg-hash-v1`** vectors stored on current nodes (`embedding_json` in DB schema v4). Scores add an `embedding` term; weights are returned in the payload. Not a hosted model — swap vectors later while keeping the same fusion shape.
+Uses deterministic **`acg-hash-v1`** vectors stored on current nodes (`embedding_json` in DB schema v5). Scores add an `embedding` term; weights are returned in the payload. Not a hosted model — swap vectors later while keeping the same fusion shape.
 
 HTTP (`acg serve`): `GET /v1/context?...&hybrid_embedding=true` — same fusion fields as the CLI flag.
 

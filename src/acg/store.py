@@ -185,20 +185,64 @@ class GraphStore:
 
     def upsert_edge(self, edge: dict[str, Any], *, why: str = "ingest") -> None:
         props = edge.get("props", {})
-        if len(json.dumps(props).encode("utf-8")) > _MAX_PROPS_BYTES:
+        props_json = json.dumps(props, sort_keys=True)
+        if len(props_json.encode("utf-8")) > _MAX_PROPS_BYTES:
             raise ValueError(f"edge props exceed {_MAX_PROPS_BYTES} bytes")
         created = _utc_now()
         with self._conn() as conn:
+            old = conn.execute(
+                "SELECT * FROM edges WHERE namespace = ? AND id = ?",
+                (edge["namespace"], edge["id"]),
+            ).fetchone()
+            detail: dict[str, Any] | None = None
+            if old and (
+                old["src_id"] != edge["src_id"]
+                or old["dst_id"] != edge["dst_id"]
+                or old["rel_type"] != edge["rel_type"]
+                or old["props_json"] != props_json
+                or old["valid_from"] != edge.get("valid_from")
+                or old["valid_to"] != edge.get("valid_to")
+            ):
+                old_props = json.loads(old["props_json"])
+                detail = {
+                    "src_id": {"from": old["src_id"], "to": edge["src_id"]}
+                    if old["src_id"] != edge["src_id"] else None,
+                    "dst_id": {"from": old["dst_id"], "to": edge["dst_id"]}
+                    if old["dst_id"] != edge["dst_id"] else None,
+                    "rel_type": {"from": old["rel_type"], "to": edge["rel_type"]}
+                    if old["rel_type"] != edge["rel_type"] else None,
+                    "props": prop_diff(old_props, props),
+                    "valid_from": {"from": old["valid_from"], "to": edge.get("valid_from")}
+                    if old["valid_from"] != edge.get("valid_from") else None,
+                    "valid_to": {"from": old["valid_to"], "to": edge.get("valid_to")}
+                    if old["valid_to"] != edge.get("valid_to") else None,
+                }
+                detail = {key: value for key, value in detail.items() if value}
+                conn.execute(
+                    """
+                    INSERT INTO edge_revisions (
+                        namespace, edge_id, src_id, dst_id, rel_type,
+                        props_json, valid_from, valid_to, revision_ts
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        old["namespace"], old["id"], old["src_id"], old["dst_id"],
+                        old["rel_type"], old["props_json"], old["valid_from"],
+                        old["valid_to"], created,
+                    ),
+                )
             conn.execute(
                 """
                 INSERT INTO edges (id, namespace, src_id, dst_id, rel_type,
-                    props_json, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                    props_json, valid_from, valid_to, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(namespace, id) DO UPDATE SET
                     src_id = excluded.src_id,
                     dst_id = excluded.dst_id,
                     rel_type = excluded.rel_type,
-                    props_json = excluded.props_json
+                    props_json = excluded.props_json,
+                    valid_from = excluded.valid_from,
+                    valid_to = excluded.valid_to
                 """,
                 (
                     edge["id"],
@@ -206,13 +250,15 @@ class GraphStore:
                     edge["src_id"],
                     edge["dst_id"],
                     edge["rel_type"],
-                    json.dumps(props, sort_keys=True),
+                    props_json,
+                    edge.get("valid_from"),
+                    edge.get("valid_to"),
                     created,
                 ),
             )
             conn.execute(
                 """
-                INSERT INTO events (namespace, entity_id, change_type,
+                    INSERT INTO events (namespace, entity_id, change_type,
                     what_changed, when_ts, why_text, detail_json)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -223,7 +269,7 @@ class GraphStore:
                     f"edge:{edge['rel_type']}:{edge['src_id']}->{edge['dst_id']}",
                     created,
                     why,
-                    None,
+                    json.dumps(detail, sort_keys=True) if detail else None,
                 ),
             )
 
@@ -234,6 +280,89 @@ class GraphStore:
                 (namespace, node_id),
             ).fetchone()
         return _node_row(row) if row else None
+
+    def get_edge(self, namespace: str, edge_id: str) -> dict[str, Any] | None:
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT * FROM edges WHERE namespace = ? AND id = ?",
+                (namespace, edge_id),
+            ).fetchone()
+        return _edge_row(row) if row else None
+
+    def list_edge_revisions(
+        self, namespace: str, edge_id: str
+    ) -> list[dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM edge_revisions
+                WHERE namespace = ? AND edge_id = ?
+                ORDER BY revision_ts ASC, revision_id ASC
+                """,
+                (namespace, edge_id),
+            ).fetchall()
+        return [_edge_revision_row(row) for row in rows]
+
+    def get_edge_as_of(
+        self,
+        namespace: str,
+        edge_id: str,
+        at_ts: str,
+    ) -> dict[str, Any] | None:
+        requested_at = parse_ts(at_ts)
+        if requested_at.tzinfo is None or requested_at.utcoffset() is None:
+            raise ValueError("at_ts must include a timezone")
+        with self._conn() as conn:
+            current_row = conn.execute(
+                "SELECT * FROM edges WHERE namespace = ? AND id = ?",
+                (namespace, edge_id),
+            ).fetchone()
+            if current_row is None:
+                return None
+            current = _edge_row(current_row)
+            revision_rows = conn.execute(
+                """
+                SELECT * FROM edge_revisions
+                WHERE namespace = ? AND edge_id = ?
+                ORDER BY revision_id ASC
+                """,
+                (namespace, edge_id),
+            ).fetchall()
+
+        ordered_revisions = sorted(
+            revision_rows,
+            key=lambda row: (parse_ts(row["revision_ts"]), row["revision_id"]),
+        )
+        edge = current
+        revisions_at_requested_time: list[sqlite3.Row] = []
+        for revision_row in ordered_revisions:
+            revision_ts = parse_ts(revision_row["revision_ts"])
+            if revision_ts == requested_at:
+                revisions_at_requested_time.append(revision_row)
+                continue
+            if revision_ts > requested_at:
+                selected = (
+                    revisions_at_requested_time[-1]
+                    if revisions_at_requested_time
+                    else revision_row
+                )
+                edge = _edge_revision_as_edge(selected)
+                break
+        else:
+            if revisions_at_requested_time:
+                edge = _edge_revision_as_edge(revisions_at_requested_time[-1])
+
+        created_at = current.get("created_at")
+        valid_from = edge.get("valid_from")
+        if (
+            created_at
+            and requested_at < parse_ts(created_at)
+            and (not valid_from or requested_at < parse_ts(valid_from))
+        ):
+            return None
+        if node_valid_at(edge, at_ts):
+            return edge
+        return None
 
     def incident_edges(self, namespace: str, node_id: str) -> list[dict[str, Any]]:
         with self._conn() as conn:
@@ -507,7 +636,12 @@ class GraphStore:
         node_id: str,
         *,
         rel_types: frozenset[str] | None = None,
+        at_ts: str | None = None,
     ) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+        if at_ts is not None:
+            return self._neighbors_as_of(
+                namespace, node_id, at_ts, rel_types=rel_types
+            )
         out: list[tuple[dict[str, Any], dict[str, Any]]] = []
         with self._conn() as conn:
             edges = conn.execute(
@@ -538,6 +672,39 @@ class GraphStore:
                 ).fetchone()
                 if nrow:
                     out.append((edge, _node_row(nrow)))
+        return out
+
+    def _neighbors_as_of(
+        self,
+        namespace: str,
+        node_id: str,
+        at_ts: str,
+        *,
+        rel_types: frozenset[str] | None,
+    ) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT id FROM edges
+                WHERE namespace = ? AND (src_id = ? OR dst_id = ?)
+                UNION
+                SELECT edge_id AS id FROM edge_revisions
+                WHERE namespace = ? AND (src_id = ? OR dst_id = ?)
+                """,
+                (namespace, node_id, node_id, namespace, node_id, node_id),
+            ).fetchall()
+        out: list[tuple[dict[str, Any], dict[str, Any]]] = []
+        for row in rows:
+            edge = self.get_edge_as_of(namespace, row["id"], at_ts)
+            if edge is None or node_id not in (edge["src_id"], edge["dst_id"]):
+                continue
+            if rel_types and edge["rel_type"] not in rel_types:
+                continue
+            other_id = edge["dst_id"] if edge["src_id"] == node_id else edge["src_id"]
+            other = self.get_node_as_of(namespace, other_id, at_ts)
+            if other is not None:
+                out.append((edge, other))
+        out.sort(key=lambda item: item[0]["id"])
         return out
 
     def restore_node_snapshot(self, node: dict[str, Any]) -> None:
@@ -593,13 +760,15 @@ class GraphStore:
             conn.execute(
                 """
                 INSERT INTO edges (id, namespace, src_id, dst_id, rel_type,
-                    props_json, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                    props_json, valid_from, valid_to, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(namespace, id) DO UPDATE SET
                     src_id = excluded.src_id,
                     dst_id = excluded.dst_id,
                     rel_type = excluded.rel_type,
                     props_json = excluded.props_json,
+                    valid_from = excluded.valid_from,
+                    valid_to = excluded.valid_to,
                     created_at = excluded.created_at
                 """,
                 (
@@ -609,7 +778,27 @@ class GraphStore:
                     edge["dst_id"],
                     edge["rel_type"],
                     props_json,
+                    edge.get("valid_from"),
+                    edge.get("valid_to"),
                     created,
+                ),
+            )
+
+    def restore_edge_revision_snapshot(self, revision: dict[str, Any]) -> None:
+        with self._conn() as conn:
+            conn.execute(
+                """
+                INSERT INTO edge_revisions (
+                    namespace, edge_id, src_id, dst_id, rel_type,
+                    props_json, valid_from, valid_to, revision_ts
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    revision["namespace"], revision["edge_id"], revision["src_id"],
+                    revision["dst_id"], revision["rel_type"],
+                    json.dumps(revision.get("props", {}), sort_keys=True),
+                    revision.get("valid_from"), revision.get("valid_to"),
+                    revision["revision_ts"],
                 ),
             )
 
@@ -677,11 +866,15 @@ class GraphStore:
             revisions = [_revision_row(r) for r in conn.execute(
                 "SELECT * FROM node_revisions WHERE namespace = ?", (namespace,)
             ).fetchall()]
+            edge_revisions = [_edge_revision_row(r) for r in conn.execute(
+                "SELECT * FROM edge_revisions WHERE namespace = ?", (namespace,)
+            ).fetchall()]
         return {
             "nodes": nodes,
             "edges": edges,
             "events": events,
             "revisions": revisions,
+            "edge_revisions": edge_revisions,
         }
 
 
@@ -764,7 +957,40 @@ def _edge_row(row: sqlite3.Row) -> dict[str, Any]:
         "dst_id": row["dst_id"],
         "rel_type": row["rel_type"],
         "props": json.loads(row["props_json"]),
+        "valid_from": row["valid_from"],
+        "valid_to": row["valid_to"],
         "created_at": row["created_at"],
+    }
+
+
+def _edge_revision_row(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "revision_id": row["revision_id"],
+        "namespace": row["namespace"],
+        "edge_id": row["edge_id"],
+        "src_id": row["src_id"],
+        "dst_id": row["dst_id"],
+        "rel_type": row["rel_type"],
+        "props": json.loads(row["props_json"]),
+        "valid_from": row["valid_from"],
+        "valid_to": row["valid_to"],
+        "revision_ts": row["revision_ts"],
+    }
+
+
+def _edge_revision_as_edge(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": row["edge_id"],
+        "namespace": row["namespace"],
+        "src_id": row["src_id"],
+        "dst_id": row["dst_id"],
+        "rel_type": row["rel_type"],
+        "props": json.loads(row["props_json"]),
+        "valid_from": row["valid_from"],
+        "valid_to": row["valid_to"],
+        "created_at": row["revision_ts"],
+        "as_of_revision_id": row["revision_id"],
+        "as_of_revision_ts": row["revision_ts"],
     }
 
 

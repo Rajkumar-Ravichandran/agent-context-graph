@@ -6,6 +6,7 @@ from typing import Any
 
 from .models import SCHEMA_VERSION
 from .store import GraphStore
+from .temporal_util import parse_ts
 
 
 def traverse(
@@ -15,11 +16,21 @@ def traverse(
     start_id: str,
     max_depth: int = 4,
     rel_types: list[str] | None = None,
+    at_ts: str | None = None,
 ) -> dict[str, Any]:
     if max_depth < 0 or max_depth > 12:
         raise ValueError("max_depth must be between 0 and 12")
+    if at_ts is not None:
+        parsed_at = parse_ts(at_ts)
+        if parsed_at.tzinfo is None or parsed_at.utcoffset() is None:
+            raise ValueError("at_ts must include a timezone")
     allow = frozenset(rel_types) if rel_types else None
-    if store.get_node(namespace, start_id) is None:
+    root = (
+        store.get_node_as_of(namespace, start_id, at_ts)
+        if at_ts is not None
+        else store.get_node(namespace, start_id)
+    )
+    if root is None:
         raise ValueError(f"unknown node {start_id!r} in namespace {namespace!r}")
 
     seen_nodes: dict[str, dict[str, Any]] = {}
@@ -32,7 +43,9 @@ def traverse(
             break
         next_frontier: list[tuple[str, list[str]]] = []
         for node_id, path in frontier:
-            for edge, other in store.neighbors(namespace, node_id, rel_types=allow):
+            for edge, other in store.neighbors(
+                namespace, node_id, rel_types=allow, at_ts=at_ts
+            ):
                 seen_edges[edge["id"]] = edge
                 seen_nodes[other["id"]] = other
                 if other["id"] in path:
@@ -43,11 +56,9 @@ def traverse(
                     next_frontier.append((other["id"], new_path))
         frontier = next_frontier
 
-    root = store.get_node(namespace, start_id)
-    assert root is not None
     seen_nodes[start_id] = root
 
-    return {
+    payload = {
         "schema_version": SCHEMA_VERSION,
         "namespace": namespace,
         "start_id": start_id,
@@ -56,3 +67,6 @@ def traverse(
         "edges": list(seen_edges.values()),
         "paths": paths[:48],
     }
+    if at_ts is not None:
+        payload["at_ts"] = at_ts
+    return payload

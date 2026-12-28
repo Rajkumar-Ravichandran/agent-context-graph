@@ -86,6 +86,9 @@ def validate_edge(
         namespace = ns
     elif ns != namespace:
         raise ValueError(f"edge namespace must match {namespace!r}")
+    for key in ("valid_from", "valid_to"):
+        if row.get(key) is not None and not isinstance(row[key], str):
+            raise ValueError(f"edge {key} must be a string when provided")
     return {
         "id": edge_id,
         "namespace": namespace,
@@ -93,4 +96,9 @@ def validate_edge(
         "dst_id": dst,
         "rel_type": rel,
         "props": props,
+        **{
+            key: row[key]
+            for key in ("valid_from", "valid_to")
+            if row.get(key) is not None
+        },
     }

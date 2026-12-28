@@ -34,14 +34,16 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
         node_id: str,
         max_depth: int = 2,
         rel_types: list[str] | None = None,
+        at_ts: str | None = None,
     ) -> str:
-        """BFS traverse from node_id."""
+        """BFS traverse from node_id, optionally using historical node and edge states."""
         payload = traverse(
             store,
             namespace=namespace,
             start_id=node_id,
             max_depth=max_depth,
             rel_types=rel_types,
+            at_ts=at_ts,
         )
         return json.dumps(payload, sort_keys=True)
 

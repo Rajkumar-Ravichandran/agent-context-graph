@@ -6,20 +6,20 @@ ACG enables **WAL** mode and **30s busy timeout** on every connection to reduce 
 
 ## Schema migrations
 
-`acg_meta.schema_version` tracks the DB layout (currently **4**). `acg init` and other commands run migrations automatically, including upgrades from v0.1 databases without `acg_meta`. Version 4 adds an FTS5 index for historical node revisions.
+`acg_meta.schema_version` tracks the DB layout (currently **5**). `acg init` and other commands run migrations automatically, including upgrades from v0.1 databases without `acg_meta`. Version 5 adds temporal edge validity fields and an edge revision ledger. Existing relationships remain in place with no historical revisions until a later upsert changes them.
 
 ## Backup
 
-Preferred: portable bundle v2 (nodes, edges, events, revisions):
+Preferred: portable bundle v3 (nodes, edges, events, node revisions, and edge revisions):
 
 ```bash
-acg export-bundle --db ./acg.db --namespace demo --out ./backup/demo-v2/
+acg export-bundle --db ./acg.db --namespace demo --out ./backup/demo-v3/
 ```
 
 Restore:
 
 ```bash
-acg import-bundle --db ./restored.db --in ./backup/demo-v2/   # restores events + revisions for as-of/history
+acg import-bundle --db ./restored.db --in ./backup/demo-v3/   # restores events + node/edge revisions
 ```
 
 ## S3 sync (your bucket)

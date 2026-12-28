@@ -87,11 +87,13 @@ def run_http(
                 if parsed.path == "/v1/traverse":
                     start = (qs.get("from") or [None])[0]
                     depth = int((qs.get("depth") or ["2"])[0])
+                    at_ts = (qs.get("at_ts") or [None])[0]
                     if not start:
                         self._json(400, {"error": "from required"})
                         return
                     payload = traverse(
-                        store, namespace=ns, start_id=start, max_depth=depth
+                        store, namespace=ns, start_id=start, max_depth=depth,
+                        at_ts=at_ts,
                     )
                     self._json(200, payload)
                     return

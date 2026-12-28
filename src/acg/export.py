@@ -17,7 +17,7 @@ def write_bundle(store: GraphStore, namespace: str, out_dir: Path) -> None:
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "db_schema_version": DB_SCHEMA_VERSION,
-        "format": "acg-portable-bundle-v2",
+        "format": "acg-portable-bundle-v3",
         "namespace": namespace,
         "counts": {k: len(v) for k, v in data.items()},
     }
@@ -30,6 +30,7 @@ def write_bundle(store: GraphStore, namespace: str, out_dir: Path) -> None:
         ("edges", "edges.jsonl"),
         ("events", "events.jsonl"),
         ("revisions", "revisions.jsonl"),
+        ("edge_revisions", "edge_revisions.jsonl"),
     )
     for key, fname in files:
         lines = [json.dumps(row, sort_keys=True) for row in data.get(key, [])]
@@ -44,7 +45,13 @@ def import_bundle(store: GraphStore, in_dir: Path, *, namespace: str | None = No
     ns = namespace or manifest.get("namespace")
     if not isinstance(ns, str) or not ns.strip():
         raise ValueError("namespace required")
-    counts = {"nodes": 0, "edges": 0, "events": 0, "revisions": 0}
+    counts = {
+        "nodes": 0,
+        "edges": 0,
+        "events": 0,
+        "revisions": 0,
+        "edge_revisions": 0,
+    }
     nodes_path = in_dir / "nodes.jsonl"
     if nodes_path.exists():
         for line in nodes_path.read_text(encoding="utf-8").splitlines():
@@ -81,6 +88,15 @@ def import_bundle(store: GraphStore, in_dir: Path, *, namespace: str | None = No
             row["namespace"] = ns
             store.restore_revision_snapshot(row)
             counts["revisions"] += 1
+    edge_revisions_path = in_dir / "edge_revisions.jsonl"
+    if edge_revisions_path.exists():
+        for line in edge_revisions_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            row["namespace"] = ns
+            store.restore_edge_revision_snapshot(row)
+            counts["edge_revisions"] += 1
     return {"status": "ok", "namespace": ns, "format": manifest.get("format"), **counts}
 
 
