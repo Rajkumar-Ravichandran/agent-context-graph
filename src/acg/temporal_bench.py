@@ -1,0 +1,212 @@
+"""Deterministic checks for temporal memory under synthetic retrieval noise."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+
+from .context import build_context
+from .store import GraphStore
+
+_SCENARIOS = 24
+_VERSION_TIMES = (
+    "2024-01-01T00:00:00Z",
+    "2025-01-01T00:00:00Z",
+    "2026-01-01T00:00:00Z",
+)
+_AS_OF_CASES = (
+    ("2023-12-31T23:59:59Z", None, None),
+    ("2024-06-01T00:00:00Z", "north", _VERSION_TIMES[1]),
+    ("2025-01-01T00:00:00Z", "north", _VERSION_TIMES[1]),
+    ("2025-01-01T00:00:01Z", "central", _VERSION_TIMES[2]),
+    ("2026-01-01T00:00:00Z", "central", _VERSION_TIMES[2]),
+    ("2026-01-01T00:00:01Z", "south", None),
+    ("2027-06-01T00:00:00Z", "south", None),
+)
+
+
+def _snapshot(
+    namespace: str,
+    node_id: str,
+    label: str,
+    value: str,
+    *,
+    created_at: str,
+    valid_to: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "namespace": namespace,
+        "id": node_id,
+        "kind": "memory",
+        "label": label,
+        "props": {"value": value},
+        "valid_from": None,
+        "valid_to": valid_to,
+        "created_at": created_at,
+    }
+
+
+def _seed_scenario(store: GraphStore, index: int, *, noisy: bool) -> str:
+    namespace = "tenant-a"
+    node_id = f"memory:fact-{index:03d}"
+    versions = (
+        (f"Project {index} deploys in region north", "north"),
+        (f"Project {index} deploys in region central", "central"),
+        (f"Project {index} deploys in region south", "south"),
+    )
+    store.restore_node_snapshot(_snapshot(
+        namespace,
+        node_id,
+        versions[-1][0],
+        versions[-1][1],
+        created_at=_VERSION_TIMES[0],
+    ))
+    for timestamp, (label, value) in zip(_VERSION_TIMES[1:], versions[:-1]):
+        store.restore_revision_snapshot({
+            "namespace": namespace,
+            "node_id": node_id,
+            "kind": "memory",
+            "label": label,
+            "props": {"value": value},
+            "valid_from": None,
+            "valid_to": None,
+            "revision_ts": timestamp,
+        })
+    if noisy:
+        for distractor in range(12):
+            distractor_id = f"memory:noise-{index:03d}-{distractor:02d}"
+            store.restore_node_snapshot(_snapshot(
+                namespace,
+                distractor_id,
+                f"Old draft: central region project {index} deploys in region west",
+                "stale",
+                created_at=_VERSION_TIMES[0],
+                valid_to=(
+                    "2025-01-01T00:00:00Z" if distractor >= 6 else None
+                ),
+            ))
+    return node_id
+
+
+def _as_of_metrics(store: GraphStore, node_id: str) -> tuple[int, int, int]:
+    exact = 0
+    provenance_correct = 0
+    historical_cases = 0
+    for timestamp, expected_value, expected_revision_ts in _AS_OF_CASES:
+        node = store.get_node_as_of("tenant-a", node_id, timestamp)
+        if expected_value is None:
+            exact += int(node is None)
+            continue
+        correct = node is not None and node["props"].get("value") == expected_value
+        exact += int(correct)
+        if expected_revision_ts is not None:
+            historical_cases += 1
+            provenance_correct += int(
+                correct and node.get("as_of_revision_ts") == expected_revision_ts
+            )
+    return exact, provenance_correct, historical_cases
+
+
+def _context_rank(store: GraphStore, index: int, node_id: str) -> int:
+    context = build_context(
+        store,
+        namespace="tenant-a",
+        task=f"project {index} deploys in region central",
+        use_embedding=False,
+        limit=5,
+        at_ts="2025-06-01T00:00:00Z",
+    )
+    return next(
+        (
+            rank
+            for rank, row in enumerate(context["nodes"], start=1)
+            if row["node"]["id"] == node_id
+        ),
+        0,
+    )
+
+
+def _reciprocal_rank(rank: int) -> float:
+    return 1.0 / rank if rank else 0.0
+
+
+def run_temporal_memory_bench() -> dict[str, Any]:
+    """Measure temporal lookup and top-five context ranking on synthetic facts.
+
+    The command makes no model or network calls. It uses independent clean and
+    noisy stores so that each case has a controlled 12-node distractor set.
+    """
+    with TemporaryDirectory(prefix="acg-temporal-bench-") as temp_dir:
+        root = Path(temp_dir)
+        exact_clean = exact_noisy = provenance = 0
+        clean_rr = noisy_rr = 0.0
+        clean_recall = noisy_recall = 0
+        context_retained = 0
+
+        for index in range(_SCENARIOS):
+            clean = GraphStore(root / f"clean-{index}.db")
+            noisy = GraphStore(root / f"noisy-{index}.db")
+            clean.init_schema()
+            noisy.init_schema()
+            clean_id = _seed_scenario(clean, index, noisy=False)
+            noisy_id = _seed_scenario(noisy, index, noisy=True)
+
+            clean_exact, _, _ = _as_of_metrics(clean, clean_id)
+            noisy_exact, noisy_provenance, _ = _as_of_metrics(noisy, noisy_id)
+            exact_clean += clean_exact
+            exact_noisy += noisy_exact
+            provenance += noisy_provenance
+
+            clean_rank = _context_rank(clean, index, clean_id)
+            noisy_rank = _context_rank(noisy, index, noisy_id)
+            clean_rr += _reciprocal_rank(clean_rank)
+            noisy_rr += _reciprocal_rank(noisy_rank)
+            clean_recall += int(clean_rank > 0)
+            noisy_recall += int(noisy_rank > 0)
+            context_retained += int(clean_rank > 0 and noisy_rank > 0)
+
+    query_count = _SCENARIOS * len(_AS_OF_CASES)
+    historical_count = _SCENARIOS * sum(
+        expected_revision_ts is not None
+        for _, _, expected_revision_ts in _AS_OF_CASES
+    )
+    return {
+        "schema_version": 1,
+        "benchmark": "temporal-memory-noise-v1",
+        "synthetic_scenarios": _SCENARIOS,
+        "distractors_per_scenario": 12,
+        "active_distractors_per_scenario": 6,
+        "expired_distractors_per_scenario": 6,
+        "as_of_queries_per_scenario": len(_AS_OF_CASES),
+        "context_cutoff": 5,
+        "metrics": {
+            "point_in_time_lookup_exact_match_clean": round(
+                exact_clean / query_count, 6
+            ),
+            "point_in_time_lookup_exact_match_noisy_store": round(
+                exact_noisy / query_count, 6
+            ),
+            "historical_revision_provenance_correctness": round(
+                provenance / historical_count, 6
+            ),
+            "context_recall_at_5_clean": round(clean_recall / _SCENARIOS, 6),
+            "context_recall_at_5_with_distractors": round(
+                noisy_recall / _SCENARIOS, 6
+            ),
+            "context_mrr_at_5_clean": round(clean_rr / _SCENARIOS, 6),
+            "context_mrr_at_5_with_distractors": round(noisy_rr / _SCENARIOS, 6),
+            "context_target_retention_at_5": round(
+                context_retained / _SCENARIOS, 6
+            ),
+        },
+        "counts": {
+            "as_of_queries": query_count,
+            "historical_revision_provenance_cases": historical_count,
+            "context_cases": _SCENARIOS,
+        },
+        "scope": (
+            "Direct lookup uses known node IDs; context MRR measures ranked retrieval. "
+            "Synthetic tasks only; not answer quality or production performance."
+        ),
+    }

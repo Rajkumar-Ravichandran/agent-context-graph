@@ -66,6 +66,7 @@ Apache-2.0.
 ```bash
 acg bench   # sketch graph recall@gold — see docs/BENCH.md
 acg bench-context-budget --budgets 512,1024,2048,4096
+acg bench-temporal-memory
 ```
 
 Published recalls for default and optional scale/props tiers are in
@@ -76,6 +77,8 @@ Fast local FTS-only: `acg bench --fts-only`.
 
 `bench-context-budget` measures gold-evidence recall and serialized bytes across local context
 limits. It makes no model calls. It does not measure answer quality.
+`bench-temporal-memory` checks historical versions and retrieval stability after synthetic stale
+memories are added. See [`docs/TEMPORAL_MEMORY_BENCH.md`](docs/TEMPORAL_MEMORY_BENCH.md).
 
 ## Status
 

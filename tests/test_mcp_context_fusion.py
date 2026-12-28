@@ -219,6 +219,10 @@ def test_stdio_mcp_budgeted_context_returns_exact_compact_bytes(
     budgeted = tools["contextgraph_context"](
         task="", start_node_id="doc:root", max_context_bytes=1000
     )
+    created_at = store.get_node("demo", "doc:root")["created_at"]
+    timed = json.loads(tools["contextgraph_context"](
+        task="", start_node_id="doc:root", at_ts=created_at
+    ))
     traverse_result = json.loads(
         tools["contextgraph_traverse"]("doc:root")
     )
@@ -228,3 +232,5 @@ def test_stdio_mcp_budgeted_context_returns_exact_compact_bytes(
     assert encoded_bytes == payload["context_budget"]["serialized_bytes"]
     assert payload["context_budget"]["serialized_bytes"] <= 1000
     assert traverse_result["nodes"]
+    assert timed["at_ts"] == created_at
+    assert timed["nodes"][0]["node"]["id"] == "doc:root"

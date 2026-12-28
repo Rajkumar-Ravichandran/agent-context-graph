@@ -5,6 +5,7 @@ import threading
 import time
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlencode
 
 from acg.context import build_context
 from acg.http_server import run_http
@@ -72,6 +73,35 @@ def test_http_fts_context_matches_build_context(tmp_path: Path) -> None:
         port,
         "/v1/context?task=payments+auth+middleware&namespace=demo&depth=2",
     )
+    assert body == expected
+
+
+def test_http_context_at_timestamp_matches_build_context(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "temporal-context.db")
+    store.init_schema()
+    ingest_jsonl(store, SKETCH, namespace="demo", strict_edges=True)
+    at_ts = store.get_node("demo", "function:auth-middleware")["created_at"]
+    expected = build_context(
+        store,
+        namespace="demo",
+        task="payments auth middleware",
+        at_ts=at_ts,
+    )
+    port = 18801
+    thread = threading.Thread(
+        target=run_http,
+        kwargs={
+            "store": store,
+            "host": "127.0.0.1",
+            "port": port,
+            "default_namespace": "demo",
+        },
+        daemon=True,
+    )
+    thread.start()
+    time.sleep(0.15)
+    query = urlencode({"task": "payments auth middleware", "at_ts": at_ts})
+    body = _get(port, f"/v1/context?{query}")
     assert body == expected
 
 

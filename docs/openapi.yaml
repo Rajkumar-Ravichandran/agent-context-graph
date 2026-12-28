@@ -86,6 +86,10 @@ paths:
           in: query
           description: Optional positive byte cap for canonical compact UTF-8 JSON. Budgeted responses omit node embedding payloads and retain whole nodes and edges only.
           schema: { type: integer, minimum: 1 }
+        - name: at_ts
+          in: query
+          description: Optional timezone-aware ISO timestamp. Search historical node revisions and return states valid at this time. Timestamped context returns nodes only.
+          schema: { type: string, format: date-time }
       responses:
         "200":
           description: ranked nodes with explicit scores

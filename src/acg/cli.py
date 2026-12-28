@@ -82,6 +82,11 @@ def main(argv: list[str] | None = None) -> int:
     ctx_p.add_argument("--depth", type=int, default=2)
     ctx_p.add_argument("--rel-type", action="append", dest="rel_types")
     ctx_p.add_argument("--kind", default=None)
+    ctx_p.add_argument(
+        "--at-ts",
+        default=None,
+        help="return only node states valid at this ISO timestamp",
+    )
     ctx_p.add_argument("--hybrid-embedding", action="store_true")
     ctx_p.add_argument("--w-embedding", type=float, default=None)
     ctx_p.add_argument(
@@ -127,6 +132,11 @@ def main(argv: list[str] | None = None) -> int:
         "--include-scale",
         action="store_true",
         help="include manifest tier=scale synthetic fixtures",
+    )
+
+    sub.add_parser(
+        "bench-temporal-memory",
+        help="measure temporal lookup and context retrieval under synthetic noise",
     )
 
     prov_p = sub.add_parser("providers", help="list embedding providers")
@@ -274,6 +284,12 @@ def main(argv: list[str] | None = None) -> int:
                 budgets,
                 include_scale=args.include_scale,
             )
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0
+        if args.command == "bench-temporal-memory":
+            from .temporal_bench import run_temporal_memory_bench
+
+            result = run_temporal_memory_bench()
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0
         if args.command == "export-discover":
@@ -432,6 +448,7 @@ def main(argv: list[str] | None = None) -> int:
                 w_embedding=args.w_embedding,
                 memory_scope=memory_scope,
                 max_context_bytes=args.max_context_bytes,
+                at_ts=args.at_ts,
             )
             if args.max_context_bytes is None:
                 print(json.dumps(payload, indent=2, sort_keys=True))

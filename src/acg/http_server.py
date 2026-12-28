@@ -113,6 +113,7 @@ def run_http(
                         if max_context_bytes_raw is not None
                         else None
                     )
+                    at_ts = (qs.get("at_ts") or [None])[0]
                     payload = build_context(
                         store,
                         namespace=ns,
@@ -122,6 +123,7 @@ def run_http(
                         use_embedding=hybrid,
                         memory_scope=memory_scope,
                         max_context_bytes=max_context_bytes,
+                        at_ts=at_ts,
                     )
                     self._json(200, payload, compact=max_context_bytes is not None)
                     return
