@@ -11,6 +11,7 @@ from .embeddings import cosine
 from .models import SCHEMA_VERSION
 from .query import traverse
 from .store import GraphStore
+from .temporal_util import parse_ts
 
 DEFAULT_W_FTS = 0.50
 DEFAULT_W_GRAPH = 0.35
@@ -43,6 +44,7 @@ def build_context(
     limit: int = 32,
     memory_scope: dict[str, str] | None = None,
     max_context_bytes: int | None = None,
+    at_ts: str | None = None,
 ) -> dict[str, Any]:
     if not task.strip() and not start_id:
         raise ValueError("task or start_id is required")
@@ -67,6 +69,14 @@ def build_context(
         or max_context_bytes < 1
     ):
         raise ValueError("max_context_bytes must be a positive integer")
+    if at_ts is not None:
+        parsed_at = parse_ts(at_ts)
+        if parsed_at.tzinfo is None or parsed_at.utcoffset() is None:
+            raise ValueError("at_ts must include a timezone")
+        if use_embedding:
+            raise ValueError(
+                "hybrid embeddings are not stored for historical node revisions"
+            )
 
     def memory_matches(node: dict[str, Any]) -> bool:
         return (
@@ -89,11 +99,39 @@ def build_context(
     seed_scores: dict[str, float] = {}
     scope_rejected: set[str] = set()
     if task.strip():
-        fts_hits = store.search_fts(
-            namespace, task, kind=kind, limit=16, memory_scope=memory_scope
+        fts_hits = (
+            store.search_fts_as_of(
+                namespace,
+                task,
+                at_ts,
+                kind=kind,
+                limit=16,
+                memory_scope=memory_scope,
+            )
+            if at_ts is not None
+            else store.search_fts(
+                namespace, task, kind=kind, limit=16, memory_scope=memory_scope
+            )
         )
         seed_scores = {h["node"]["id"]: h["fts_score"] for h in fts_hits}
-        if not seed_scores:
+        if not seed_scores and at_ts is not None:
+            tokens = re.findall(r"[A-Za-z0-9_]+", task)[:8]
+            for token in tokens:
+                for rank, hit in enumerate(
+                    store.search_fts_as_of(
+                        namespace,
+                        token,
+                        at_ts,
+                        kind=kind,
+                        limit=8,
+                        memory_scope=memory_scope,
+                    ),
+                    start=1,
+                ):
+                    score = hit["fts_score"] / (rank + len(seed_scores))
+                    node_id = hit["node"]["id"]
+                    seed_scores[node_id] = max(seed_scores.get(node_id, 0.0), score)
+        if not seed_scores and at_ts is None:
             tokens = re.findall(r"[A-Za-z0-9_]+", task)
             for token in tokens[:8]:
                 for rank, node in enumerate(
@@ -110,7 +148,11 @@ def build_context(
                     prev = seed_scores.get(node["id"], 0.0)
                     seed_scores[node["id"]] = max(prev, score)
     if start_id:
-        start_node = store.get_node(namespace, start_id)
+        start_node = (
+            store.get_node_as_of(namespace, start_id, at_ts)
+            if at_ts is not None
+            else store.get_node(namespace, start_id)
+        )
         if start_node is not None and memory_matches(start_node):
             seed_scores[start_id] = max(seed_scores.get(start_id, 0.0), 1.0)
         elif start_node is not None and start_node.get("kind") == "memory":
@@ -123,16 +165,22 @@ def build_context(
     merged_nodes: dict[str, dict[str, Any]] = {}
     all_edges: dict[str, dict[str, Any]] = {}
     for seed_id, fts_score in seed_scores.items():
-        try:
-            walked = traverse(
-                store,
-                namespace=namespace,
-                start_id=seed_id,
-                max_depth=max_depth,
-                rel_types=rel_types,
-            )
-        except ValueError:
-            continue
+        if at_ts is not None:
+            historical_node = store.get_node_as_of(namespace, seed_id, at_ts)
+            if historical_node is None:
+                continue
+            walked = {"nodes": [historical_node], "edges": [], "paths": []}
+        else:
+            try:
+                walked = traverse(
+                    store,
+                    namespace=namespace,
+                    start_id=seed_id,
+                    max_depth=max_depth,
+                    rel_types=rel_types,
+                )
+            except ValueError:
+                continue
         for edge in walked["edges"]:
             all_edges[edge["id"]] = edge
         for node in walked["nodes"]:
@@ -168,6 +216,7 @@ def build_context(
         key=lambda x: x["scores"]["combined"],
         reverse=True,
     )[:limit]
+    retained_ids = {row["node"]["id"] for row in ranked}
 
     weights: dict[str, float] = {"fts": w_fts_eff, "graph_proximity": w_graph_eff}
     if use_embedding:
@@ -179,15 +228,28 @@ def build_context(
         "task": task,
         "weights": weights,
         "use_embedding": use_embedding,
-        "seeds": list(seed_scores.keys()),
+        "seeds": (
+            [node_id for node_id in seed_scores if node_id in retained_ids]
+            if at_ts is not None
+            else list(seed_scores.keys())
+        ),
         "nodes": ranked,
         "edges": [
             edge
             for edge in all_edges.values()
             if edge["src_id"] not in scope_rejected
             and edge["dst_id"] not in scope_rejected
+            and (
+                at_ts is None
+                or (
+                    edge["src_id"] in retained_ids
+                    and edge["dst_id"] in retained_ids
+                )
+            )
         ],
     }
+    if at_ts is not None:
+        out["at_ts"] = at_ts
     if memory_scope is not None:
         out["memory_scope"] = memory_scope
     if use_embedding:

@@ -37,3 +37,4 @@ def test_openapi_lists_all_serve_routes() -> None:
         "/v1/temporal-summary",
     ):
         assert path in text
+    assert "name: at_ts" in text

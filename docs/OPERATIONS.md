@@ -6,7 +6,7 @@ ACG enables **WAL** mode and **30s busy timeout** on every connection to reduce 
 
 ## Schema migrations
 
-`acg_meta.schema_version` tracks the DB layout (currently **2**). `acg init` and other commands run migrations automatically, including upgrades from v0.1 databases without `acg_meta`.
+`acg_meta.schema_version` tracks the DB layout (currently **4**). `acg init` and other commands run migrations automatically, including upgrades from v0.1 databases without `acg_meta`. Version 4 adds an FTS5 index for historical node revisions.
 
 ## Backup
 

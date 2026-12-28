@@ -93,12 +93,51 @@ def test_as_of_payload_uses_historical_and_current_update_boundaries(
     )
     assert before_update["node"] is not None
     assert before_update["node"]["label"] == "before"
+    historical_hits = store.search_fts_as_of(
+        "demo", "before", "2026-01-01T12:00:00Z"
+    )
+    assert [hit["node"]["label"] for hit in historical_hits] == ["before"]
     assert at_update["node"] is not None
     assert at_update["node"]["label"] == "before"
     after_update = store.get_node_as_of(
         "demo", "memory:rev", "2026-01-02T00:00:01Z"
     )
     assert after_update is not None and after_update["label"] == "after"
+
+
+def test_temporal_fts_uses_porter_stemming_for_historical_labels(
+    tmp_path: Path,
+) -> None:
+    store = GraphStore(tmp_path / "stemmed-revision.db")
+    store.init_schema()
+    store.restore_node_snapshot({
+        "namespace": "demo",
+        "id": "memory:deploy",
+        "kind": "memory",
+        "label": "Current service region south",
+        "props": {},
+        "created_at": "2024-01-01T00:00:00Z",
+    })
+    store.restore_revision_snapshot({
+        "namespace": "demo",
+        "node_id": "memory:deploy",
+        "kind": "memory",
+        "label": "Service deploys in region north",
+        "props": {},
+        "valid_from": None,
+        "valid_to": None,
+        "revision_ts": "2025-01-01T00:00:00Z",
+    })
+
+    hits = store.search_fts_as_of(
+        "demo",
+        "deploy",
+        "2024-06-01T00:00:00Z",
+    )
+
+    assert [hit["node"]["label"] for hit in hits] == [
+        "Service deploys in region north"
+    ]
 
 
 def test_as_of_tracks_multiple_updates_and_creation_boundary(

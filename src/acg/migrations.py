@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-DB_SCHEMA_VERSION = 3
+DB_SCHEMA_VERSION = 4
 
 
 def _get_version(conn: sqlite3.Connection) -> int | None:
@@ -42,6 +42,9 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         elif version == 2:
             _upgrade_2_to_3(conn)
             version = 3
+        elif version == 3:
+            _upgrade_3_to_4(conn)
+            version = 4
         else:
             raise RuntimeError(f"unsupported acg schema version {version}")
     _ensure_fts(conn)
@@ -53,7 +56,7 @@ def _create_v2(conn: sqlite3.Connection) -> None:
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
         );
-        INSERT INTO acg_meta (key, value) VALUES ('schema_version', '3');
+        INSERT INTO acg_meta (key, value) VALUES ('schema_version', '4');
 
         CREATE TABLE nodes (
             id TEXT NOT NULL,
@@ -112,6 +115,7 @@ def _create_v2(conn: sqlite3.Connection) -> None:
     """)
     _ensure_fts(conn)
     _rebuild_fts_from_nodes(conn)
+    _rebuild_fts_from_revisions(conn)
 
 
 def _upgrade_1_to_2(conn: sqlite3.Connection) -> None:
@@ -154,6 +158,15 @@ def _upgrade_2_to_3(conn: sqlite3.Connection) -> None:
     )
 
 
+def _upgrade_3_to_4(conn: sqlite3.Connection) -> None:
+    _ensure_fts(conn)
+    _rebuild_fts_from_revisions(conn)
+    conn.execute(
+        "INSERT INTO acg_meta (key, value) VALUES ('schema_version', '4') "
+        "ON CONFLICT(key) DO UPDATE SET value = '4'"
+    )
+
+
 def _ensure_fts(conn: sqlite3.Connection) -> None:
     conn.execute("""
         CREATE VIRTUAL TABLE IF NOT EXISTS nodes_fts USING fts5(
@@ -161,6 +174,16 @@ def _ensure_fts(conn: sqlite3.Connection) -> None:
             props_text,
             namespace UNINDEXED,
             node_id UNINDEXED,
+            tokenize = 'porter'
+        );
+    """)
+    conn.execute("""
+        CREATE VIRTUAL TABLE IF NOT EXISTS node_revisions_fts USING fts5(
+            label,
+            props_text,
+            namespace UNINDEXED,
+            node_id UNINDEXED,
+            revision_id UNINDEXED,
             tokenize = 'porter'
         );
     """)
@@ -173,4 +196,18 @@ def _rebuild_fts_from_nodes(conn: sqlite3.Connection) -> None:
         conn.execute(
             "INSERT INTO nodes_fts (namespace, node_id, label, props_text) VALUES (?, ?, ?, ?)",
             (row[0], row[1], row[2], row[3]),
+        )
+
+
+def _rebuild_fts_from_revisions(conn: sqlite3.Connection) -> None:
+    conn.execute("DELETE FROM node_revisions_fts")
+    rows = conn.execute(
+        "SELECT revision_id, namespace, node_id, label, props_json FROM node_revisions"
+    ).fetchall()
+    for row in rows:
+        conn.execute(
+            "INSERT INTO node_revisions_fts "
+            "(rowid, namespace, node_id, revision_id, label, props_text) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (row[0], row[1], row[2], row[0], row[3], row[4]),
         )

@@ -21,6 +21,7 @@ def _utc_now() -> str:
 
 
 _MAX_PROPS_BYTES = 64_000
+_MAX_TEMPORAL_SEARCH_CANDIDATES = 1_000
 
 
 class GraphStore:
@@ -89,7 +90,7 @@ class GraphStore:
                         "props": prop_diff(old_props, props),
                     }
                     detail = {k: v for k, v in detail.items() if v}
-                    conn.execute(
+                    revision_cursor = conn.execute(
                         """
                         INSERT INTO node_revisions (
                             namespace, node_id, kind, label, props_json,
@@ -106,6 +107,14 @@ class GraphStore:
                             old["valid_to"],
                             created,
                         ),
+                    )
+                    _index_revision_conn(
+                        conn,
+                        revision_cursor.lastrowid,
+                        old["namespace"],
+                        old["id"],
+                        old["label"],
+                        old["props_json"],
                     )
             conn.execute(
                 """
@@ -311,7 +320,7 @@ class GraphStore:
                 node = _node_row(nrow)
                 # bm25 lower is better in sqlite; invert for score in (0,1]
                 rank = float(row["rank"])
-                fts_score = 1.0 / (1.0 + max(rank, 0.0))
+                fts_score = 1.0 / (1.0 + abs(rank))
                 snippet = node["label"]
                 out.append({
                     "node": node,
@@ -321,6 +330,87 @@ class GraphStore:
                 if len(out) >= limit:
                     break
             return out
+
+    def search_fts_as_of(
+        self,
+        namespace: str,
+        query: str,
+        at_ts: str,
+        *,
+        kind: str | None = None,
+        limit: int = 24,
+        memory_scope: dict[str, str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Search the node version valid at at_ts, including historical labels."""
+        fts_query = _fts_query(query)
+        tokens = re.findall(r"[A-Za-z0-9_]+", query.casefold())[:12]
+        if not tokens or not fts_query:
+            return []
+        candidate_limit = _MAX_TEMPORAL_SEARCH_CANDIDATES + 1
+        current_hits = self.search_fts(
+            namespace,
+            query,
+            kind=kind,
+            limit=candidate_limit,
+            memory_scope=memory_scope,
+        )
+        if len(current_hits) > _MAX_TEMPORAL_SEARCH_CANDIDATES:
+            raise ValueError(
+                "temporal search matched more than "
+                f"{_MAX_TEMPORAL_SEARCH_CANDIDATES} nodes; use a more specific task"
+            )
+        with self._conn() as conn:
+            revision_rows = conn.execute(
+                """
+                SELECT node_id, revision_id, bm25(node_revisions_fts) AS rank
+                FROM node_revisions_fts
+                WHERE namespace = ? AND node_revisions_fts MATCH ?
+                ORDER BY rank
+                LIMIT ?
+                """,
+                (namespace, fts_query, candidate_limit),
+            ).fetchall()
+        if len(revision_rows) > _MAX_TEMPORAL_SEARCH_CANDIDATES:
+            raise ValueError(
+                "temporal search matched more than "
+                f"{_MAX_TEMPORAL_SEARCH_CANDIDATES} revisions; use a more specific task"
+            )
+        current_scores = {
+            hit["node"]["id"]: hit["fts_score"] for hit in current_hits
+        }
+        revision_scores = {
+            (row["node_id"], row["revision_id"]): 1.0 / (1.0 + abs(row["rank"]))
+            for row in revision_rows
+        }
+        candidate_ids = set(current_scores)
+        candidate_ids.update(node_id for node_id, _ in revision_scores)
+
+        out: list[dict[str, Any]] = []
+        for node_id in candidate_ids:
+            node = self.get_node_as_of(namespace, node_id, at_ts)
+            if node is None:
+                continue
+            revision_id = node.get("as_of_revision_id")
+            fts_score = (
+                revision_scores.get((node_id, revision_id))
+                if revision_id is not None
+                else current_scores.get(node_id)
+            )
+            if fts_score is None or (kind is not None and node["kind"] != kind):
+                continue
+            if (
+                memory_scope is not None
+                and node["kind"] == "memory"
+                and node.get("props", {}).get("scope") != memory_scope
+            ):
+                continue
+            out.append({
+                "node": node,
+                "fts_score": round(fts_score, 6),
+                "snippet": node["label"],
+            })
+        out.sort(key=lambda hit: (-hit["fts_score"], hit["node"]["id"]))
+        return out[:limit]
 
     def list_events(self, namespace: str, entity_id: str) -> list[dict[str, Any]]:
         with self._conn() as conn:
@@ -546,7 +636,7 @@ class GraphStore:
     def restore_revision_snapshot(self, revision: dict[str, Any]) -> None:
         props_json = json.dumps(revision.get("props", {}), sort_keys=True)
         with self._conn() as conn:
-            conn.execute(
+            revision_cursor = conn.execute(
                 """
                 INSERT INTO node_revisions (
                     namespace, node_id, kind, label, props_json,
@@ -563,6 +653,14 @@ class GraphStore:
                     revision.get("valid_to"),
                     revision["revision_ts"],
                 ),
+            )
+            _index_revision_conn(
+                conn,
+                revision_cursor.lastrowid,
+                revision["namespace"],
+                revision["node_id"],
+                revision["label"],
+                props_json,
             )
 
     def dump_namespace(self, namespace: str) -> dict[str, list[dict[str, Any]]]:
@@ -592,6 +690,24 @@ def _fts_query(user: str) -> str:
     if not tokens:
         return ""
     return " ".join(f'"{t}"' for t in tokens[:12])
+
+
+def _index_revision_conn(
+    conn: sqlite3.Connection,
+    revision_id: int,
+    namespace: str,
+    node_id: str,
+    label: str,
+    props_json: str,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO node_revisions_fts (
+            rowid, namespace, node_id, revision_id, label, props_text
+        ) VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (revision_id, namespace, node_id, revision_id, label, props_json),
+    )
 
 
 def _node_row(row: sqlite3.Row) -> dict[str, Any]:
@@ -629,6 +745,7 @@ def _revision_as_node(row: sqlite3.Row) -> dict[str, Any]:
     return {
         "id": row["node_id"],
         "namespace": row["namespace"],
+        "as_of_revision_id": row["revision_id"],
         "kind": row["kind"],
         "label": row["label"],
         "props": json.loads(row["props_json"]),
