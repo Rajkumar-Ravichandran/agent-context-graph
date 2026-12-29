@@ -102,6 +102,7 @@ def run_http(
                     start = (qs.get("from") or [None])[0]
                     depth = int((qs.get("depth") or ["2"])[0])
                     hybrid = _query_flag(qs.get("hybrid_embedding"))
+                    deduplicate_exact = _query_flag(qs.get("deduplicate_exact"))
                     scope_raw = (qs.get("memory_scope") or [None])[0]
                     try:
                         memory_scope = (
@@ -126,6 +127,7 @@ def run_http(
                         memory_scope=memory_scope,
                         max_context_bytes=max_context_bytes,
                         at_ts=at_ts,
+                        deduplicate_exact=deduplicate_exact,
                     )
                     self._json(200, payload, compact=max_context_bytes is not None)
                     return

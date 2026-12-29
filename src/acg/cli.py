@@ -89,6 +89,11 @@ def main(argv: list[str] | None = None) -> int:
         help="return node and relationship states valid at this ISO timestamp",
     )
     ctx_p.add_argument("--hybrid-embedding", action="store_true")
+    ctx_p.add_argument(
+        "--deduplicate-exact",
+        action="store_true",
+        help="collapse identical isolated memory nodes in the returned context",
+    )
     ctx_p.add_argument("--w-embedding", type=float, default=None)
     ctx_p.add_argument(
         "--memory-scope",
@@ -451,6 +456,7 @@ def main(argv: list[str] | None = None) -> int:
                 memory_scope=memory_scope,
                 max_context_bytes=args.max_context_bytes,
                 at_ts=args.at_ts,
+                deduplicate_exact=args.deduplicate_exact,
             )
             if args.max_context_bytes is None:
                 print(json.dumps(payload, indent=2, sort_keys=True))

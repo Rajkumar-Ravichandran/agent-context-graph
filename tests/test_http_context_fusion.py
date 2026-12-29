@@ -47,6 +47,44 @@ def test_http_context_returns_explicit_fusion_payload(tmp_path: Path) -> None:
     assert "combined" in body["nodes"][0]["scores"]
 
 
+def test_http_context_can_deduplicate_exact_memories(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "dedup-http.db")
+    store.init_schema()
+    label = "Payments retry deployment status"
+    for node_id in ("memory:copy-a", "memory:copy-b"):
+        store.restore_node_snapshot(
+            {
+                "namespace": "demo",
+                "id": node_id,
+                "kind": "memory",
+                "label": label,
+                "props": {"value": "ready"},
+                "valid_from": None,
+                "valid_to": None,
+                "created_at": "2025-01-01T00:00:00Z",
+            }
+        )
+    port = 18822
+    thread = threading.Thread(
+        target=run_http,
+        kwargs={
+            "store": store,
+            "host": "127.0.0.1",
+            "port": port,
+            "default_namespace": "demo",
+        },
+        daemon=True,
+    )
+    thread.start()
+    time.sleep(0.15)
+    body = _get(
+        port,
+        "/v1/context?task=Payments+retry+deployment+status&deduplicate_exact=true",
+    )
+    assert len(body["nodes"]) == 1
+    assert len(body["deduplicated_node_ids"]) == 1
+
+
 def test_http_fts_context_matches_build_context(tmp_path: Path) -> None:
     store = GraphStore(tmp_path / "fts-parity.db")
     store.init_schema()

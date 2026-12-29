@@ -10,7 +10,7 @@ acg mcp --db ./acg.db --namespace demo
 |------|---------|
 | `contextgraph_search` | FTS search (`schema_version` + `hits`; parity with `/v1/search`) |
 | `contextgraph_traverse` | BFS from a node; optional historical `at_ts` (same payload as `/v1/traverse`) |
-| `contextgraph_context` | Hybrid task context; optional `memory_scope` and `at_ts`; set `hybrid_embedding=true` for current-state `acg-hash-v1` fusion |
+| `contextgraph_context` | Hybrid task context; optional `memory_scope`, `at_ts`, and `deduplicate_exact`; set `hybrid_embedding=true` for current-state `acg-hash-v1` fusion |
 | `contextgraph_get_node` | Node + incident edges |
 | `contextgraph_temporal_summary` | Recent what/when/why text |
 | `contextgraph_history` | Full events + revisions JSON (parity with CLI/HTTP) |
@@ -30,3 +30,6 @@ for the returned canonical compact JSON and omits node embedding payloads after 
 Historical search does not support embeddings. It stops when more than 1,000 node IDs match; use a
 more specific task. See
 [QUERY.md](QUERY.md#point-in-time-context).
+`deduplicate_exact=true` removes exact duplicate isolated memory nodes from the returned context.
+It keeps graph-linked nodes and returns the removed IDs. The default is false. See
+[QUERY.md](QUERY.md#collapse-exact-duplicate-memories).
