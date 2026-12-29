@@ -247,6 +247,7 @@ def test_mcp_context_tool_accepts_historical_timestamp(
     payload = json.loads(FakeFastMCP.tools["contextgraph_context"](
         task="project atlas deploys in region north",
         at_ts="2024-06-01T00:00:00Z",
+        deduplicate_exact=True,
     ))
     traversal = json.loads(FakeFastMCP.tools["contextgraph_traverse"](
         node_id="memory:project",
@@ -255,6 +256,7 @@ def test_mcp_context_tool_accepts_historical_timestamp(
     ))
 
     assert payload["at_ts"] == "2024-06-01T00:00:00Z"
+    assert payload["deduplicated_node_ids"] == []
     assert payload["nodes"][0]["node"]["props"]["value"] == "north"
     assert traversal["edges"][0]["id"] == "edge:project-owner"
 

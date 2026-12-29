@@ -10,6 +10,7 @@
 |-------|----------|
 | Graph primitives | `NodeKind` + `schemas/` validation |
 | Traverse + search | FTS5 + **`acg context`** hybrid (explicit scores) |
+| Memory context | Optional exact deduplication of repeated, isolated memory nodes; graph-linked nodes remain intact |
 | Temporal | Node and edge revisions, validity windows, `history`, **`as-of`**, event diffs |
 | Namespaces | All rows isolated by `namespace` |
 | Source code | Read-only Python AST graph and explicit source-flow audit |
@@ -83,7 +84,9 @@ Fast local FTS-only: `acg bench --fts-only`.
 `bench-context-budget` measures gold-evidence recall and serialized bytes across local context
 limits. It makes no model calls. It does not measure answer quality.
 `bench-temporal-memory` checks historical versions and retrieval stability after synthetic stale
-memories are added. See [`docs/TEMPORAL_MEMORY_BENCH.md`](docs/TEMPORAL_MEMORY_BENCH.md).
+memories are added. It also measures optional exact-duplicate filtering: the synthetic distractor
+slot rate falls from 80% to 20%, with one distinct distractor still present. See
+[`docs/TEMPORAL_MEMORY_BENCH.md`](docs/TEMPORAL_MEMORY_BENCH.md).
 
 ## Status
 

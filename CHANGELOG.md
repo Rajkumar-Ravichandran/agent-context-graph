@@ -11,6 +11,7 @@
 - Enforce the context byte budget in serialized CLI, HTTP, and MCP responses.
 - Add an offline context-budget benchmark for gold-evidence recall versus serialized bytes.
 - **Scoped experience memory** — `acg context`, HTTP `/v1/context`, and MCP `contextgraph_context` can filter memory nodes by an exact `props.scope` object. Unscoped memory is excluded only when this opt-in filter is set.
+- **Exact memory deduplication** — optional context output filtering removes repeated isolated memory nodes while preserving graph-linked nodes; the temporal-noise benchmark measures the change in distractor slots.
 
 ## [0.3.122] — 2026-12-22
 

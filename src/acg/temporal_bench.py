@@ -112,7 +112,9 @@ def _as_of_metrics(store: GraphStore, node_id: str) -> tuple[int, int, int]:
     return exact, provenance_correct, historical_cases
 
 
-def _context_result(store: GraphStore, index: int) -> dict[str, Any]:
+def _context_result(
+    store: GraphStore, index: int, *, deduplicate_exact: bool = False
+) -> dict[str, Any]:
     context = build_context(
         store,
         namespace="tenant-a",
@@ -120,6 +122,7 @@ def _context_result(store: GraphStore, index: int) -> dict[str, Any]:
         use_embedding=False,
         limit=5,
         at_ts="2025-06-01T00:00:00Z",
+        deduplicate_exact=deduplicate_exact,
     )
     return context
 
@@ -154,6 +157,9 @@ def run_temporal_memory_bench() -> dict[str, Any]:
         active_distractor_scenarios = 0
         active_distractor_slots = 0
         expired_distractor_leaks = 0
+        deduplicated_context_nodes = 0
+        deduplicated_active_distractor_slots = 0
+        duplicate_nodes_removed = 0
 
         for index in range(_SCENARIOS):
             clean = GraphStore(root / f"clean-{index}.db")
@@ -171,6 +177,9 @@ def run_temporal_memory_bench() -> dict[str, Any]:
 
             clean_context = _context_result(clean, index)
             noisy_context = _context_result(noisy, index)
+            deduplicated_context = _context_result(
+                noisy, index, deduplicate_exact=True
+            )
             clean_rank = _context_rank(clean_context, clean_id)
             noisy_rank = _context_rank(noisy_context, noisy_id)
             clean_rr += _reciprocal_rank(clean_rank)
@@ -190,14 +199,24 @@ def run_temporal_memory_bench() -> dict[str, Any]:
             active_distractor_scenarios += int(bool(active_found))
             active_distractor_slots += len(active_found)
             expired_distractor_leaks += len(expired_ids.intersection(noisy_ids))
+            deduplicated_ids = [
+                row["node"]["id"] for row in deduplicated_context["nodes"]
+            ]
+            deduplicated_context_nodes += len(deduplicated_ids)
+            deduplicated_active_distractor_slots += len(
+                active_ids.intersection(deduplicated_ids)
+            )
+            duplicate_nodes_removed += len(
+                deduplicated_context["deduplicated_node_ids"]
+            )
 
     query_count = _SCENARIOS * len(_AS_OF_CASES)
     historical_count = _SCENARIOS * sum(
         expected_revision_ts is not None for _, _, expected_revision_ts in _AS_OF_CASES
     )
     return {
-        "schema_version": 2,
-        "benchmark": "temporal-memory-noise-v2",
+        "schema_version": 3,
+        "benchmark": "temporal-memory-noise-v3",
         "synthetic_scenarios": _SCENARIOS,
         "distractors_per_scenario": 12,
         "active_distractors_per_scenario": 6,
@@ -225,6 +244,12 @@ def run_temporal_memory_bench() -> dict[str, Any]:
             "active_distractor_slots_at_5": round(
                 active_distractor_slots / (_SCENARIOS * 5), 6
             ),
+            "active_distractor_slots_at_5_after_exact_deduplication": round(
+                deduplicated_active_distractor_slots / (_SCENARIOS * 5), 6
+            ),
+            "context_nodes_returned_after_exact_deduplication": round(
+                deduplicated_context_nodes / _SCENARIOS, 6
+            ),
             "expired_distractor_leakage_rate_at_5": round(
                 expired_distractor_leaks / (_SCENARIOS * 6), 6
             ),
@@ -237,6 +262,10 @@ def run_temporal_memory_bench() -> dict[str, Any]:
             "expired_distractor_candidates": _SCENARIOS * 6,
             "active_distractor_slots_returned": active_distractor_slots,
             "expired_distractor_nodes_returned": expired_distractor_leaks,
+            "duplicate_memory_nodes_removed": duplicate_nodes_removed,
+            "active_distractor_nodes_returned_after_exact_deduplication": (
+                deduplicated_active_distractor_slots
+            ),
         },
         "scope": (
             "Direct lookup uses known node IDs; context MRR measures ranked retrieval. "

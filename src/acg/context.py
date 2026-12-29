@@ -45,6 +45,7 @@ def build_context(
     memory_scope: dict[str, str] | None = None,
     max_context_bytes: int | None = None,
     at_ts: str | None = None,
+    deduplicate_exact: bool = False,
 ) -> dict[str, Any]:
     if not task.strip() and not start_id:
         raise ValueError("task or start_id is required")
@@ -69,6 +70,8 @@ def build_context(
         or max_context_bytes < 1
     ):
         raise ValueError("max_context_bytes must be a positive integer")
+    if not isinstance(deduplicate_exact, bool):
+        raise TypeError("deduplicate_exact must be a boolean")
     if at_ts is not None:
         parsed_at = parse_ts(at_ts)
         if parsed_at.tzinfo is None or parsed_at.utcoffset() is None:
@@ -206,11 +209,59 @@ def build_context(
             if existing is None or existing["scores"]["combined"] < combined:
                 merged_nodes[nid] = {"node": node, "scores": scores}
 
-    ranked = sorted(
+    ranked_all = sorted(
         merged_nodes.values(),
         key=lambda x: x["scores"]["combined"],
         reverse=True,
-    )[:limit]
+    )
+    deduplicated_node_ids: list[str] = []
+    if deduplicate_exact:
+        duplicate_groups: dict[str, list[dict[str, Any]]] = {}
+        for row in ranked_all:
+            node = row["node"]
+            if node.get("kind") == "memory":
+                signature = json.dumps(
+                    {
+                        "label": node.get("label"),
+                        "props": node.get("props", {}),
+                        "valid_from": node.get("valid_from"),
+                        "valid_to": node.get("valid_to"),
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=False,
+                )
+                duplicate_groups.setdefault(signature, []).append(row)
+        removed_ids: set[str] = set()
+        for rows in duplicate_groups.values():
+            if len(rows) < 2:
+                continue
+            isolated = [
+                row
+                for row in rows
+                if not store.neighbors(
+                    namespace, row["node"]["id"], at_ts=at_ts
+                )
+            ]
+            if len(isolated) < 2:
+                continue
+            representative = next(
+                (row for row in isolated if row["node"]["id"] == start_id),
+                isolated[0],
+            )
+            removed_ids.update(
+                row["node"]["id"]
+                for row in isolated
+                if row["node"]["id"] != representative["node"]["id"]
+            )
+        deduplicated_node_ids = [
+            row["node"]["id"] for row in ranked_all if row["node"]["id"] in removed_ids
+        ]
+        ranked = [
+            row for row in ranked_all if row["node"]["id"] not in removed_ids
+        ][:limit]
+    else:
+        ranked = ranked_all[:limit]
     retained_ids = {row["node"]["id"] for row in ranked}
 
     weights: dict[str, float] = {"fts": w_fts_eff, "graph_proximity": w_graph_eff}
@@ -224,9 +275,18 @@ def build_context(
         "weights": weights,
         "use_embedding": use_embedding,
         "seeds": (
-            [node_id for node_id in seed_scores if node_id in retained_ids]
+            [
+                node_id
+                for node_id in seed_scores
+                if node_id in retained_ids
+                and node_id not in deduplicated_node_ids
+            ]
             if at_ts is not None
-            else list(seed_scores.keys())
+            else [
+                node_id
+                for node_id in seed_scores
+                if node_id not in deduplicated_node_ids
+            ]
         ),
         "nodes": ranked,
         "edges": [
@@ -249,10 +309,12 @@ def build_context(
         out["memory_scope"] = memory_scope
     if use_embedding:
         out["embedding_model"] = provider.provider_id if provider else None
+    if deduplicate_exact:
+        out["deduplicated_node_ids"] = deduplicated_node_ids
     if max_context_bytes is not None:
         return _apply_context_byte_budget(
             out,
-            total_ranked_nodes=len(merged_nodes),
+            total_ranked_nodes=len(merged_nodes) - len(deduplicated_node_ids),
             max_bytes=max_context_bytes,
         )
     return out

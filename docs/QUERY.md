@@ -30,6 +30,21 @@ Defaults: `w_fts=0.55`, `w_graph=0.45` (see `src/acg/context.py`).
 
 Response `nodes[]` items include `scores: { fts, graph_proximity, combined }`.
 
+### Collapse exact duplicate memories
+
+Pass `--deduplicate-exact` to remove exact duplicate, isolated memory nodes from the returned
+context. The filter compares each node's label, properties, and validity window. It keeps one
+highest-ranked copy, reports removed IDs in `deduplicated_node_ids`, and keeps every memory node
+that has an incident edge. Different properties or validity windows remain separate. This is an
+opt-in output filter; it does not change stored graph data or the default ranking. HTTP accepts
+`deduplicate_exact=true` on `/v1/context`. MCP accepts `deduplicate_exact=true` on
+`contextgraph_context`.
+
+```bash
+acg context --db ./acg-demo.db --namespace demo \
+  --task "payments retry timeout" --deduplicate-exact
+```
+
 ### Scope reusable memory
 
 Memory nodes can carry an exact scope in `props.scope`. Pass the same JSON object to `acg context`
