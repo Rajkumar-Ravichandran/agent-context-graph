@@ -13,6 +13,7 @@ from .export import export_tracebench_need_graph, import_bundle, write_bundle
 from .ingest import ingest_jsonl
 from .models import SCHEMA_VERSION
 from .query import traverse
+from .reflection import reflect_on_observation
 from .source_flow import (
     ensure_flow_output_safe,
     scan_python_flows,
@@ -68,6 +69,15 @@ def main(argv: list[str] | None = None) -> int:
     trav_p.add_argument("--depth", type=int, default=2)
     trav_p.add_argument("--rel-type", action="append", dest="rel_types")
     trav_p.add_argument("--at-ts", default=None, help="include only node and edge states valid at this ISO timestamp")
+
+    reflect_p = sub.add_parser(
+        "reflect",
+        help="report explicit supporting and contradicting evidence for a memory or knowledge node",
+    )
+    reflect_p.add_argument("--db", type=Path, required=True)
+    reflect_p.add_argument("--namespace", required=True)
+    reflect_p.add_argument("--id", dest="observation_id", required=True)
+    reflect_p.add_argument("--at-ts", default=None, help="report evidence valid at this ISO timestamp")
 
     search_p = sub.add_parser("search", help="search nodes (FTS5)")
     search_p.add_argument("--db", type=Path, required=True)
@@ -423,6 +433,15 @@ def main(argv: list[str] | None = None) -> int:
                 start_id=args.start,
                 max_depth=args.depth,
                 rel_types=args.rel_types,
+                at_ts=args.at_ts,
+            )
+            print(json.dumps(payload, indent=2, sort_keys=True))
+            return 0
+        if args.command == "reflect":
+            payload = reflect_on_observation(
+                store,
+                namespace=args.namespace,
+                observation_id=args.observation_id,
                 at_ts=args.at_ts,
             )
             print(json.dumps(payload, indent=2, sort_keys=True))
