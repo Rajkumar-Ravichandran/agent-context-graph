@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 2026-12-30: Label source-scan graph edges as extracted declarations/imports or inferred static call targets.
 - Add temporal relationship validity and revision history, including point-in-time traversal and bundle v3 preservation.
 - Correct temporal `as-of` version selection at update boundaries and after the latest revision.
 - Remove all hosted GitHub Actions workflows. Keep test, benchmark, package, and portfolio checks available as local commands.

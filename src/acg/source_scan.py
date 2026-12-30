@@ -252,6 +252,7 @@ class _Relationships(ast.NodeVisitor):
                 "path": self.record.path,
                 "line": line,
                 "column": column,
+                "evidence_class": "INFERRED" if rel_type == "CALLS" else "EXTRACTED",
                 **props,
             },
         })
@@ -710,7 +711,13 @@ def scan_python_sources(repo: Path, *, namespace: str) -> tuple[list[dict[str, A
                 "src_id": src_id,
                 "dst_id": dst_id,
                 "rel_type": rel_type,
-                "props": {"path": record.path, "line": line, "column": column, "qualified_name": detail},
+                "props": {
+                    "path": record.path,
+                    "line": line,
+                    "column": column,
+                    "qualified_name": detail,
+                    "evidence_class": "EXTRACTED",
+                },
             })
 
     definitions_by_id = {
