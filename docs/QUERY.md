@@ -45,6 +45,26 @@ acg context --db ./acg-demo.db --namespace demo \
   --task "payments retry timeout" --deduplicate-exact
 ```
 
+### Reflect on a memory claim
+
+`acg reflect` summarizes explicit evidence edges for a `memory` or `knowledge` node. Add
+`SUPPORTED_BY` or `CONTRADICTED_BY` edges from the claim node to evidence nodes. The report counts
+distinct evidence nodes per relation, so duplicate edges do not inflate the counts. If an evidence
+node has both relations, the report is `contested`. Incoming edges do not count.
+
+```bash
+acg reflect --db ./acg-demo.db --namespace demo --id memory:retry-policy
+acg reflect --db ./acg-demo.db --namespace demo --id memory:retry-policy \
+  --at-ts 2026-01-15T00:00:00Z
+```
+
+Statuses report recorded graph relationships only: `unsubstantiated`, `support_recorded`,
+`contradiction_recorded`, or `contested`. They do not judge evidence quality, assign confidence,
+resolve conflicts, or establish truth. `--at-ts` uses the graph's revision history and validity
+windows. This is a local, deterministic reflection report. It does not call a model. Hindsight's
+popular memory system also separates retain, recall, and reflect; ACG uses that workflow idea for
+auditable graph evidence, with different behavior and limits: [Hindsight](https://github.com/hindsightai/hindsight).
+
 ### Scope reusable memory
 
 Memory nodes can carry an exact scope in `props.scope`. Pass the same JSON object to `acg context`

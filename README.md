@@ -11,6 +11,7 @@
 | Graph primitives | `NodeKind` + `schemas/` validation |
 | Traverse + search | FTS5 + **`acg context`** hybrid (explicit scores) |
 | Memory context | Optional exact deduplication of repeated, isolated memory nodes; graph-linked nodes remain intact |
+| Evidence reflection | Deterministic support/contradiction audit for memory and knowledge nodes; no model call or truth score |
 | Temporal | Node and edge revisions, validity windows, `history`, **`as-of`**, event diffs |
 | Namespaces | All rows isolated by `namespace` |
 | Source code | Read-only Python AST graph and explicit source-flow audit |
