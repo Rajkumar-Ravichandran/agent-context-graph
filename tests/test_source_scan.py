@@ -70,6 +70,19 @@ def test_scan_is_deterministic_and_emits_strictly_valid_graph(tmp_path: Path) ->
     assert {row["rel_type"] for row in first if row["record_type"] == "edge"} >= {
         "DEFINES", "IMPORTS", "CALLS"
     }
+    edge_classes = {
+        rel_type: {
+            row["props"]["evidence_class"]
+            for row in first
+            if row["record_type"] == "edge" and row["rel_type"] == rel_type
+        }
+        for rel_type in ("DEFINES", "IMPORTS", "CALLS")
+    }
+    assert edge_classes == {
+        "DEFINES": {"EXTRACTED"},
+        "IMPORTS": {"EXTRACTED"},
+        "CALLS": {"INFERRED"},
+    }
     call_edges = [
         row for row in first if row["record_type"] == "edge" and row["rel_type"] == "CALLS"
     ]

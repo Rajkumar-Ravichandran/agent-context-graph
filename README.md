@@ -42,7 +42,9 @@ pytest -q
 
 `scan-python` reads tracked Python files from the Git worktree. It does not import or run source.
 It writes deterministic module, class, and function nodes, plus local import, definition, and
-conservatively resolved call edges. It records file paths, line ranges, SHA-256 hashes, the Git
+conservatively resolved call edges. Each edge marks explicit declarations/imports as `EXTRACTED`
+and statically resolved call targets as `INFERRED`; this is provenance, not a runtime guarantee.
+It records file paths, line ranges, SHA-256 hashes, the Git
 `HEAD`, and whether tracked Python files are dirty. It omits source text. The output stays separate
 from the database until you run `ingest`. See [docs/SOURCE_SCAN.md](docs/SOURCE_SCAN.md) for the
 supported resolution rules, limits, and known gaps.

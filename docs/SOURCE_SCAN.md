@@ -29,6 +29,12 @@ state. It emits these edge types:
 | `IMPORTS` | A tracked module imports another tracked module or symbol |
 | `CALLS` | A statically resolved call targets a unique tracked symbol |
 
+Every edge has an `evidence_class` in `props`. `EXTRACTED` means the declaration or import is
+present in Python syntax. `INFERRED` means the scanner mapped a call site to a unique symbol using
+its static resolution rules. A call expression is observed in source, but its target is a static
+inference. This label does not prove that the call succeeds at runtime. It is provenance, not a
+confidence score.
+
 All nodes appear before edges. The output passes ACG strict edge validation.
 
 ## Resolution limits
