@@ -246,6 +246,30 @@ def test_scan_does_not_resolve_relative_import_above_top_level(tmp_path: Path) -
     assert summary["unresolved_imports"] == 1
 
 
+def test_scan_resolves_absolute_import_from_nested_test_package(tmp_path: Path) -> None:
+    repo = _repo(tmp_path / "repo", {
+        "app.py": "def run():\n    return 1\n",
+        "tests/test_app.py": "from app import run\n\ndef test_run():\n    assert run() == 1\n",
+    })
+
+    rows, summary = scan_python_sources(repo, namespace="n")
+
+    nodes = _rows_by_label(rows)
+    imports = [row for row in rows if row["record_type"] == "edge" and row["rel_type"] == "IMPORTS"]
+    calls = [row for row in rows if row["record_type"] == "edge" and row["rel_type"] == "CALLS"]
+    assert summary["unresolved_imports"] == 0
+    assert any(
+        row["src_id"] == nodes["module tests.test_app"]["id"]
+        and row["dst_id"] == nodes["function app.run"]["id"]
+        for row in imports
+    )
+    assert any(
+        row["src_id"] == nodes["function tests.test_app.test_run"]["id"]
+        and row["dst_id"] == nodes["function app.run"]["id"]
+        for row in calls
+    )
+
+
 def test_scan_does_not_execute_source_and_marks_dirty_worktree(tmp_path: Path) -> None:
     marker = tmp_path / "executed.txt"
     repo = _repo(tmp_path / "repo", {
