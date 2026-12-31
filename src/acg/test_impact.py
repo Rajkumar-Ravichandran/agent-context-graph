@@ -78,11 +78,16 @@ def _changed_paths(root: Path, base: str) -> list[dict[str, str]]:
 def _is_test_path(path: str) -> bool:
     parts = PurePosixPath(path).parts
     name = parts[-1].lower() if parts else ""
-    return (
-        any(part.lower() in {"test", "tests"} for part in parts[:-1])
-        or name.startswith("test_")
-        or name.endswith("_test.py")
-    )
+    if PurePosixPath(path).suffix.lower() != ".py":
+        return False
+    if any(part.lower() in {"test", "tests"} for part in parts[:-1]):
+        return True
+    if any(
+        part.lower() in {"src", "lib", "vendor", "site-packages"}
+        for part in parts[:-1]
+    ):
+        return False
+    return name.startswith("test_") or name.endswith("_test.py")
 
 
 def _test_name_matches(changed_path: str, candidate_path: str) -> bool:

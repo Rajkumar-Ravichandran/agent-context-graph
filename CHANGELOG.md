@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Restrict test-impact filename matches to Python tests outside common production source directories, so docs and source modules are not reported as tests.
 - Add `acg test-impact` to prioritize likely tests from local Python call/import relationships and test-path conventions; keep the full-suite warning because static links are incomplete.
 - Resolve absolute imports from nested packages against the repository module root in the Python source graph.
 - 2026-12-30: Label source-scan graph edges as extracted declarations/imports or inferred static call targets.
