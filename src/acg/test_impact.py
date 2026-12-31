@@ -83,8 +83,7 @@ def _is_test_path(path: str) -> bool:
     if any(part.lower() in {"test", "tests"} for part in parts[:-1]):
         return True
     if any(
-        part.lower() in {"src", "lib", "vendor", "site-packages"}
-        for part in parts[:-1]
+        part.lower() in {"src", "lib", "vendor", "site-packages"} for part in parts[:-1]
     ):
         return False
     return name.startswith("test_") or name.endswith("_test.py")
@@ -143,15 +142,21 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
 
     # Walk callers and importers from changed symbols. The graph records only
     # statically resolved Python relationships, so every result remains a hint.
-    queue: deque[tuple[str, str, str]] = deque()
+    queue: deque[tuple[str, str, str, tuple[str, ...], tuple[str, ...]]] = deque()
     visited: set[tuple[str, str]] = set()
     mapped_changed_sources: set[str] = set()
+    evidence_paths: dict[str, dict[str, tuple[tuple[str, ...], tuple[str, ...]]]] = (
+        defaultdict(dict)
+    )
     for path in sorted(tracked_changed_python):
         for node in nodes_by_path[path]:
-            queue.append((str(node["id"]), str(node.get("label", path)), path))
+            label = str(node.get("label", path))
+            queue.append((str(node["id"]), label, path, (label,), ()))
 
     while queue:
-        target_id, target_label, origin_path = queue.popleft()
+        target_id, target_label, origin_path, symbol_path, relation_path = (
+            queue.popleft()
+        )
         visit_key = (target_id, origin_path)
         if visit_key in visited:
             continue
@@ -165,11 +170,23 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
             if not isinstance(source_path, str):
                 continue
             relation = str(edge["rel_type"])
+            source_label = str(source.get("label", source_path))
+            next_symbol_path = (source_label, *symbol_path)
+            next_relation_path = (relation, *relation_path)
             if _is_test_path(source_path):
                 candidates[source_path].add(f"{relation} graph reaches {target_label}")
                 mapped_changed_sources.add(origin_path)
+                evidence_paths[source_path].setdefault(
+                    origin_path, (next_symbol_path, next_relation_path)
+                )
             queue.append(
-                (source_id, str(source.get("label", source_path)), origin_path)
+                (
+                    source_id,
+                    source_label,
+                    origin_path,
+                    next_symbol_path,
+                    next_relation_path,
+                )
             )
 
     tracked_test_paths = sorted(path for path in nodes_by_path if _is_test_path(path))
@@ -226,7 +243,20 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
         "head": head,
         "changed_files": changes,
         "test_candidates": [
-            {"path": path, "reasons": sorted(reasons)}
+            {
+                "path": path,
+                "reasons": sorted(reasons),
+                "dependency_paths": [
+                    {
+                        "changed_source": source_path,
+                        "symbols": list(symbols),
+                        "relationships": list(relationships),
+                    }
+                    for source_path, (symbols, relationships) in sorted(
+                        evidence_paths.get(path, {}).items()
+                    )
+                ],
+            }
             for path, reasons in sorted(candidates.items())
         ],
         "full_suite_recommended": bool(changes),
@@ -234,6 +264,7 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
         "analysis_limits": [
             "Candidates come from statically resolved Python calls, imports, and filename conventions.",
             "Dynamic dispatch, generated code, non-Python runtime links, and test discovery rules can be missed.",
+            "A changed file seeds every symbol in that file; a dependency path does not identify the changed line.",
             "Use this report to prioritize tests. It does not prove that omitted tests are safe to skip.",
         ],
         "scan": {

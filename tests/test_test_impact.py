@@ -46,18 +46,19 @@ def _linked_repo(tmp_path: Path) -> tuple[Path, str]:
     repo = _repo(
         tmp_path / "repo",
         {
-            "core.py": "def changed():\n    return 1\n",
-            "app.py": (
-                "from core import changed\n\ndef wrapper():\n    return changed()\n"
+            "src/pkg/__init__.py": "",
+            "src/pkg/core.py": "def changed():\n    return 1\n",
+            "src/pkg/app.py": (
+                "from pkg.core import changed\n\ndef wrapper():\n    return changed()\n"
             ),
             "tests/test_app.py": (
-                "from app import wrapper\n\n"
+                "from pkg.app import wrapper\n\n"
                 "def test_wrapper():\n    assert wrapper() == 1\n"
             ),
         },
     )
     base = _git(repo, "rev-parse", "HEAD")
-    (repo / "core.py").write_text(
+    (repo / "src/pkg/core.py").write_text(
         "def changed():\n    return 2\n",
         encoding="utf-8",
     )
@@ -69,13 +70,24 @@ def test_reports_transitive_test_caller_with_explicit_evidence(tmp_path: Path) -
 
     report = build_test_impact_report(repo, base=base)
 
-    assert report["changed_files"] == [{"path": "core.py", "status": "M"}]
+    assert report["changed_files"] == [{"path": "src/pkg/core.py", "status": "M"}]
     assert report["test_candidates"] == [
         {
             "path": "tests/test_app.py",
             "reasons": [
-                "CALLS graph reaches function app.wrapper",
-                "IMPORTS graph reaches function app.wrapper",
+                "CALLS graph reaches function pkg.app.wrapper",
+                "IMPORTS graph reaches function pkg.app.wrapper",
+            ],
+            "dependency_paths": [
+                {
+                    "changed_source": "src/pkg/core.py",
+                    "symbols": [
+                        "function tests.test_app.test_wrapper",
+                        "function pkg.app.wrapper",
+                        "function pkg.core.changed",
+                    ],
+                    "relationships": ["CALLS", "CALLS"],
+                }
             ],
         }
     ]
@@ -105,7 +117,7 @@ def test_changed_test_file_is_always_included(tmp_path: Path) -> None:
     )
     assert "changed test file" in candidate["reasons"]
     assert {row["path"] for row in report["changed_files"]} == {
-        "core.py",
+        "src/pkg/core.py",
         "tests/test_app.py",
     }
 
@@ -162,6 +174,7 @@ def test_deleted_source_uses_filename_hint_and_recommends_full_suite(
         {
             "path": "tests/test_app.py",
             "reasons": ["test filename matches app.py"],
+            "dependency_paths": [],
         }
     ]
     assert any(
