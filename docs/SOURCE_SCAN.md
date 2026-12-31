@@ -49,6 +49,8 @@ All nodes appear before edges. The output passes ACG strict edge validation.
 - Import edges cover module-level import statements. Function-local imports affect call-shadow
   checks but do not create import edges. Unresolved module-level imports are counted in the command
   summary and omitted from the graph.
+- Absolute imports from nested packages resolve from the repository module root. Relative imports
+  resolve from the importing module's package and are rejected when they move above the top level.
 - Calls resolve only for direct names, imported symbols, imported module attributes, class-qualified
   methods, and recognized method receivers when the target is unique. Dynamic dispatch, reflection,
   arbitrary instance types, names shadowed by parameters or local assignments, and ambiguous names

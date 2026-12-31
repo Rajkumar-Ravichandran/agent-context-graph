@@ -22,6 +22,7 @@ from .source_flow import (
 from .source_scan import SourceScanError, scan_python_sources, write_jsonl_atomic
 from .store import GraphStore
 from .temporal import as_of_payload, history_payload
+from .test_impact import build_test_impact_report
 from .validate import validate_jsonl_file
 
 
@@ -48,6 +49,15 @@ def main(argv: list[str] | None = None) -> int:
     scan_python_p.add_argument("--repo", type=Path, default=Path("."))
     scan_python_p.add_argument("--namespace", default="source")
     scan_python_p.add_argument("--out", type=Path, required=True)
+
+    test_impact_p = sub.add_parser(
+        "test-impact",
+        help="report likely tests for current changes using the local Python source graph",
+    )
+    test_impact_p.add_argument("--repo", type=Path, default=Path("."))
+    test_impact_p.add_argument(
+        "--base", required=True, help="Git commit or ref to compare with the worktree"
+    )
 
     flow_p = sub.add_parser(
         "audit-python-flows",
@@ -251,6 +261,10 @@ def main(argv: list[str] | None = None) -> int:
             store = GraphStore(args.db)
             store.init_schema()
             print(json.dumps({"status": "ok", "db": str(args.db)}))
+            return 0
+        if args.command == "test-impact":
+            payload = build_test_impact_report(args.repo, base=args.base)
+            print(json.dumps(payload, indent=2, sort_keys=True))
             return 0
         if args.command == "providers":
             from .embedding_providers import list_providers

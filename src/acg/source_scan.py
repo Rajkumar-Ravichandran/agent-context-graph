@@ -365,7 +365,11 @@ class _Relationships(ast.NodeVisitor):
                 if statement.level > len(package_parts):
                     self.unresolved_imports += len(statement.names)
                     continue
-                base_parts = package_parts[: max(0, len(package_parts) - (statement.level - 1))]
+                base_parts = (
+                    []
+                    if statement.level == 0
+                    else package_parts[: len(package_parts) - statement.level + 1]
+                )
                 base_name = ".".join([*base_parts, *([statement.module] if statement.module else [])])
                 base_module = self._module_for_name(base_name) if base_name else None
                 for alias in statement.names:
@@ -634,14 +638,24 @@ class _LocalBindings(ast.NodeVisitor):
             self.visit(pattern)
 
 
-def scan_python_sources(repo: Path, *, namespace: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def scan_python_sources(
+    repo: Path,
+    *,
+    namespace: str,
+    skip_paths: set[str] | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Build deterministic ACG JSONL records from tracked Python source files.
 
     The scanner reads the working tree. It does not import or execute source.
+    ``skip_paths`` is for callers that already report deleted files separately.
     """
     if not isinstance(namespace, str) or not namespace.strip():
         raise SourceScanError("namespace must be a non-empty string")
     root, head, dirty, paths = _repo_metadata(repo)
+    excluded = skip_paths or set()
+    if any(not isinstance(path, str) or not path for path in excluded):
+        raise SourceScanError("skip_paths must contain non-empty repository-relative paths")
+    paths = [path for path in paths if path not in excluded]
     total_bytes = 0
     records: list[_FileRecord] = []
     for path in paths:
