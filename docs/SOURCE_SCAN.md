@@ -44,8 +44,9 @@ All nodes appear before edges. The output passes ACG strict edge validation.
 - The recorded Git commit is `HEAD`. When a tracked Python file is staged or modified, the node
   state is `dirty_worktree`. The content hash identifies the bytes that the scan read. The commit
   does not claim that dirty content exists in `HEAD`.
-- Module names come from repository-relative paths. Local import edges resolve only when the path
-  maps to a tracked module under that naming rule.
+- Module names come from repository-relative paths. A leading `src/` directory is removed to map
+  files to their importable package names. Local import edges resolve only when the path maps to a
+  tracked module under that naming rule.
 - Import edges cover module-level import statements. Function-local imports affect call-shadow
   checks but do not create import edges. Unresolved module-level imports are counted in the command
   summary and omitted from the graph.

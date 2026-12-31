@@ -270,6 +270,35 @@ def test_scan_resolves_absolute_import_from_nested_test_package(tmp_path: Path) 
     )
 
 
+def test_scan_maps_src_layout_to_importable_package_names(tmp_path: Path) -> None:
+    repo = _repo(tmp_path / "repo", {
+        "src/acme/__init__.py": "",
+        "src/acme/service.py": "def run():\n    return 1\n",
+        "tests/test_service.py": (
+            "from acme.service import run\n\n"
+            "def test_run():\n    assert run() == 1\n"
+        ),
+    })
+
+    rows, summary = scan_python_sources(repo, namespace="n")
+
+    nodes = _rows_by_label(rows)
+    imports = [row for row in rows if row["record_type"] == "edge" and row["rel_type"] == "IMPORTS"]
+    calls = [row for row in rows if row["record_type"] == "edge" and row["rel_type"] == "CALLS"]
+    assert summary["unresolved_imports"] == 0
+    assert "module acme.service" in nodes
+    assert any(
+        row["src_id"] == nodes["module tests.test_service"]["id"]
+        and row["dst_id"] == nodes["function acme.service.run"]["id"]
+        for row in imports
+    )
+    assert any(
+        row["src_id"] == nodes["function tests.test_service.test_run"]["id"]
+        and row["dst_id"] == nodes["function acme.service.run"]["id"]
+        for row in calls
+    )
+
+
 def test_scan_does_not_execute_source_and_marks_dirty_worktree(tmp_path: Path) -> None:
     marker = tmp_path / "executed.txt"
     repo = _repo(tmp_path / "repo", {
