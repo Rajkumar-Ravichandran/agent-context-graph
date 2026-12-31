@@ -129,6 +129,8 @@ def _module_name(path: str) -> str:
     parts = list(PurePosixPath(path).with_suffix("").parts)
     if parts and parts[-1] == "__init__":
         parts.pop()
+    if len(parts) > 1 and parts[0] == "src":
+        parts.pop(0)
     return ".".join(parts) or "__root__"
 
 

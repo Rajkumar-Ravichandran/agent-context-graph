@@ -8,8 +8,13 @@ acg test-impact --repo . --base origin/main
 ```
 
 The JSON report includes the compared commits, changed files, candidate test paths, and the reason
-for each candidate. Reasons come from statically resolved `CALLS` and `IMPORTS` edges in
-`acg scan-python`, plus exact `test_<module>.py` or `<module>_test.py` filename matches.
+for each candidate. Graph-based candidates include a `dependency_paths` entry from a test symbol
+to a changed source symbol, with each static relationship shown. Filename matches have no graph
+path. Reasons come from statically resolved `CALLS` and `IMPORTS` edges in `acg scan-python`, plus
+exact `test_<module>.py` or `<module>_test.py` filename matches.
+
+A changed file seeds all symbols in that file. A dependency path does not identify the changed
+line or prove that the named symbol changed in the diff.
 
 The report always recommends the full suite when there are changes. It highlights additional
 reasons when a change cannot be mapped, such as a non-Python file, an untracked Python file, a
