@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from acg.test_impact import TestImpactError, build_test_impact_report
+from acg.test_impact import TestImpactError, _is_test_path, build_test_impact_report
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -82,6 +82,13 @@ def test_reports_transitive_test_caller_with_explicit_evidence(tmp_path: Path) -
     assert report["full_suite_recommended"] is True
     assert report["full_suite_reasons"] == []
     assert any("does not prove" in item for item in report["analysis_limits"])
+
+
+def test_test_path_detection_rejects_docs_and_source_modules() -> None:
+    assert _is_test_path("tests/test_impact.py")
+    assert _is_test_path("test_smoke.py")
+    assert not _is_test_path("docs/TEST_IMPACT.md")
+    assert not _is_test_path("src/acg/test_impact.py")
 
 
 def test_changed_test_file_is_always_included(tmp_path: Path) -> None:
