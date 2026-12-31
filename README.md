@@ -15,6 +15,7 @@
 | Temporal | Node and edge revisions, validity windows, `history`, **`as-of`**, event diffs |
 | Namespaces | All rows isolated by `namespace` |
 | Source code | Read-only Python AST graph and explicit source-flow audit |
+| Test impact | Prioritized test candidates with graph and path evidence; full-suite warning remains visible |
 | Agents | MCP (8 tools), read-only **HTTP** on `:8791` |
 | Durability | Bundle v2 export/import, Docker demo |
 | Portfolio | **156-task** `export-discover --portfolio` (52 profiles: 1:1 bench manifest incl. scale hub-60/80/100/120/140/160/180/200/220/240/260/280/300/320/340/360/380/400/420); TraceBench `acg-discover-import` ([#150](https://github.com/Rajkumar-Ravichandran/TraceBench/pull/150)); upstream checklist [PORTFOLIO_UPSTREAM.md](docs/PORTFOLIO_UPSTREAM.md) |
@@ -33,6 +34,7 @@ acg context --db ./acg-demo.db --namespace demo --task "payments auth" --depth 2
 acg traverse --db ./acg-demo.db --namespace demo --from function:auth-middleware --depth 2
 # Optional source graph. Review and validate the output before ingest.
 acg scan-python --repo . --namespace source --out /tmp/acg-source.jsonl
+acg test-impact --repo . --base origin/main
 acg validate --namespace source --strict-edges /tmp/acg-source.jsonl
 acg ingest --db ./acg-demo.db --namespace source --strict-edges /tmp/acg-source.jsonl
 # Optional configured source-to-sink security review. It writes a separate report.
@@ -48,6 +50,11 @@ It records file paths, line ranges, SHA-256 hashes, the Git
 `HEAD`, and whether tracked Python files are dirty. It omits source text. The output stays separate
 from the database until you run `ingest`. See [docs/SOURCE_SCAN.md](docs/SOURCE_SCAN.md) for the
 supported resolution rules, limits, and known gaps.
+
+`test-impact` uses this graph to list test files that call or import changed Python code. It also
+checks test filenames and reports changes that need a full-suite review. The report is a test
+priority list. It does not prove that omitted tests are safe to skip. See
+[`docs/TEST_IMPACT.md`](docs/TEST_IMPACT.md).
 
 `audit-python-flows` checks configured source and sink calls with conservative local data-flow
 rules. It does not prove exploitability or safety. See [docs/SOURCE_FLOW_AUDIT.md](docs/SOURCE_FLOW_AUDIT.md)
