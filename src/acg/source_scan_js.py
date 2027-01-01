@@ -542,12 +542,12 @@ def scan_javascript_sources(
         tree = parser.parse(content)
         if tree.root_node.has_error:
             parse_error_paths.append(path)
-            tree = None
         records.append((path, content, tree, language))
 
     modules = {path: f"code:module:{path}" for path, _, _, _ in records}
     rows: list[dict[str, Any]] = []
     edges: list[dict[str, Any]] = []
+    parse_error_path_set = set(parse_error_paths)
     unresolved_imports = 0
     ambiguous_imports = 0
     alias_imports = 0
@@ -574,7 +574,9 @@ def scan_javascript_sources(
                     "content_sha256": hashlib.sha256(content).hexdigest(),
                     "git_head": head,
                     "scan_state": scan_state,
-                    "parse_status": "incomplete" if tree is None else "complete",
+                    "parse_status": "incomplete"
+                    if path in parse_error_path_set
+                    else "complete",
                 },
             }
         )
@@ -583,7 +585,12 @@ def scan_javascript_sources(
         stack = [tree.root_node]
         while stack:
             node = stack.pop()
-            if node.type in {"import_statement", "export_statement"}:
+            if node.is_error or node.is_missing:
+                continue
+            if (
+                node.type in {"import_statement", "export_statement"}
+                and not node.has_error
+            ):
                 specifier = _source_specifier(node, content)
                 if specifier is not None:
                     target_path, ambiguous, resolution = _resolve_local_import(

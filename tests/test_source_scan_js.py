@@ -114,7 +114,12 @@ def test_scan_marks_parser_failures_and_keeps_other_module_nodes(
     repo = _repo(
         tmp_path / "repo",
         {
-            "src/bad.tsx": "export const label = <p>Data & Security</p>;\n",
+            "src/bad.tsx": (
+                "import { safe } from './safe.js';\n"
+                "import { broken from './safe.js';\n"
+                "export const label = <p>Data & Security</p>;\n"
+            ),
+            "src/safe.ts": "export const safe = true;\n",
             "src/good.ts": "export const ready = true;\n",
         },
     )
@@ -124,8 +129,11 @@ def test_scan_marks_parser_failures_and_keeps_other_module_nodes(
     assert summary["analysis_status"] == "incomplete"
     assert summary["parse_errors"] == 1
     assert summary["parse_error_paths"] == ["src/bad.tsx"]
-    assert summary["nodes"] == 2
-    assert summary["edges"] == 0
+    assert summary["nodes"] == 3
+    assert summary["edges"] == 1
+    edge = next(row for row in rows if row["record_type"] == "edge")
+    assert edge["src_id"] == "code:module:src/bad.tsx"
+    assert edge["dst_id"] == "code:module:src/safe.ts"
     bad = next(row for row in rows if row.get("id") == "code:module:src/bad.tsx")
     assert bad["props"]["parse_status"] == "incomplete"
     good = next(row for row in rows if row.get("id") == "code:module:src/good.ts")
