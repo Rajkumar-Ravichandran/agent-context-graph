@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Follow ordered arrays of tracked repo-local TypeScript base configs. Later configs override earlier `paths` and `baseUrl` values.
 - Follow safe repo-local relative TypeScript config inheritance so test-impact graphs resolve aliases from tracked base configs. Keep package, outside-repository, untracked, cyclic, and invalid inheritance marked incomplete.
 - 2027-01-01: Resolve literal JavaScript/TypeScript imports through local `tsconfig` path aliases, report unsupported config inheritance as incomplete, and separate known asset imports from unresolved source imports.
 - 2027-01-01: Add optional JavaScript/TypeScript module graphs and use local ES import paths to find likely web tests in `acg test-impact`; report parser gaps and keep the full-suite recommendation.

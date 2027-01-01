@@ -216,28 +216,45 @@ def _load_tsconfig_rules(
         paths_setting: tuple[str, dict[str, Any]] | None = None
         extends = config.get("extends")
         if extends is not None:
-            if not isinstance(extends, str) or not extends.startswith(("./", "../")):
+            if isinstance(extends, str):
+                extended_configs = [extends]
+            elif (
+                isinstance(extends, list)
+                and extends
+                and all(isinstance(item, str) for item in extends)
+            ):
+                extended_configs = extends
+            else:
                 return None, [
                     f"{config_path}: inherited tsconfig options are not followed"
                 ]
-            extended_path = _normal_repo_path((config_dir / extends).as_posix())
-            if extended_path is None:
-                return None, [
-                    f"{config_path}: extended config resolves outside the repository"
-                ]
-            if not PurePosixPath(extended_path).suffix:
-                extended_path += ".json"
-            if extended_path not in tracked_paths:
-                return None, [
-                    f"{config_path}: extended config {extended_path!r} is not tracked"
-                ]
-            inherited, inherited_errors = load_config(
-                extended_path, ancestors | {config_path}
-            )
-            if inherited_errors:
-                return None, inherited_errors
-            assert inherited is not None
-            base_setting, paths_setting = inherited
+            for extend in extended_configs:
+                if not extend.startswith(("./", "../")):
+                    return None, [
+                        f"{config_path}: inherited tsconfig options are not followed"
+                    ]
+                extended_path = _normal_repo_path((config_dir / extend).as_posix())
+                if extended_path is None:
+                    return None, [
+                        f"{config_path}: extended config resolves outside the repository"
+                    ]
+                if not PurePosixPath(extended_path).suffix:
+                    extended_path += ".json"
+                if extended_path not in tracked_paths:
+                    return None, [
+                        f"{config_path}: extended config {extended_path!r} is not tracked"
+                    ]
+                inherited, inherited_errors = load_config(
+                    extended_path, ancestors | {config_path}
+                )
+                if inherited_errors:
+                    return None, inherited_errors
+                assert inherited is not None
+                inherited_base, inherited_paths = inherited
+                if inherited_base is not None:
+                    base_setting = inherited_base
+                if inherited_paths is not None:
+                    paths_setting = inherited_paths
 
         if "baseUrl" in compiler:
             raw_base = compiler["baseUrl"]
