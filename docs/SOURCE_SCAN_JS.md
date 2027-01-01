@@ -38,10 +38,10 @@ as unresolved.
 A source file uses the nearest tracked `tsconfig.json` in its directory tree. The scanner reads
 `compilerOptions.paths` and resolves targets relative to `baseUrl`, or to the config directory when
 `baseUrl` is absent. It uses the most specific matching alias pattern and tries target paths in
-their configured order. It supports JSON comments
-and trailing commas. It does not load inherited configuration from `extends`. A config with
-`extends`, invalid JSONC, or an invalid path mapping makes the scan incomplete and adds a
-diagnostic. The graph can still contain valid edges from other files.
+their configured order. It supports JSON comments and trailing commas. It follows repo-local
+relative `extends` chains when each config is tracked, including inherited `baseUrl` and `paths`
+values. Package-based, outside-repository, untracked, cyclic, or invalid inheritance makes the scan
+incomplete and adds a diagnostic. The graph can still contain valid edges from other files.
 
 ## Limits
 

@@ -266,6 +266,76 @@ def test_scan_marks_unfollowed_tsconfig_extends_as_incomplete(tmp_path: Path) ->
     ]
 
 
+def test_scan_resolves_repo_local_inherited_tsconfig_aliases(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "config/tsconfig.base.json": (
+                '{"compilerOptions":{"baseUrl":"../shared","paths":{"@/*":["./*"]}}}\n'
+            ),
+            "frontend/tsconfig.json": '{"extends":"../config/tsconfig.base.json"}\n',
+            "frontend/page.ts": 'import "@/component";\n',
+            "shared/component.ts": "export const component = true;\n",
+        },
+    )
+
+    rows, summary = scan_javascript_sources(repo, namespace="n")
+
+    assert summary["analysis_status"] == "complete"
+    assert summary["tsconfig_errors"] == []
+    assert summary["alias_imports"] == 1
+    edge = next(row for row in rows if row["record_type"] == "edge")
+    assert edge["src_id"] == "code:module:frontend/page.ts"
+    assert edge["dst_id"] == "code:module:shared/component.ts"
+
+
+def test_scan_child_tsconfig_overrides_inherited_path_aliases(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "tsconfig.base.json": (
+                '{"compilerOptions":{"baseUrl":"./shared","paths":{"@/*":["./*"]}}}\n'
+            ),
+            "frontend/tsconfig.json": (
+                '{"extends":"../tsconfig.base.json","compilerOptions":'
+                '{"baseUrl":"./lib","paths":{"~/*":["./*"]}}}\n'
+            ),
+            "frontend/page.ts": 'import "~/component";\nimport "@/component";\n',
+            "frontend/lib/component.ts": "export const component = true;\n",
+            "shared/component.ts": "export const component = true;\n",
+        },
+    )
+
+    rows, summary = scan_javascript_sources(repo, namespace="n")
+
+    assert summary["analysis_status"] == "complete"
+    assert summary["tsconfig_errors"] == []
+    assert summary["alias_imports"] == 1
+    assert summary["unresolved_aliases"] == 0
+    edges = [row for row in rows if row["record_type"] == "edge"]
+    assert len(edges) == 1
+    assert edges[0]["dst_id"] == "code:module:frontend/lib/component.ts"
+
+
+def test_scan_marks_local_tsconfig_extends_cycle_as_incomplete(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "tsconfig.json": '{"extends":"./config.json"}\n',
+            "config.json": '{"extends":"./tsconfig.json"}\n',
+            "src/page.ts": 'import "@/component";\n',
+            "src/component.ts": "export const component = true;\n",
+        },
+    )
+
+    _, summary = scan_javascript_sources(repo, namespace="n")
+
+    assert summary["analysis_status"] == "incomplete"
+    assert summary["tsconfig_errors"] == [
+        "tsconfig.json: tsconfig extends cycle detected"
+    ]
+
+
 def test_invalid_nested_tsconfig_does_not_fall_back_to_parent_aliases(
     tmp_path: Path,
 ) -> None:

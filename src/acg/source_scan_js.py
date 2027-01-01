@@ -187,60 +187,112 @@ def _normal_repo_path(path: str) -> str | None:
 
 
 def _load_tsconfig_rules(
-    root: Path, config_paths: list[str]
+    root: Path, config_paths: list[str], tracked_paths: set[str]
 ) -> tuple[dict[str, list[tuple[str, list[tuple[str, str]]]]], list[str]]:
     """Return path rules by config directory and safe configuration diagnostics."""
     rules: dict[str, list[tuple[str, list[tuple[str, str]]]]] = {}
     errors: list[str] = []
-    for config_path in config_paths:
-        config_dir = PurePosixPath(config_path).parent
-        rules[config_dir.as_posix()] = []
+
+    def load_config(
+        config_path: str, ancestors: frozenset[str]
+    ) -> tuple[
+        tuple[tuple[str, str] | None, tuple[str, dict[str, Any]] | None] | None,
+        list[str],
+    ]:
+        if config_path in ancestors:
+            return None, [f"{config_path}: tsconfig extends cycle detected"]
         try:
             config = _jsonc_loads(_read_tracked_file(root, config_path))
         except (UnicodeError, ValueError, OSError, SourceScanError) as exc:
-            errors.append(f"{config_path}: {exc}")
-            continue
+            return None, [f"{config_path}: {exc}"]
         if not isinstance(config, dict):
-            errors.append(f"{config_path}: expected a JSON object")
-            continue
+            return None, [f"{config_path}: expected a JSON object"]
         compiler = config.get("compilerOptions", {})
         if not isinstance(compiler, dict):
-            errors.append(f"{config_path}: compilerOptions must be an object")
+            return None, [f"{config_path}: compilerOptions must be an object"]
+
+        config_dir = PurePosixPath(config_path).parent
+        base_setting: tuple[str, str] | None = None
+        paths_setting: tuple[str, dict[str, Any]] | None = None
+        extends = config.get("extends")
+        if extends is not None:
+            if not isinstance(extends, str) or not extends.startswith(("./", "../")):
+                return None, [
+                    f"{config_path}: inherited tsconfig options are not followed"
+                ]
+            extended_path = _normal_repo_path((config_dir / extends).as_posix())
+            if extended_path is None:
+                return None, [
+                    f"{config_path}: extended config resolves outside the repository"
+                ]
+            if not PurePosixPath(extended_path).suffix:
+                extended_path += ".json"
+            if extended_path not in tracked_paths:
+                return None, [
+                    f"{config_path}: extended config {extended_path!r} is not tracked"
+                ]
+            inherited, inherited_errors = load_config(
+                extended_path, ancestors | {config_path}
+            )
+            if inherited_errors:
+                return None, inherited_errors
+            assert inherited is not None
+            base_setting, paths_setting = inherited
+
+        if "baseUrl" in compiler:
+            raw_base = compiler["baseUrl"]
+            if not isinstance(raw_base, str):
+                return None, [
+                    f"{config_path}: compilerOptions.baseUrl must be a string"
+                ]
+            base_setting = (config_path, raw_base)
+        if "paths" in compiler:
+            paths = compiler["paths"]
+            if paths is None:
+                paths = {}
+            if not isinstance(paths, dict):
+                return None, [f"{config_path}: compilerOptions.paths must be an object"]
+            paths_setting = (config_path, paths)
+        return (base_setting, paths_setting), []
+
+    for config_path in config_paths:
+        config_dir = PurePosixPath(config_path).parent
+        rules[config_dir.as_posix()] = []
+        effective, config_errors = load_config(config_path, frozenset())
+        if config_errors:
+            errors.extend(config_errors)
             continue
-        if config.get("extends"):
-            errors.append(f"{config_path}: inherited tsconfig options are not followed")
-        paths = compiler.get("paths", {})
-        if paths is None:
-            paths = {}
-        if not isinstance(paths, dict):
-            errors.append(f"{config_path}: compilerOptions.paths must be an object")
+        assert effective is not None
+        base_setting, paths_setting = effective
+        if paths_setting is None:
             continue
-        raw_base = compiler.get("baseUrl", ".")
-        if not isinstance(raw_base, str):
-            errors.append(f"{config_path}: compilerOptions.baseUrl must be a string")
-            continue
-        base_dir = _normal_repo_path((config_dir / raw_base).as_posix())
+        paths_config, paths = paths_setting
+        base_config, raw_base = base_setting or (paths_config, ".")
+        base_config_dir = PurePosixPath(base_config).parent
+        base_dir = _normal_repo_path((base_config_dir / raw_base).as_posix())
         if base_dir is None:
-            errors.append(f"{config_path}: baseUrl resolves outside the repository")
+            errors.append(f"{base_config}: baseUrl resolves outside the repository")
             continue
         config_rules: list[tuple[str, list[tuple[str, str]]]] = []
         for pattern, targets in paths.items():
             if not isinstance(pattern, str) or not isinstance(targets, list):
-                errors.append(f"{config_path}: invalid path mapping")
+                errors.append(f"{paths_config}: invalid path mapping")
                 continue
             if pattern.count("*") > 1:
-                errors.append(f"{config_path}: unsupported path pattern {pattern!r}")
+                errors.append(f"{paths_config}: unsupported path pattern {pattern!r}")
                 continue
             if not all(isinstance(target, str) for target in targets):
-                errors.append(f"{config_path}: targets for {pattern!r} must be strings")
+                errors.append(
+                    f"{paths_config}: targets for {pattern!r} must be strings"
+                )
                 continue
             if not targets:
-                errors.append(f"{config_path}: targets for {pattern!r} are empty")
+                errors.append(f"{paths_config}: targets for {pattern!r} are empty")
                 continue
             resolved_targets: list[tuple[str, str]] = []
             for target in targets:
                 if target.count("*") > 1 or ("*" in target) != ("*" in pattern):
-                    errors.append(f"{config_path}: unsupported target {target!r}")
+                    errors.append(f"{paths_config}: unsupported target {target!r}")
                     continue
                 marker = "__ACG_ALIAS_WILDCARD__"
                 template = target.replace("*", marker)
@@ -248,7 +300,9 @@ def _load_tsconfig_rules(
                     (PurePosixPath(base_dir) / template).as_posix()
                 )
                 if resolved_template is None:
-                    errors.append(f"{config_path}: target {target!r} leaves repository")
+                    errors.append(
+                        f"{paths_config}: target {target!r} leaves repository"
+                    )
                     continue
                 if marker in resolved_template:
                     target_prefix, target_suffix = resolved_template.split(marker, 1)
@@ -258,7 +312,7 @@ def _load_tsconfig_rules(
             if resolved_targets:
                 config_rules.append((pattern, resolved_targets))
         rules[config_dir.as_posix()] = config_rules
-    return rules, errors
+    return rules, sorted(set(errors))
 
 
 def _rules_for_path(
@@ -422,7 +476,9 @@ def scan_javascript_sources(
     config_paths = [
         path for path in tracked_paths if PurePosixPath(path).name == "tsconfig.json"
     ]
-    config_rules, config_errors = _load_tsconfig_rules(root, config_paths)
+    config_rules, config_errors = _load_tsconfig_rules(
+        root, config_paths, set(tracked_paths)
+    )
     tracked_path_set = set(tracked_paths)
     if len(paths) > MAX_SOURCE_FILES:
         raise SourceScanError(
