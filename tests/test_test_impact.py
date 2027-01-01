@@ -129,6 +129,58 @@ def test_reports_js_ts_import_chain_to_web_test(tmp_path: Path) -> None:
     assert report["full_suite_reasons"] == []
 
 
+def test_reports_test_reached_through_tsconfig_alias(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "frontend/tsconfig.json": (
+                '{"compilerOptions":{"baseUrl":".","paths":{"@/*":["./*"]}}}\n'
+            ),
+            "frontend/app/core.ts": "export const core = 1;\n",
+            "frontend/__tests__/core.test.ts": (
+                'import { core } from "@/app/core";\nvoid core;\n'
+            ),
+        },
+    )
+    base = _git(repo, "rev-parse", "HEAD")
+    (repo / "frontend/app/core.ts").write_text(
+        "export const core = 2;\n", encoding="utf-8"
+    )
+
+    report = build_test_impact_report(repo, base=base)
+
+    candidate = next(
+        item
+        for item in report["test_candidates"]
+        if item["path"] == "frontend/__tests__/core.test.ts"
+    )
+    assert "IMPORTS graph reaches module frontend/app/core.ts" in candidate["reasons"]
+    assert candidate["dependency_paths"][0]["relationships"] == ["IMPORTS"]
+    assert report["scan"]["javascript_typescript"]["alias_imports"] == 1
+    assert report["full_suite_reasons"] == []
+
+
+def test_unfollowed_tsconfig_extends_recommends_full_suite(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "tsconfig.json": '{"extends":"@company/tsconfig/base"}\n',
+            "src/core.ts": "export const core = 1;\n",
+            "src/core.test.ts": 'import { core } from "./core.js";\nvoid core;\n',
+        },
+    )
+    base = _git(repo, "rev-parse", "HEAD")
+    (repo / "src/core.ts").write_text("export const core = 2;\n", encoding="utf-8")
+
+    report = build_test_impact_report(repo, base=base)
+
+    assert any(
+        "tsconfig.json: inherited tsconfig options are not followed" in reason
+        for reason in report["full_suite_reasons"]
+    )
+    assert report["scan"]["javascript_typescript"]["analysis_status"] == "incomplete"
+
+
 def test_missing_js_parser_keeps_full_suite_recommendation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from acg import source_scan_js
 

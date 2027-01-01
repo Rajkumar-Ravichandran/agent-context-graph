@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import subprocess
 from pathlib import Path, PurePosixPath
@@ -83,25 +84,197 @@ def _source_specifier(node: Any, content: bytes) -> str | None:
         value = raw[1:-1].decode("utf-8", errors="strict")
     except UnicodeDecodeError:
         return None
-    return value if value.startswith(".") else None
+    return value
 
 
-def _resolve_local_import(
-    path: str, specifier: str, modules: dict[str, str]
-) -> tuple[str | None, bool]:
-    parent = PurePosixPath(path).parent
-    candidate = (parent / specifier).as_posix()
+def _jsonc_loads(content: bytes) -> Any:
+    """Load the JSON-with-comments form commonly used by tsconfig files."""
+    text = content.decode("utf-8", errors="strict")
+    text = text.removeprefix("\ufeff")
+    output: list[str] = []
+    index = 0
+    in_string = False
+    escaped = False
+    while index < len(text):
+        char = text[index]
+        following = text[index + 1] if index + 1 < len(text) else ""
+        if in_string:
+            output.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+        if char == '"':
+            in_string = True
+            output.append(char)
+            index += 1
+            continue
+        if char == "/" and following == "/":
+            output.extend("  ")
+            index += 2
+            while index < len(text) and text[index] not in "\r\n":
+                output.append(" ")
+                index += 1
+            continue
+        if char == "/" and following == "*":
+            output.extend("  ")
+            index += 2
+            while index < len(text):
+                if text[index : index + 2] == "*/":
+                    output.extend("  ")
+                    index += 2
+                    break
+                output.append(text[index] if text[index] in "\r\n" else " ")
+                index += 1
+            else:
+                raise ValueError("unterminated block comment")
+            continue
+        output.append(char)
+        index += 1
+
+    text = "".join(output)
+    output = []
+    index = 0
+    in_string = False
+    escaped = False
+    while index < len(text):
+        char = text[index]
+        if in_string:
+            output.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+        if char == '"':
+            in_string = True
+            output.append(char)
+            index += 1
+            continue
+        if char == ",":
+            lookahead = index + 1
+            while lookahead < len(text) and text[lookahead].isspace():
+                lookahead += 1
+            if lookahead < len(text) and text[lookahead] in "]}":
+                index += 1
+                continue
+        output.append(char)
+        index += 1
+    return json.loads("".join(output))
+
+
+def _normal_repo_path(path: str) -> str | None:
+    if PurePosixPath(path).is_absolute():
+        return None
     parts: list[str] = []
-    for part in PurePosixPath(candidate).parts:
+    for part in PurePosixPath(path).parts:
         if part in {"", "."}:
             continue
         if part == "..":
             if not parts:
-                return None, False
+                return None
             parts.pop()
         else:
             parts.append(part)
-    normalized = PurePosixPath(*parts).as_posix()
+    return PurePosixPath(*parts).as_posix() if parts else "."
+
+
+def _load_tsconfig_rules(
+    root: Path, config_paths: list[str]
+) -> tuple[dict[str, list[tuple[str, list[tuple[str, str]]]]], list[str]]:
+    """Return path rules by config directory and safe configuration diagnostics."""
+    rules: dict[str, list[tuple[str, list[tuple[str, str]]]]] = {}
+    errors: list[str] = []
+    for config_path in config_paths:
+        config_dir = PurePosixPath(config_path).parent
+        rules[config_dir.as_posix()] = []
+        try:
+            config = _jsonc_loads(_read_tracked_file(root, config_path))
+        except (UnicodeError, ValueError, OSError, SourceScanError) as exc:
+            errors.append(f"{config_path}: {exc}")
+            continue
+        if not isinstance(config, dict):
+            errors.append(f"{config_path}: expected a JSON object")
+            continue
+        compiler = config.get("compilerOptions", {})
+        if not isinstance(compiler, dict):
+            errors.append(f"{config_path}: compilerOptions must be an object")
+            continue
+        if config.get("extends"):
+            errors.append(f"{config_path}: inherited tsconfig options are not followed")
+        paths = compiler.get("paths", {})
+        if paths is None:
+            paths = {}
+        if not isinstance(paths, dict):
+            errors.append(f"{config_path}: compilerOptions.paths must be an object")
+            continue
+        raw_base = compiler.get("baseUrl", ".")
+        if not isinstance(raw_base, str):
+            errors.append(f"{config_path}: compilerOptions.baseUrl must be a string")
+            continue
+        base_dir = _normal_repo_path((config_dir / raw_base).as_posix())
+        if base_dir is None:
+            errors.append(f"{config_path}: baseUrl resolves outside the repository")
+            continue
+        config_rules: list[tuple[str, list[tuple[str, str]]]] = []
+        for pattern, targets in paths.items():
+            if not isinstance(pattern, str) or not isinstance(targets, list):
+                errors.append(f"{config_path}: invalid path mapping")
+                continue
+            if pattern.count("*") > 1:
+                errors.append(f"{config_path}: unsupported path pattern {pattern!r}")
+                continue
+            if not all(isinstance(target, str) for target in targets):
+                errors.append(f"{config_path}: targets for {pattern!r} must be strings")
+                continue
+            if not targets:
+                errors.append(f"{config_path}: targets for {pattern!r} are empty")
+                continue
+            resolved_targets: list[tuple[str, str]] = []
+            for target in targets:
+                if target.count("*") > 1 or ("*" in target) != ("*" in pattern):
+                    errors.append(f"{config_path}: unsupported target {target!r}")
+                    continue
+                marker = "__ACG_ALIAS_WILDCARD__"
+                template = target.replace("*", marker)
+                resolved_template = _normal_repo_path(
+                    (PurePosixPath(base_dir) / template).as_posix()
+                )
+                if resolved_template is None:
+                    errors.append(f"{config_path}: target {target!r} leaves repository")
+                    continue
+                if marker in resolved_template:
+                    target_prefix, target_suffix = resolved_template.split(marker, 1)
+                else:
+                    target_prefix, target_suffix = resolved_template, ""
+                resolved_targets.append((target_prefix, target_suffix))
+            if resolved_targets:
+                config_rules.append((pattern, resolved_targets))
+        rules[config_dir.as_posix()] = config_rules
+    return rules, errors
+
+
+def _rules_for_path(
+    path: str, config_rules: dict[str, list[tuple[str, list[tuple[str, str]]]]]
+) -> list[tuple[str, list[tuple[str, str]]]]:
+    parent = PurePosixPath(path).parent
+    for directory in (parent, *parent.parents):
+        found = config_rules.get(directory.as_posix())
+        if found is not None:
+            return found
+    return []
+
+
+def _resolve_candidate(
+    normalized: str, modules: dict[str, str]
+) -> tuple[str | None, bool]:
     exact = modules.get(normalized)
     if exact:
         return exact, False
@@ -138,6 +311,69 @@ def _resolve_local_import(
     return (unique[0], False) if len(unique) == 1 else (None, len(unique) > 1)
 
 
+def _resolve_local_import(
+    path: str,
+    specifier: str,
+    modules: dict[str, str],
+    tracked_paths: set[str],
+    rules: list[tuple[str, list[tuple[str, str]]]],
+) -> tuple[str | None, bool, str | None]:
+    """Resolve relative imports and local tsconfig paths; ignore package imports."""
+    if specifier.startswith("."):
+        candidate = _normal_repo_path(
+            (PurePosixPath(path).parent / specifier).as_posix()
+        )
+        if candidate is None:
+            return None, False, "relative_local_static"
+        target, ambiguous = _resolve_candidate(candidate, modules)
+        if (
+            target is None
+            and not ambiguous
+            and _is_ignored_non_source(candidate, tracked_paths)
+        ):
+            return None, False, "ignored_non_source"
+        return target, ambiguous, "relative_local_static"
+
+    matches: list[tuple[int, int, str, list[tuple[str, str]]]] = []
+    for pattern, targets in rules:
+        if "*" not in pattern:
+            if specifier == pattern:
+                matches.append((1, len(pattern), "", targets))
+        else:
+            prefix, suffix = pattern.split("*", 1)
+            if not (specifier.startswith(prefix) and specifier.endswith(suffix)):
+                continue
+            middle = specifier[
+                len(prefix) : len(specifier) - len(suffix) if suffix else None
+            ]
+            matches.append((0, len(prefix), middle, targets))
+    if not matches:
+        return None, False, None
+    _, _, middle, targets = max(matches, key=lambda item: (item[0], item[1]))
+    for target_prefix, target_suffix in targets:
+        candidate = _normal_repo_path(f"{target_prefix}{middle}{target_suffix}")
+        if candidate is None:
+            continue
+        target, ambiguous = _resolve_candidate(candidate, modules)
+        if target is not None or ambiguous:
+            return target, ambiguous, "tsconfig_paths"
+        if _is_ignored_non_source(candidate, tracked_paths):
+            return None, False, "ignored_non_source"
+    return None, False, "tsconfig_paths"
+
+
+def _is_ignored_non_source(candidate: str, tracked_paths: set[str]) -> bool:
+    if (
+        PurePosixPath(candidate).suffix.lower() not in SOURCE_EXTENSIONS
+        and candidate in tracked_paths
+    ):
+        return True
+    return any(
+        part in {".next", "node_modules", "dist", "build", ".turbo"}
+        for part in PurePosixPath(candidate).parts
+    )
+
+
 def scan_javascript_sources(
     repo: Path,
     *,
@@ -163,14 +399,18 @@ def scan_javascript_sources(
             .strip()
         )
         raw_paths = _git(root, "ls-files", "-z", "--cached")
-        paths = sorted(
+        tracked_paths = sorted(
             {
                 item.decode("utf-8", errors="strict")
                 for item in raw_paths.split(b"\0")
                 if item
-                and PurePosixPath(os.fsdecode(item)).suffix.lower() in SOURCE_EXTENSIONS
             }
         )
+        paths = [
+            path
+            for path in tracked_paths
+            if PurePosixPath(path).suffix.lower() in SOURCE_EXTENSIONS
+        ]
     except (OSError, UnicodeError) as exc:
         raise SourceScanError(f"cannot read tracked source metadata: {exc}") from exc
     excluded = skip_paths or set()
@@ -179,6 +419,11 @@ def scan_javascript_sources(
             "skip_paths must contain non-empty repository-relative paths"
         )
     paths = [path for path in paths if path not in excluded]
+    config_paths = [
+        path for path in tracked_paths if PurePosixPath(path).name == "tsconfig.json"
+    ]
+    config_rules, config_errors = _load_tsconfig_rules(root, config_paths)
+    tracked_path_set = set(tracked_paths)
     if len(paths) > MAX_SOURCE_FILES:
         raise SourceScanError(
             f"tracked JavaScript/TypeScript file count exceeds {MAX_SOURCE_FILES}"
@@ -232,6 +477,10 @@ def scan_javascript_sources(
     edges: list[dict[str, Any]] = []
     unresolved_imports = 0
     ambiguous_imports = 0
+    alias_imports = 0
+    unresolved_aliases = 0
+    unresolved_import_details: list[dict[str, Any]] = []
+    ignored_non_source_imports = 0
     for path, content, tree, language in records:
         module_id = modules[path]
         rows.append(
@@ -264,12 +513,33 @@ def scan_javascript_sources(
             if node.type in {"import_statement", "export_statement"}:
                 specifier = _source_specifier(node, content)
                 if specifier is not None:
-                    target_path, ambiguous = _resolve_local_import(
-                        path, specifier, modules
+                    target_path, ambiguous, resolution = _resolve_local_import(
+                        path,
+                        specifier,
+                        modules,
+                        tracked_path_set,
+                        _rules_for_path(path, config_rules),
                     )
-                    if target_path is None:
+                    if resolution == "tsconfig_paths":
+                        alias_imports += 1
+                    if resolution is None:
+                        pass
+                    elif resolution == "ignored_non_source":
+                        ignored_non_source_imports += 1
+                    elif target_path is None:
                         unresolved_imports += 1
                         ambiguous_imports += int(ambiguous)
+                        unresolved_aliases += int(resolution == "tsconfig_paths")
+                        unresolved_import_details.append(
+                            {
+                                "path": path,
+                                "line": node.start_point.row + 1,
+                                "column": node.start_point.column,
+                                "specifier": specifier,
+                                "resolution": resolution,
+                                "ambiguous": ambiguous,
+                            }
+                        )
                     else:
                         target_id = target_path
                         line, column = node.start_point.row + 1, node.start_point.column
@@ -295,7 +565,7 @@ def scan_javascript_sources(
                                     "line": line,
                                     "column": column,
                                     "import_name": specifier,
-                                    "resolution": "relative_local_static",
+                                    "resolution": resolution,
                                     "evidence_class": "EXTRACTED",
                                 },
                             }
@@ -313,9 +583,25 @@ def scan_javascript_sources(
         "edges": len(edges),
         "unresolved_imports": unresolved_imports,
         "ambiguous_imports": ambiguous_imports,
-        "analysis_status": "incomplete" if parse_error_paths else "complete",
+        "analysis_status": "incomplete"
+        if parse_error_paths or config_errors
+        else "complete",
         "parse_errors": len(parse_error_paths),
         "parse_error_paths": parse_error_paths,
+        "tsconfig_paths": len(config_paths),
+        "tsconfig_errors": config_errors,
+        "alias_imports": alias_imports,
+        "unresolved_aliases": unresolved_aliases,
+        "unresolved_import_details": sorted(
+            unresolved_import_details,
+            key=lambda item: (
+                item["path"],
+                item["line"],
+                item["column"],
+                item["specifier"],
+            ),
+        ),
+        "ignored_non_source_imports": ignored_non_source_imports,
         "scan_state": scan_state,
         "languages": sorted({language for _, _, _, language in records}),
     }

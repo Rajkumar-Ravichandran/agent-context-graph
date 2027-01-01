@@ -273,9 +273,13 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
             'JavaScript/TypeScript links were not scanned; install the optional "source-js" extra'
         )
     if js_scan_summary and js_scan_summary["analysis_status"] == "incomplete":
+        incomplete_details = [
+            *js_scan_summary.get("parse_error_paths", []),
+            *js_scan_summary.get("tsconfig_errors", []),
+        ]
         full_suite_reasons.append(
-            "some JavaScript/TypeScript files were not parsed: "
-            + ", ".join(js_scan_summary["parse_error_paths"])
+            "JavaScript/TypeScript analysis is incomplete"
+            + (": " + "; ".join(incomplete_details) if incomplete_details else "")
         )
     if changes and not candidates:
         full_suite_reasons.append("the graph found no test candidate")
@@ -313,7 +317,7 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
         "full_suite_recommended": bool(changes),
         "full_suite_reasons": sorted(set(full_suite_reasons)),
         "analysis_limits": [
-            "Python candidates use static calls and imports; JavaScript/TypeScript candidates use literal relative ES imports and re-exports.",
+            "Python candidates use static calls and imports; JavaScript/TypeScript candidates use literal ES imports, re-exports, and supported local tsconfig paths.",
             "Dynamic imports, CommonJS require calls, generated code, non-source runtime links, and test discovery rules can be missed.",
             "A changed file seeds every symbol in that file; a dependency path does not identify the changed line.",
             "Use this report to prioritize tests. It does not prove that omitted tests are safe to skip.",
