@@ -149,6 +149,144 @@ def test_scan_reports_ambiguous_extensionless_imports(tmp_path: Path) -> None:
     assert summary["ambiguous_imports"] == 1
 
 
+def test_scan_resolves_jsonc_tsconfig_path_aliases_from_config_directory(
+    tmp_path: Path,
+) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "frontend/tsconfig.json": (
+                "\ufeff{\n"
+                "  // Next.js aliases use the frontend directory as the root.\n"
+                '  "compilerOptions": {\n'
+                '    "baseUrl": ".",\n'
+                '    "paths": { "@/*": ["./*", "./fallback/*"], "@/exact": ["./lib/value.ts"] },\n'
+                "  },\n"
+                "}\n"
+            ),
+            "frontend/app/page.tsx": (
+                'import { Card } from "@/components/Card";\n'
+                'import { value } from "@/lib/value.js";\n'
+                'import { backup } from "@/backup";\n'
+                'import { exact } from "@/exact";\n'
+                "export const Page = () => <Card value={value} />;\n"
+            ),
+            "frontend/components/Card.tsx": "export const Card = () => null;\n",
+            "frontend/lib/value.ts": "export const value = 1;\n",
+            "frontend/fallback/backup.ts": "export const backup = true;\n",
+            "frontend/fallback/exact.ts": "export const exact = 'wildcard';\n",
+            "outside/components/Card.tsx": "export const Card = () => null;\n",
+        },
+    )
+
+    rows, summary = scan_javascript_sources(repo, namespace="n")
+
+    assert summary["analysis_status"] == "complete"
+    assert summary["tsconfig_paths"] == 1
+    assert summary["tsconfig_errors"] == []
+    assert summary["alias_imports"] == 4
+    assert summary["unresolved_aliases"] == 0
+    assert summary["edges"] == 4
+    edges = [row for row in rows if row["record_type"] == "edge"]
+    assert {row["props"]["import_name"] for row in edges} == {
+        "@/components/Card",
+        "@/lib/value.js",
+        "@/backup",
+        "@/exact",
+    }
+    assert {row["props"]["resolution"] for row in edges} == {"tsconfig_paths"}
+    exact = next(row for row in edges if row["props"]["import_name"] == "@/exact")
+    assert exact["dst_id"] == "code:module:frontend/lib/value.ts"
+
+
+def test_scan_reports_unresolved_alias_and_incomplete_config(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "tsconfig.json": '{"compilerOptions":{"paths":{"@/*":["src/*"]}}}\n',
+            "src/page.ts": 'import "@/missing";\n',
+        },
+    )
+
+    _, summary = scan_javascript_sources(repo, namespace="n")
+
+    assert summary["analysis_status"] == "complete"
+    assert summary["alias_imports"] == 1
+    assert summary["unresolved_aliases"] == 1
+    assert summary["unresolved_imports"] == 1
+    assert summary["unresolved_import_details"] == [
+        {
+            "path": "src/page.ts",
+            "line": 1,
+            "column": 0,
+            "specifier": "@/missing",
+            "resolution": "tsconfig_paths",
+            "ambiguous": False,
+        }
+    ]
+
+
+def test_scan_separates_known_assets_and_generated_imports_from_unresolved_sources(
+    tmp_path: Path,
+) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "src/page.ts": (
+                'import data from "./data.json";\n'
+                'import "./styles.css";\n'
+                'import "./.next/types/routes.d.ts";\n'
+            ),
+            "src/data.json": '{"ready":true}\n',
+            "src/styles.css": "body { color: black; }\n",
+        },
+    )
+
+    _, summary = scan_javascript_sources(repo, namespace="n")
+
+    assert summary["edges"] == 0
+    assert summary["unresolved_imports"] == 0
+    assert summary["ignored_non_source_imports"] == 3
+
+
+def test_scan_marks_unfollowed_tsconfig_extends_as_incomplete(tmp_path: Path) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "tsconfig.json": '{"extends":"@company/tsconfig/base"}\n',
+            "src/page.ts": 'import "@/component";\n',
+        },
+    )
+
+    _, summary = scan_javascript_sources(repo, namespace="n")
+
+    assert summary["analysis_status"] == "incomplete"
+    assert summary["tsconfig_errors"] == [
+        "tsconfig.json: inherited tsconfig options are not followed"
+    ]
+
+
+def test_invalid_nested_tsconfig_does_not_fall_back_to_parent_aliases(
+    tmp_path: Path,
+) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "tsconfig.json": ('{"compilerOptions":{"paths":{"@/*":["shared/*"]}}}\n'),
+            "frontend/tsconfig.json": '{"extends":"./base.json"}\n',
+            "frontend/page.ts": 'import "@/component";\n',
+            "shared/component.ts": "export const component = true;\n",
+        },
+    )
+
+    rows, summary = scan_javascript_sources(repo, namespace="n")
+
+    assert summary["analysis_status"] == "incomplete"
+    assert summary["edges"] == 0
+    assert summary["unresolved_imports"] == 0
+    assert not any(row.get("src_id") == "code:module:frontend/page.ts" for row in rows)
+
+
 def test_scan_rejects_symlinked_tracked_source(tmp_path: Path) -> None:
     repo = _repo(tmp_path / "repo", {"src/app.ts": "export const app = true;\n"})
     (repo / "src/app.ts").unlink()

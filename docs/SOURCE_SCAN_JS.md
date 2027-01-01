@@ -25,23 +25,31 @@ an existing output file unchanged.
 ## Graph records
 
 The scanner emits one `entity` node for each tracked source module. It emits an `IMPORTS` edge for a
-literal relative ES import or re-export when it resolves to exactly one tracked module. The edge
-records the source location and the original import string. Package imports and unresolved relative
-imports do not create edges. The summary reports unresolved relative imports and the subset that
-have more than one matching tracked module.
+literal ES import or re-export when it resolves to exactly one tracked module. The edge records the
+source location, the original import string, and the resolution method. Package imports and
+unresolved local imports do not create edges. The summary reports unresolved relative and alias
+imports, ambiguous imports, and tracked asset or generated imports that the source graph ignores.
 
 Extensionless imports resolve only when one supported file or `index` file matches. Imports that
 end in `.js`, `.mjs`, or `.cjs` can map to the corresponding TypeScript source suffix when that
 source file is tracked and the runtime suffix is absent. Ambiguous matches are omitted and counted
 as unresolved.
 
+A source file uses the nearest tracked `tsconfig.json` in its directory tree. The scanner reads
+`compilerOptions.paths` and resolves targets relative to `baseUrl`, or to the config directory when
+`baseUrl` is absent. It uses the most specific matching alias pattern and tries target paths in
+their configured order. It supports JSON comments
+and trailing commas. It does not load inherited configuration from `extends`. A config with
+`extends`, invalid JSONC, or an invalid path mapping makes the scan incomplete and adds a
+diagnostic. The graph can still contain valid edges from other files.
+
 ## Limits
 
 - The scan uses files in the Git index. It includes staged and unstaged changes to tracked files.
   It does not include untracked files.
-- The scanner follows relative ES `import` and `export ... from` statements with literal paths. It
-  does not resolve path aliases, package exports, CommonJS `require`, dynamic imports, computed
-  paths, or runtime module loaders.
+- The scanner follows literal ES `import` and `export ... from` statements. It resolves relative
+  paths and supported local `tsconfig` aliases. It does not resolve package exports, CommonJS
+  `require`, dynamic imports, computed paths, or runtime module loaders.
 - The scanner creates module-level relationships. It does not infer function calls or prove that a
   module loads at runtime.
 - Syntax errors or unsupported syntax mark that module as `parse_status: incomplete` and omit its

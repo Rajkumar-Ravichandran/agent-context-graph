@@ -59,10 +59,11 @@ priority list. It does not prove that omitted tests are safe to skip. See
 [`docs/TEST_IMPACT.md`](docs/TEST_IMPACT.md).
 
 `scan-js` reads tracked JavaScript, JSX, TypeScript, and TSX files with an optional Tree-sitter
-extra. It records module nodes and literal local ES import or re-export links. It does not execute
-source or resolve aliases, package exports, dynamic imports, or CommonJS calls. `test-impact` uses
-these links when the optional parser is installed. A parser error marks the module and makes the
-scan incomplete; `test-impact` then names it and recommends the full suite. See
+extra. It records module nodes and literal ES import or re-export links, including supported local
+`tsconfig` path aliases. It ignores known non-source assets and does not execute source or resolve
+package exports, dynamic imports, or CommonJS calls. `test-impact` uses these links when the
+optional parser is installed. A parser or config error marks the scan incomplete; `test-impact`
+reports the reason and recommends the full suite. See
 [`docs/SOURCE_SCAN_JS.md`](docs/SOURCE_SCAN_JS.md).
 
 `audit-python-flows` checks configured source and sink calls with conservative local data-flow
