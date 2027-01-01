@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -19,7 +20,13 @@ from .source_flow import (
     scan_python_flows,
     write_flow_report,
 )
-from .source_scan import SourceScanError, scan_python_sources, write_jsonl_atomic
+from .source_scan import (
+    SourceScanError,
+    scan_python_sources,
+    tracked_source_paths,
+    write_jsonl_atomic,
+)
+from .source_scan_js import scan_javascript_sources
 from .store import GraphStore
 from .temporal import as_of_payload, history_payload
 from .test_impact import build_test_impact_report
@@ -50,9 +57,17 @@ def main(argv: list[str] | None = None) -> int:
     scan_python_p.add_argument("--namespace", default="source")
     scan_python_p.add_argument("--out", type=Path, required=True)
 
+    scan_js_p = sub.add_parser(
+        "scan-js",
+        help="extract tracked JavaScript/TypeScript modules and local imports to JSONL",
+    )
+    scan_js_p.add_argument("--repo", type=Path, default=Path("."))
+    scan_js_p.add_argument("--namespace", default="source")
+    scan_js_p.add_argument("--out", type=Path, required=True)
+
     test_impact_p = sub.add_parser(
         "test-impact",
-        help="report likely tests for current changes using the local Python source graph",
+        help="report likely tests for current Python and web changes using local source graphs",
     )
     test_impact_p.add_argument("--repo", type=Path, default=Path("."))
     test_impact_p.add_argument(
@@ -373,19 +388,29 @@ def main(argv: list[str] | None = None) -> int:
             repo_root = Path(summary.pop("repo_root"))
             destination = args.out.expanduser().absolute()
             try:
-                relative_output = destination.resolve(strict=False).relative_to(repo_root).as_posix()
+                relative_output = Path(os.path.abspath(destination)).relative_to(repo_root).as_posix()
             except ValueError:
                 relative_output = None
-            source_paths = {
-                row["props"]["path"]
-                for row in rows
-                if row["record_type"] == "node" and row["props"].get("symbol_kind") == "module"
-            }
+            source_paths = tracked_source_paths(repo_root)
             if relative_output in source_paths:
-                raise SourceScanError("output path must not replace a tracked Python source file")
+                raise SourceScanError("output path must not replace a tracked Python or JavaScript/TypeScript source file")
             write_jsonl_atomic(destination, rows)
             print(json.dumps({"status": "ok", "out": str(destination), **summary}, sort_keys=True))
             return 0
+        if args.command == "scan-js":
+            rows, summary = scan_javascript_sources(args.repo, namespace=args.namespace)
+            repo_root = Path(summary.pop("repo_root"))
+            destination = args.out.expanduser().absolute()
+            try:
+                relative_output = Path(os.path.abspath(destination)).relative_to(repo_root).as_posix()
+            except ValueError:
+                relative_output = None
+            if relative_output in tracked_source_paths(repo_root):
+                raise SourceScanError("output path must not replace a tracked Python or JavaScript/TypeScript source file")
+            write_jsonl_atomic(destination, rows)
+            status = "ok" if summary["analysis_status"] == "complete" else "incomplete"
+            print(json.dumps({"status": status, "out": str(destination), **summary}, sort_keys=True))
+            return 0 if status == "ok" else 3
         if args.command == "audit-python-flows":
             with ensure_flow_output_safe(
                 args.repo, args.out, rules_path=args.rules

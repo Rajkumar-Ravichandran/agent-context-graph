@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 2027-01-01: Add optional JavaScript/TypeScript module graphs and use local ES import paths to find likely web tests in `acg test-impact`; report parser gaps and keep the full-suite recommendation.
 - Restrict test-impact filename matches to Python tests outside common production source directories, so docs and source modules are not reported as tests.
 - Include a static symbol and relationship path for graph-linked test candidates.
 - Map files under a leading `src/` directory to their importable Python package names.

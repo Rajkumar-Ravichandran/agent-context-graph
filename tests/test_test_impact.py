@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from acg.source_scan_js import SourceParserUnavailable
 from acg.test_impact import TestImpactError, _is_test_path, build_test_impact_report
 
 
@@ -99,8 +100,72 @@ def test_reports_transitive_test_caller_with_explicit_evidence(tmp_path: Path) -
 def test_test_path_detection_rejects_docs_and_source_modules() -> None:
     assert _is_test_path("tests/test_impact.py")
     assert _is_test_path("test_smoke.py")
+    assert _is_test_path("src/components/Button.test.tsx")
+    assert _is_test_path("web/__tests__/app.spec.ts")
     assert not _is_test_path("docs/TEST_IMPACT.md")
     assert not _is_test_path("src/acg/test_impact.py")
+
+
+def test_reports_js_ts_import_chain_to_web_test(tmp_path: Path) -> None:
+    repo = _repo(tmp_path / "repo", {
+        "src/core.ts": "export const core = 1;\n",
+        "src/ui.ts": "import { core } from './core.js';\nexport const ui = core;\n",
+        "src/ui.test.ts": "import { ui } from './ui.js';\nvoid ui;\n",
+    })
+    base = _git(repo, "rev-parse", "HEAD")
+    (repo / "src/core.ts").write_text("export const core = 2;\n", encoding="utf-8")
+
+    report = build_test_impact_report(repo, base=base)
+
+    candidate = next(item for item in report["test_candidates"] if item["path"] == "src/ui.test.ts")
+    assert "IMPORTS graph reaches module src/ui.ts" in candidate["reasons"]
+    assert candidate["dependency_paths"] == [{
+        "changed_source": "src/core.ts",
+        "symbols": ["module src/ui.test.ts", "module src/ui.ts", "module src/core.ts"],
+        "relationships": ["IMPORTS", "IMPORTS"],
+    }]
+    assert report["scan"]["javascript_typescript"]["files"] == 3
+    assert report["full_suite_recommended"] is True
+    assert report["full_suite_reasons"] == []
+
+
+def test_missing_js_parser_keeps_full_suite_recommendation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from acg import source_scan_js
+
+    repo = _repo(tmp_path / "repo", {
+        "src/core.ts": "export const core = 1;\n",
+        "src/core.test.ts": "import { core } from './core.js';\nvoid core;\n",
+    })
+    base = _git(repo, "rev-parse", "HEAD")
+    (repo / "src/core.ts").write_text("export const core = 2;\n", encoding="utf-8")
+
+    def no_parser(_: str) -> object:
+        raise SourceParserUnavailable("optional parser is not installed")
+
+    monkeypatch.setattr(source_scan_js, "_parser_for", no_parser)
+    report = build_test_impact_report(repo, base=base)
+
+    assert any("JavaScript/TypeScript links were not scanned" in reason for reason in report["full_suite_reasons"])
+    assert report["scan"]["javascript_typescript"]["parser_available"] is False
+    assert report["full_suite_recommended"] is True
+
+
+def test_incomplete_tsx_scan_names_files_and_keeps_full_suite_recommendation(tmp_path: Path) -> None:
+    repo = _repo(tmp_path / "repo", {
+        "src/bad.tsx": "export const label = <p>Data & Security</p>;\n",
+        "src/bad.test.tsx": "import { label } from './bad.js';\nvoid label;\n",
+    })
+    base = _git(repo, "rev-parse", "HEAD")
+    (repo / "src/bad.tsx").write_text(
+        "export const label = <p>Privacy & Security</p>;\n", encoding="utf-8"
+    )
+
+    report = build_test_impact_report(repo, base=base)
+
+    assert any(item["path"] == "src/bad.test.tsx" for item in report["test_candidates"])
+    assert any("src/bad.tsx" in reason for reason in report["full_suite_reasons"])
+    assert report["scan"]["javascript_typescript"]["analysis_status"] == "incomplete"
+    assert report["full_suite_recommended"] is True
 
 
 def test_changed_test_file_is_always_included(tmp_path: Path) -> None:
