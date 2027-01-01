@@ -53,10 +53,11 @@ diagnostic. The graph can still contain valid edges from other files.
   `require`, dynamic imports, computed paths, or runtime module loaders.
 - The scanner creates module-level relationships. It does not infer function calls or prove that a
   module loads at runtime.
-- Syntax errors or unsupported syntax mark that module as `parse_status: incomplete` and omit its
-  import edges. The graph summary lists the affected paths and reports `analysis_status: incomplete`.
-  The CLI writes this partial graph and returns exit code `3`; inspect the paths and run the full
-  test suite.
+- Syntax errors or unsupported syntax mark that module as `parse_status: incomplete`. The scanner
+  can keep literal imports from import statements that the parser read without errors. It omits
+  malformed import statements. The graph summary lists affected paths and reports
+  `analysis_status: incomplete`. The CLI writes this partial graph and returns exit code `3`;
+  inspect the paths and run the full test suite.
 - The scanner rejects invalid UTF-8, symlinked paths, non-regular files, and files larger than
   1,000,000 bytes. It scans at most 10,000 tracked files and 64,000,000 total source bytes.
 - Tree-sitter grammars are optional binary packages. Install them before using `scan-js` or before

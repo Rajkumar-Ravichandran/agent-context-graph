@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 2027-01-01: Keep safely parsed literal import edges when another part of a JavaScript or TypeScript file has a syntax error. The scan still reports incomplete analysis.
 - Follow ordered arrays of tracked repo-local TypeScript base configs. Later configs override earlier `paths` and `baseUrl` values.
 - Follow safe repo-local relative TypeScript config inheritance so test-impact graphs resolve aliases from tracked base configs. Keep package, outside-repository, untracked, cyclic, and invalid inheritance marked incomplete.
 - 2027-01-01: Resolve literal JavaScript/TypeScript imports through local `tsconfig` path aliases, report unsupported config inheritance as incomplete, and separate known asset imports from unresolved source imports.
