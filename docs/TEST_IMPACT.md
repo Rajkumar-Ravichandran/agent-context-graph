@@ -1,6 +1,6 @@
 # Test impact report
 
-`acg test-impact` lists tests that may cover changed Python code. It reads the current Git worktree
+`acg test-impact` lists tests that may cover changed Python, JavaScript, and TypeScript code. It reads the current Git worktree
 and compares it with a commit or ref. It does not run tests, import source, or call a model.
 
 ```sh
@@ -10,17 +10,22 @@ acg test-impact --repo . --base origin/main
 The JSON report includes the compared commits, changed files, candidate test paths, and the reason
 for each candidate. Graph-based candidates include a `dependency_paths` entry from a test symbol
 to a changed source symbol, with each static relationship shown. Filename matches have no graph
-path. Reasons come from statically resolved `CALLS` and `IMPORTS` edges in `acg scan-python`, plus
-exact `test_<module>.py` or `<module>_test.py` filename matches.
+path. Python reasons come from statically resolved `CALLS` and `IMPORTS` edges in `acg scan-python`.
+JavaScript and TypeScript reasons come from literal relative ES imports and re-exports when the
+optional `source-js` extra is installed. Filename matches also apply: `test_<module>.py`,
+`<module>_test.py`, and `*.test.*` or `*.spec.*` files.
 
 A changed file seeds all symbols in that file. A dependency path does not identify the changed
 line or prove that the named symbol changed in the diff.
 
 The report always recommends the full suite when there are changes. It highlights additional
-reasons when a change cannot be mapped, such as a non-Python file, an untracked Python file, a
-deleted or unscanned module, or no candidate test. Use candidates to prioritize a fast local run.
-Run the full suite before you merge. Dynamic dispatch, generated code, non-Python runtime links,
-and custom test discovery can be absent from the static graph.
+reasons when a change cannot be mapped, such as a non-source file, an untracked source file, a
+deleted or unscanned module, or no candidate test. If the optional parser is missing, JavaScript
+and TypeScript changes receive a full-suite reason. Use candidates to prioritize a fast local run.
+The report also names source files that the optional parser could not parse. It may include import
+links from the other files, but those links are incomplete.
+Run the full suite before you merge. Dynamic dispatch, generated code, CommonJS calls, path aliases,
+package exports, non-source runtime links, and custom test discovery can be absent from the graph.
 
 The command includes staged, unstaged, and untracked files. Git paths are read as data; the command
 does not execute repository code or write files.

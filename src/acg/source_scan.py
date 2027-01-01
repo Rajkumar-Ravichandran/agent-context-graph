@@ -18,6 +18,7 @@ MAX_SOURCE_FILE_BYTES = 1_000_000
 MAX_TOTAL_SOURCE_BYTES = 64_000_000
 MAX_GRAPH_PROPS_BYTES = 64_000
 MAX_JSONL_LINE_BYTES = 256_000
+SOURCE_FILE_EXTENSIONS = {".cjs", ".cts", ".js", ".jsx", ".mjs", ".mts", ".py", ".ts", ".tsx"}
 
 
 class SourceScanError(ValueError):
@@ -123,6 +124,20 @@ def _read_tracked_file(root: Path, relative_path: str) -> bytes:
             os.close(file_fd)
         if directory_fd is not None:
             os.close(directory_fd)
+
+
+def tracked_source_paths(root: Path) -> set[str]:
+    """Return tracked Python and JavaScript-family source paths in a worktree."""
+    listed = _git(root, "ls-files", "-z", "--cached")
+    try:
+        return {
+            item.decode("utf-8", errors="strict")
+            for item in listed.split(b"\0")
+            if item
+            and PurePosixPath(os.fsdecode(item)).suffix.lower() in SOURCE_FILE_EXTENSIONS
+        }
+    except UnicodeDecodeError as exc:
+        raise SourceScanError("tracked source path is not valid UTF-8") from exc
 
 
 def _module_name(path: str) -> str:

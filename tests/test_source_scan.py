@@ -389,5 +389,5 @@ def test_scan_cli_refuses_to_replace_a_tracked_python_file(tmp_path: Path, capsy
         "scan-python", "--repo", str(repo), "--namespace", "n", "--out", str(repo / "main.py"),
     ])
     assert result == 2
-    assert "must not replace a tracked Python source file" in capsys.readouterr().err
+    assert "must not replace a tracked Python or JavaScript/TypeScript source file" in capsys.readouterr().err
     assert (repo / "main.py").read_bytes() == original

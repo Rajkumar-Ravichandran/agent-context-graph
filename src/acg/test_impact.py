@@ -9,6 +9,11 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .source_scan import scan_python_sources
+from .source_scan_js import (
+    SOURCE_EXTENSIONS,
+    SourceParserUnavailable,
+    scan_javascript_sources,
+)
 
 
 class TestImpactError(ValueError):
@@ -78,21 +83,29 @@ def _changed_paths(root: Path, base: str) -> list[dict[str, str]]:
 def _is_test_path(path: str) -> bool:
     parts = PurePosixPath(path).parts
     name = parts[-1].lower() if parts else ""
-    if PurePosixPath(path).suffix.lower() != ".py":
+    suffix = PurePosixPath(path).suffix.lower()
+    if suffix not in {".py", *SOURCE_EXTENSIONS}:
         return False
-    if any(part.lower() in {"test", "tests"} for part in parts[:-1]):
+    if any(part.lower() in {"test", "tests", "__tests__"} for part in parts[:-1]):
+        return True
+    stem = name[: -len(suffix)] if suffix else name
+    if suffix != ".py" and stem.endswith((".test", ".spec")):
         return True
     if any(
-        part.lower() in {"src", "lib", "vendor", "site-packages"} for part in parts[:-1]
+        part.lower() in {"vendor", "site-packages"} for part in parts[:-1]
     ):
         return False
-    return name.startswith("test_") or name.endswith("_test.py")
+    if suffix == ".py" and any(part.lower() in {"src", "lib"} for part in parts[:-1]):
+        return False
+    return suffix == ".py" and (name.startswith("test_") or name.endswith("_test.py"))
 
 
 def _test_name_matches(changed_path: str, candidate_path: str) -> bool:
     source_name = PurePosixPath(changed_path).stem.lower()
     test_name = PurePosixPath(candidate_path).stem.lower()
-    return test_name in {f"test_{source_name}", f"{source_name}_test"}
+    if test_name.endswith((".test", ".spec")):
+        test_name = test_name.rsplit(".", 1)[0]
+    return test_name in {f"test_{source_name}", f"{source_name}_test", source_name}
 
 
 def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
@@ -112,6 +125,24 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
     rows, scan_summary = scan_python_sources(
         root, namespace="__test_impact__", skip_paths=deleted_python
     )
+    changed_js_paths = {
+        change["path"] for change in changes
+        if PurePosixPath(change["path"]).suffix.lower() in SOURCE_EXTENSIONS
+    }
+    deleted_js = {
+        change["path"] for change in changes
+        if change["status"] == "D" and change["path"] in changed_js_paths
+    }
+    js_scan_summary: dict[str, Any] | None = None
+    js_parser_missing = False
+    if changed_js_paths:
+        try:
+            js_rows, js_scan_summary = scan_javascript_sources(
+                root, namespace="__test_impact__", skip_paths=deleted_js
+            )
+            rows.extend(js_rows)
+        except SourceParserUnavailable:
+            js_parser_missing = True
     head = str(scan_summary["git_head"])
 
     nodes = {row["id"]: row for row in rows if row.get("record_type") == "node"}
@@ -138,17 +169,17 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
     changed_python_paths = {
         path for path in changed_paths if PurePosixPath(path).suffix.lower() == ".py"
     }
-    tracked_changed_python = changed_python_paths & nodes_by_path.keys()
+    changed_source_paths = changed_python_paths | changed_js_paths
+    tracked_changed_sources = changed_source_paths & nodes_by_path.keys()
 
-    # Walk callers and importers from changed symbols. The graph records only
-    # statically resolved Python relationships, so every result remains a hint.
+    # Walk callers and importers from changed symbols. Static graph links remain hints.
     queue: deque[tuple[str, str, str, tuple[str, ...], tuple[str, ...]]] = deque()
     visited: set[tuple[str, str]] = set()
     mapped_changed_sources: set[str] = set()
     evidence_paths: dict[str, dict[str, tuple[tuple[str, ...], tuple[str, ...]]]] = (
         defaultdict(dict)
     )
-    for path in sorted(tracked_changed_python):
+    for path in sorted(tracked_changed_sources):
         for node in nodes_by_path[path]:
             label = str(node.get("label", path))
             queue.append((str(node["id"]), label, path, (label,), ()))
@@ -190,14 +221,16 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
             )
 
     tracked_test_paths = sorted(path for path in nodes_by_path if _is_test_path(path))
-    for source_path in sorted(changed_python_paths):
+    for source_path in sorted(changed_source_paths):
         for test_path in tracked_test_paths:
             if _test_name_matches(source_path, test_path):
                 candidates[test_path].add(f"test filename matches {source_path}")
                 mapped_changed_sources.add(source_path)
 
-    non_python_changes = sorted(
-        path for path in changed_paths if PurePosixPath(path).suffix.lower() != ".py"
+    non_source_changes = sorted(
+        path for path in changed_paths
+        if PurePosixPath(path).suffix.lower() != ".py"
+        and PurePosixPath(path).suffix.lower() not in SOURCE_EXTENSIONS
     )
     untracked_python = sorted(
         change["path"]
@@ -205,26 +238,44 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
         if change["status"] == "??"
         and PurePosixPath(change["path"]).suffix.lower() == ".py"
     )
-    deleted_or_unscanned_python = sorted(
-        deleted_python | (changed_python_paths - nodes_by_path.keys())
+    untracked_js = sorted(
+        change["path"] for change in changes
+        if change["status"] == "??"
+        and PurePosixPath(change["path"]).suffix.lower() in SOURCE_EXTENSIONS
     )
-    unmapped_python = sorted(tracked_changed_python - mapped_changed_sources)
+    deleted_or_unscanned_sources = sorted(
+        deleted_python | deleted_js | (changed_source_paths - nodes_by_path.keys())
+    )
+    unmapped_sources = sorted(tracked_changed_sources - mapped_changed_sources)
     full_suite_reasons: list[str] = []
-    if non_python_changes:
+    if non_source_changes:
         full_suite_reasons.append(
-            "non-Python files changed; their runtime dependencies are not modeled"
+            "non-Python/JavaScript/TypeScript files changed; their runtime dependencies are not modeled"
         )
     if untracked_python:
         full_suite_reasons.append(
             "untracked Python files are not included in the source graph"
         )
-    if deleted_or_unscanned_python:
+    if untracked_js:
         full_suite_reasons.append(
-            "deleted or unscanned Python files cannot be traced from the current graph"
+            "untracked JavaScript/TypeScript files are not included in the source graph"
         )
-    if unmapped_python:
+    if deleted_or_unscanned_sources:
         full_suite_reasons.append(
-            "some changed Python files have no linked or convention-matched test"
+            "deleted or unscanned source files cannot be traced from the current graph"
+        )
+    if unmapped_sources:
+        full_suite_reasons.append(
+            "some changed source files have no linked or convention-matched test"
+        )
+    if changed_js_paths and js_parser_missing:
+        full_suite_reasons.append(
+            'JavaScript/TypeScript links were not scanned; install the optional "source-js" extra'
+        )
+    if js_scan_summary and js_scan_summary["analysis_status"] == "incomplete":
+        full_suite_reasons.append(
+            "some JavaScript/TypeScript files were not parsed: "
+            + ", ".join(js_scan_summary["parse_error_paths"])
         )
     if changes and not candidates:
         full_suite_reasons.append("the graph found no test candidate")
@@ -262,8 +313,8 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
         "full_suite_recommended": bool(changes),
         "full_suite_reasons": sorted(set(full_suite_reasons)),
         "analysis_limits": [
-            "Candidates come from statically resolved Python calls, imports, and filename conventions.",
-            "Dynamic dispatch, generated code, non-Python runtime links, and test discovery rules can be missed.",
+            "Python candidates use static calls and imports; JavaScript/TypeScript candidates use literal relative ES imports and re-exports.",
+            "Dynamic imports, CommonJS require calls, generated code, non-source runtime links, and test discovery rules can be missed.",
             "A changed file seeds every symbol in that file; a dependency path does not identify the changed line.",
             "Use this report to prioritize tests. It does not prove that omitted tests are safe to skip.",
         ],
@@ -274,6 +325,13 @@ def build_test_impact_report(repo: Path, *, base: str) -> dict[str, Any]:
             "unresolved_calls": scan_summary["unresolved_calls"],
             "unresolved_imports": scan_summary["unresolved_imports"],
             "scan_state": scan_summary["scan_state"],
+            "javascript_typescript": js_scan_summary or {
+                "files": 0,
+                "nodes": 0,
+                "edges": 0,
+                "parser_available": False if js_parser_missing else None,
+                "scan_state": "not_requested" if not changed_js_paths else "unavailable",
+            },
         },
     }
 
