@@ -317,6 +317,36 @@ def test_scan_child_tsconfig_overrides_inherited_path_aliases(tmp_path: Path) ->
     assert edges[0]["dst_id"] == "code:module:frontend/lib/component.ts"
 
 
+def test_scan_multiple_tsconfig_extends_uses_later_paths_and_inherited_base_url(
+    tmp_path: Path,
+) -> None:
+    repo = _repo(
+        tmp_path / "repo",
+        {
+            "first/base.json": (
+                '{"compilerOptions":{"baseUrl":"./root-a",'
+                '"paths":{"@first/*":["./src/*"]}}}\n'
+            ),
+            "second/base.json": '{"compilerOptions":{"paths":{"@second/*":["./src/*"]}}}\n',
+            "app/tsconfig.json": (
+                '{"extends":["../first/base.json","../second/base.json"]}\n'
+            ),
+            "app/page.ts": 'import "@second/component";\nimport "@first/component";\n',
+            "first/root-a/src/component.ts": "export const component = true;\n",
+            "first/src/component.ts": "export const component = false;\n",
+        },
+    )
+
+    rows, summary = scan_javascript_sources(repo, namespace="n")
+
+    assert summary["analysis_status"] == "complete"
+    assert summary["tsconfig_errors"] == []
+    assert summary["alias_imports"] == 1
+    edges = [row for row in rows if row["record_type"] == "edge"]
+    assert len(edges) == 1
+    assert edges[0]["dst_id"] == "code:module:first/root-a/src/component.ts"
+
+
 def test_scan_marks_local_tsconfig_extends_cycle_as_incomplete(tmp_path: Path) -> None:
     repo = _repo(
         tmp_path / "repo",
