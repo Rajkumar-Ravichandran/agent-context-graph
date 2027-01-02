@@ -17,7 +17,7 @@ def write_bundle(store: GraphStore, namespace: str, out_dir: Path) -> None:
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "db_schema_version": DB_SCHEMA_VERSION,
-        "format": "acg-portable-bundle-v3",
+        "format": "acg-portable-bundle-v4",
         "namespace": namespace,
         "counts": {k: len(v) for k, v in data.items()},
     }
@@ -31,6 +31,7 @@ def write_bundle(store: GraphStore, namespace: str, out_dir: Path) -> None:
         ("events", "events.jsonl"),
         ("revisions", "revisions.jsonl"),
         ("edge_revisions", "edge_revisions.jsonl"),
+        ("feedback", "feedback.jsonl"),
     )
     for key, fname in files:
         lines = [json.dumps(row, sort_keys=True) for row in data.get(key, [])]
@@ -51,6 +52,7 @@ def import_bundle(store: GraphStore, in_dir: Path, *, namespace: str | None = No
         "events": 0,
         "revisions": 0,
         "edge_revisions": 0,
+        "feedback": 0,
     }
     nodes_path = in_dir / "nodes.jsonl"
     if nodes_path.exists():
@@ -97,6 +99,15 @@ def import_bundle(store: GraphStore, in_dir: Path, *, namespace: str | None = No
             row["namespace"] = ns
             store.restore_edge_revision_snapshot(row)
             counts["edge_revisions"] += 1
+    feedback_path = in_dir / "feedback.jsonl"
+    if feedback_path.exists():
+        for line in feedback_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            row["namespace"] = ns
+            store.restore_feedback_snapshot(row)
+            counts["feedback"] += 1
     return {"status": "ok", "namespace": ns, "format": manifest.get("format"), **counts}
 
 

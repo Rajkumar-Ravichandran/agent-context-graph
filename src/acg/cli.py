@@ -11,6 +11,7 @@ from pathlib import Path
 from .bench import run_sketch_bench
 from .context import build_context, canonical_context_json
 from .export import export_tracebench_need_graph, import_bundle, write_bundle
+from .feedback import task_fingerprint, validate_session_id
 from .ingest import ingest_jsonl
 from .models import SCHEMA_VERSION
 from .query import traverse
@@ -141,6 +142,21 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="maximum UTF-8 bytes in the canonical compact JSON context response",
     )
+    ctx_p.add_argument(
+        "--use-feedback",
+        action="store_true",
+        help="rank memory nodes with task-specific local feedback",
+    )
+
+    feedback_p = sub.add_parser(
+        "feedback", help="record a task-specific memory context rating"
+    )
+    feedback_p.add_argument("--db", type=Path, required=True)
+    feedback_p.add_argument("--namespace", required=True)
+    feedback_p.add_argument("--task", required=True)
+    feedback_p.add_argument("--node-id", required=True)
+    feedback_p.add_argument("--session-id", required=True)
+    feedback_p.add_argument("--rating", choices=("helpful", "unhelpful"), required=True)
 
     bench_p = sub.add_parser("bench", help="run local sketch recall benchmarks")
     bench_p.add_argument("--db", type=Path, default=None)
@@ -515,11 +531,22 @@ def main(argv: list[str] | None = None) -> int:
                 max_context_bytes=args.max_context_bytes,
                 at_ts=args.at_ts,
                 deduplicate_exact=args.deduplicate_exact,
+                use_feedback=args.use_feedback,
             )
             if args.max_context_bytes is None:
                 print(json.dumps(payload, indent=2, sort_keys=True))
             else:
                 print(canonical_context_json(payload))
+            return 0
+        if args.command == "feedback":
+            store.record_context_feedback(
+                namespace=args.namespace,
+                task_key=task_fingerprint(args.task),
+                node_id=args.node_id,
+                session_id=validate_session_id(args.session_id),
+                helpful=args.rating == "helpful",
+            )
+            print(json.dumps({"status": "ok", "node_id": args.node_id}))
             return 0
         if args.command == "history":
             payload = history_payload(store, args.namespace, args.entity_id)

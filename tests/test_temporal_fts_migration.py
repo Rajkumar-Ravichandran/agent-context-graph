@@ -84,6 +84,6 @@ def test_schema_v4_migration_adds_edge_revision_storage_without_data_loss(
         edge_revision_table = conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='edge_revisions'"
         ).fetchone()
-    assert version == "5"
+    assert version == "6"
     assert {"valid_from", "valid_to"} <= columns
     assert edge_revision_table is not None

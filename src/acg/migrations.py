@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-DB_SCHEMA_VERSION = 5
+DB_SCHEMA_VERSION = 6
 
 
 def _get_version(conn: sqlite3.Connection) -> int | None:
@@ -48,6 +48,9 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         elif version == 4:
             _upgrade_4_to_5(conn)
             version = 5
+        elif version == 5:
+            _upgrade_5_to_6(conn)
+            version = 6
         else:
             raise RuntimeError(f"unsupported acg schema version {version}")
     _ensure_fts(conn)
@@ -59,7 +62,7 @@ def _create_v2(conn: sqlite3.Connection) -> None:
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
         );
-        INSERT INTO acg_meta (key, value) VALUES ('schema_version', '5');
+        INSERT INTO acg_meta (key, value) VALUES ('schema_version', '6');
 
         CREATE TABLE nodes (
             id TEXT NOT NULL,
@@ -132,6 +135,20 @@ def _create_v2(conn: sqlite3.Connection) -> None:
         );
         CREATE INDEX idx_revisions_ns_node_ts
             ON node_revisions(namespace, node_id, revision_ts);
+
+        CREATE TABLE IF NOT EXISTS context_feedback (
+            namespace TEXT NOT NULL,
+            task_key TEXT NOT NULL,
+            node_id TEXT NOT NULL,
+            session_id TEXT NOT NULL,
+            helpful INTEGER NOT NULL CHECK (helpful IN (0, 1)),
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (namespace, task_key, node_id, session_id),
+            FOREIGN KEY (namespace, node_id) REFERENCES nodes(namespace, id)
+                ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_context_feedback_lookup
+            ON context_feedback(namespace, task_key, node_id);
     """)
     _ensure_fts(conn)
     _rebuild_fts_from_nodes(conn)
@@ -213,6 +230,25 @@ def _upgrade_4_to_5(conn: sqlite3.Connection) -> None:
         "INSERT INTO acg_meta (key, value) VALUES ('schema_version', '5') "
         "ON CONFLICT(key) DO UPDATE SET value = '5'"
     )
+
+
+def _upgrade_5_to_6(conn: sqlite3.Connection) -> None:
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS context_feedback (
+            namespace TEXT NOT NULL,
+            task_key TEXT NOT NULL,
+            node_id TEXT NOT NULL,
+            session_id TEXT NOT NULL,
+            helpful INTEGER NOT NULL CHECK (helpful IN (0, 1)),
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (namespace, task_key, node_id, session_id),
+            FOREIGN KEY (namespace, node_id) REFERENCES nodes(namespace, id)
+                ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_context_feedback_lookup
+            ON context_feedback(namespace, task_key, node_id);
+        UPDATE acg_meta SET value = '6' WHERE key = 'schema_version';
+    """)
 
 
 def _ensure_fts(conn: sqlite3.Connection) -> None:

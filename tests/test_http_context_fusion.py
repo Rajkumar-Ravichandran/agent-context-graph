@@ -10,6 +10,7 @@ from unittest.mock import patch
 from urllib.parse import urlencode
 
 from acg.context import build_context
+from acg.feedback import task_fingerprint
 from acg.http_server import run_http
 from acg.ingest import ingest_jsonl
 from acg.store import GraphStore
@@ -45,6 +46,35 @@ def test_http_context_returns_explicit_fusion_payload(tmp_path: Path) -> None:
     assert body["nodes"]
     assert "scores" in body["nodes"][0]
     assert "combined" in body["nodes"][0]["scores"]
+
+
+def test_http_context_can_opt_in_to_task_feedback(tmp_path: Path) -> None:
+    store = GraphStore(tmp_path / "feedback-http.db")
+    store.init_schema()
+    label = "deploy service safely"
+    for node_id in ("memory:good", "memory:bad"):
+        store.restore_node_snapshot({
+            "namespace": "demo", "id": node_id, "kind": "memory", "label": label,
+            "props": {}, "created_at": "2025-01-01T00:00:00Z",
+        })
+    store.record_context_feedback(
+        namespace="demo", task_key=task_fingerprint(label), node_id="memory:good",
+        session_id="http-test", helpful=True,
+    )
+    port = 18824
+    thread = threading.Thread(
+        target=run_http,
+        kwargs={
+            "store": store, "host": "127.0.0.1", "port": port,
+            "default_namespace": "demo",
+        },
+        daemon=True,
+    )
+    thread.start()
+    time.sleep(0.15)
+    body = _get(port, "/v1/context?task=deploy+service+safely&use_feedback=true")
+    assert body["use_feedback"] is True
+    assert body["nodes"][0]["node"]["id"] == "memory:good"
 
 
 def test_http_context_can_deduplicate_exact_memories(tmp_path: Path) -> None:

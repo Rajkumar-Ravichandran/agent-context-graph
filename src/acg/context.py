@@ -8,6 +8,7 @@ from typing import Any
 
 from .embedding_providers import get_provider
 from .embeddings import cosine
+from .feedback import task_fingerprint
 from .models import SCHEMA_VERSION
 from .query import traverse
 from .store import GraphStore
@@ -46,6 +47,7 @@ def build_context(
     max_context_bytes: int | None = None,
     at_ts: str | None = None,
     deduplicate_exact: bool = False,
+    use_feedback: bool = False,
 ) -> dict[str, Any]:
     if not task.strip() and not start_id:
         raise ValueError("task or start_id is required")
@@ -72,6 +74,15 @@ def build_context(
         raise ValueError("max_context_bytes must be a positive integer")
     if not isinstance(deduplicate_exact, bool):
         raise TypeError("deduplicate_exact must be a boolean")
+    if not isinstance(use_feedback, bool):
+        raise TypeError("use_feedback must be a boolean")
+    if use_feedback and (not task.strip() or at_ts is not None):
+        raise ValueError("feedback ranking requires a task and current context")
+    feedback_counts = (
+        store.context_feedback_counts(namespace, task_fingerprint(task))
+        if use_feedback
+        else {}
+    )
     if at_ts is not None:
         parsed_at = parse_ts(at_ts)
         if parsed_at.tzinfo is None or parsed_at.utcoffset() is None:
@@ -198,12 +209,22 @@ def build_context(
             combined = (
                 w_fts_eff * local_fts + w_graph_eff * graph_prox + w_emb * emb_score
             )
+            feedback = feedback_counts.get(nid) if node.get("kind") == "memory" else None
+            feedback_factor = 1.0
+            if feedback is not None:
+                posterior = (feedback["helpful"] + 1) / (feedback["total"] + 2)
+                feedback_factor = 0.5 + posterior
+                combined *= feedback_factor
             existing = merged_nodes.get(nid)
             scores = {
                 "fts": round(local_fts, 6),
                 "graph_proximity": round(graph_prox, 6),
                 "combined": round(combined, 6),
             }
+            if use_feedback:
+                scores["feedback_factor"] = round(feedback_factor, 6)
+                scores["feedback_total"] = feedback["total"] if feedback else 0
+                scores["feedback_helpful"] = feedback["helpful"] if feedback else 0
             if use_embedding:
                 scores["embedding"] = round(emb_score, 6)
             if existing is None or existing["scores"]["combined"] < combined:
@@ -311,6 +332,8 @@ def build_context(
         out["embedding_model"] = provider.provider_id if provider else None
     if deduplicate_exact:
         out["deduplicated_node_ids"] = deduplicated_node_ids
+    if use_feedback:
+        out["use_feedback"] = True
     if max_context_bytes is not None:
         return _apply_context_byte_budget(
             out,

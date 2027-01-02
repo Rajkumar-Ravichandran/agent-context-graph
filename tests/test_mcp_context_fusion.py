@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 import sys
-from types import ModuleType
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -202,7 +202,6 @@ def test_stdio_mcp_budgeted_context_returns_exact_compact_bytes(
 
         def run(self, *, transport: str) -> None:
             assert transport == "stdio"
-            return None
 
     mcp_module = ModuleType("mcp")
     server_module = ModuleType("mcp.server")
@@ -234,3 +233,60 @@ def test_stdio_mcp_budgeted_context_returns_exact_compact_bytes(
     assert traverse_result["nodes"]
     assert timed["at_ts"] == created_at
     assert timed["nodes"][0]["node"]["id"] == "doc:root"
+
+
+def test_stdio_mcp_feedback_tool_records_task_rating(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from acg import mcp_server
+    from acg.feedback import task_fingerprint
+
+    store = GraphStore(tmp_path / "mcp-feedback.db")
+    store.init_schema()
+    store.restore_node_snapshot({
+        "namespace": "demo", "id": "memory:deploy", "kind": "memory",
+        "label": "deploy service safely", "props": {},
+        "created_at": "2025-01-01T00:00:00Z",
+    })
+
+    class FakeFastMCP:
+        last_instance = None
+
+        def __init__(self, _name: str) -> None:
+            self.tools = {}
+            type(self).last_instance = self
+
+        def tool(self):
+            def register(function):
+                self.tools[function.__name__] = function
+                return function
+
+            return register
+
+        def run(self, *, transport: str) -> None:
+            assert transport == "stdio"
+
+    mcp_module = ModuleType("mcp")
+    server_module = ModuleType("mcp.server")
+    fastmcp_module = ModuleType("mcp.server.fastmcp")
+    fastmcp_module.FastMCP = FakeFastMCP
+    mcp_module.server = server_module
+    server_module.fastmcp = fastmcp_module
+    monkeypatch.setitem(sys.modules, "mcp", mcp_module)
+    monkeypatch.setitem(sys.modules, "mcp.server", server_module)
+    monkeypatch.setitem(sys.modules, "mcp.server.fastmcp", fastmcp_module)
+
+    mcp_server.run_stdio(store, namespace="demo")
+    tools = FakeFastMCP.last_instance.tools
+    result = json.loads(tools["contextgraph_feedback"](
+        "deploy service safely", "memory:deploy", "run-1", "helpful"
+    ))
+    context = json.loads(tools["contextgraph_context"](
+        "deploy service safely", use_feedback=True
+    ))
+
+    assert result == {"node_id": "memory:deploy", "status": "ok"}
+    assert context["nodes"][0]["scores"]["feedback_total"] == 1
+    assert store.context_feedback_counts(
+        "demo", task_fingerprint("deploy service safely")
+    )["memory:deploy"]["helpful"] == 1
