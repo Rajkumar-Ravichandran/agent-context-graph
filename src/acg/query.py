@@ -37,6 +37,7 @@ def traverse(
     seen_edges: dict[str, dict[str, Any]] = {}
     paths: list[list[str]] = []
     frontier: list[tuple[str, list[str]]] = [(start_id, [start_id])]
+    path_limit_reached = False
 
     for _ in range(max_depth + 1):
         if not frontier:
@@ -52,9 +53,36 @@ def traverse(
                     continue
                 new_path = [*path, other["id"]]
                 paths.append(new_path)
+                if len(paths) == 48:
+                    path_limit_reached = True
+                    break
                 if len(new_path) <= max_depth:
                     next_frontier.append((other["id"], new_path))
+            if path_limit_reached:
+                break
+        if path_limit_reached:
+            break
         frontier = next_frontier
+
+    if path_limit_reached and max_depth:
+        # Keep the full reachable node and edge result, but do not enumerate
+        # additional simple paths after the response path limit is satisfied.
+        visited = {start_id}
+        frontier_ids = [start_id]
+        for _ in range(max_depth):
+            next_ids: list[str] = []
+            for node_id in frontier_ids:
+                for edge, other in store.neighbors(
+                    namespace, node_id, rel_types=allow, at_ts=at_ts
+                ):
+                    seen_edges[edge["id"]] = edge
+                    seen_nodes[other["id"]] = other
+                    if other["id"] not in visited:
+                        visited.add(other["id"])
+                        next_ids.append(other["id"])
+            frontier_ids = next_ids
+            if not frontier_ids:
+                break
 
     seen_nodes[start_id] = root
 
@@ -65,7 +93,7 @@ def traverse(
         "max_depth": max_depth,
         "nodes": list(seen_nodes.values()),
         "edges": list(seen_edges.values()),
-        "paths": paths[:48],
+        "paths": paths,
     }
     if at_ts is not None:
         payload["at_ts"] = at_ts
