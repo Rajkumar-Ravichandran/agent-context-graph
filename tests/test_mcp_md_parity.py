@@ -12,6 +12,7 @@ TOOL_TEST_FILES: dict[str, tuple[str, ...]] = {
     "contextgraph_traverse": ("tests/test_mcp_query_parity.py",),
     "contextgraph_get_node": ("tests/test_mcp_query_parity.py",),
     "contextgraph_context": ("tests/test_mcp_context_fusion.py",),
+    "contextgraph_feedback": ("tests/test_mcp_context_fusion.py",),
     "contextgraph_history": ("tests/test_mcp_temporal.py",),
     "contextgraph_as_of": ("tests/test_mcp_temporal.py",),
     "contextgraph_temporal_summary": ("tests/test_mcp_temporal.py",),

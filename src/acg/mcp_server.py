@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from .context import build_context, canonical_context_json
+from .feedback import task_fingerprint, validate_session_id
 from .ingest import ingest_batch
 from .models import SCHEMA_VERSION
 from .need_graph import check_need_graph_evidence
@@ -57,6 +58,7 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
         max_context_bytes: int | None = None,
         at_ts: str | None = None,
         deduplicate_exact: bool = False,
+        use_feedback: bool = False,
     ) -> str:
         """Hybrid context with optional scope, time, and canonical JSON byte cap."""
         payload = build_context(
@@ -70,10 +72,27 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
             max_context_bytes=max_context_bytes,
             at_ts=at_ts,
             deduplicate_exact=deduplicate_exact,
+            use_feedback=use_feedback,
         )
         if max_context_bytes is None:
             return json.dumps(payload, sort_keys=True)
         return canonical_context_json(payload)
+
+    @mcp.tool()
+    def contextgraph_feedback(
+        task: str, node_id: str, session_id: str, rating: str
+    ) -> str:
+        """Record or replace one task-specific helpful or unhelpful context rating."""
+        if not isinstance(rating, str) or rating not in {"helpful", "unhelpful"}:
+            raise ValueError("rating must be helpful or unhelpful")
+        store.record_context_feedback(
+            namespace=namespace,
+            task_key=task_fingerprint(task),
+            node_id=node_id,
+            session_id=validate_session_id(session_id),
+            helpful=rating == "helpful",
+        )
+        return json.dumps({"status": "ok", "node_id": node_id}, sort_keys=True)
 
     @mcp.tool()
     def contextgraph_get_node(node_id: str) -> str:

@@ -869,13 +869,75 @@ class GraphStore:
             edge_revisions = [_edge_revision_row(r) for r in conn.execute(
                 "SELECT * FROM edge_revisions WHERE namespace = ?", (namespace,)
             ).fetchall()]
+            feedback = [dict(r) for r in conn.execute(
+                "SELECT namespace, task_key, node_id, session_id, helpful, created_at "
+                "FROM context_feedback WHERE namespace = ? ORDER BY task_key, node_id, session_id",
+                (namespace,),
+            ).fetchall()]
         return {
             "nodes": nodes,
             "edges": edges,
             "events": events,
             "revisions": revisions,
             "edge_revisions": edge_revisions,
+            "feedback": feedback,
         }
+
+    def record_context_feedback(
+        self,
+        *,
+        namespace: str,
+        task_key: str,
+        node_id: str,
+        session_id: str,
+        helpful: bool,
+    ) -> None:
+        if not isinstance(helpful, bool):
+            raise TypeError("helpful must be a boolean")
+        with self._conn() as conn:
+            node = conn.execute(
+                "SELECT kind FROM nodes WHERE namespace = ? AND id = ?",
+                (namespace, node_id),
+            ).fetchone()
+            if node is None:
+                raise ValueError(f"unknown node: {node_id}")
+            if node["kind"] != "memory":
+                raise ValueError("context feedback can only rate memory nodes")
+            conn.execute(
+                """INSERT INTO context_feedback (
+                       namespace, task_key, node_id, session_id, helpful, created_at
+                   ) VALUES (?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(namespace, task_key, node_id, session_id)
+                   DO UPDATE SET helpful = excluded.helpful, created_at = excluded.created_at""",
+                (namespace, task_key, node_id, session_id, int(helpful), _utc_now()),
+            )
+
+    def context_feedback_counts(
+        self, namespace: str, task_key: str
+    ) -> dict[str, dict[str, int]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                """SELECT node_id, COUNT(*) AS total, SUM(helpful) AS helpful
+                   FROM context_feedback WHERE namespace = ? AND task_key = ?
+                   GROUP BY node_id""",
+                (namespace, task_key),
+            ).fetchall()
+        return {
+            row["node_id"]: {"total": int(row["total"]), "helpful": int(row["helpful"] or 0)}
+            for row in rows
+        }
+
+    def restore_feedback_snapshot(self, feedback: dict[str, Any]) -> None:
+        with self._conn() as conn:
+            conn.execute(
+                """INSERT OR REPLACE INTO context_feedback (
+                       namespace, task_key, node_id, session_id, helpful, created_at
+                   ) VALUES (?, ?, ?, ?, ?, ?)""",
+                (
+                    feedback["namespace"], feedback["task_key"], feedback["node_id"],
+                    feedback["session_id"], int(feedback["helpful"]), feedback["created_at"],
+                ),
+            )
 
 
 def _fts_query(user: str) -> str:
