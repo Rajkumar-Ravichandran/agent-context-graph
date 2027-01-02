@@ -37,6 +37,39 @@ def test_traverse_finds_dependents(demo_db: tuple[GraphStore, str]) -> None:
     assert len(result["paths"]) >= 2
 
 
+def test_traverse_caps_path_enumeration_but_keeps_full_reachable_graph(
+    tmp_path: Path,
+) -> None:
+    store = GraphStore(tmp_path / "dense.db")
+    store.init_schema()
+    node_ids = [f"node:{index}" for index in range(8)]
+    for node_id in node_ids:
+        store.upsert_node({
+            "id": node_id,
+            "namespace": "dense",
+            "kind": "service",
+            "label": node_id,
+            "props": {},
+        })
+    for source in node_ids:
+        for target in node_ids:
+            if source != target:
+                store.upsert_edge({
+                    "id": f"edge:{source}:{target}",
+                    "namespace": "dense",
+                    "src_id": source,
+                    "dst_id": target,
+                    "rel_type": "connects",
+                    "props": {},
+                })
+
+    result = traverse(store, namespace="dense", start_id=node_ids[0], max_depth=7)
+
+    assert len(result["paths"]) == 48
+    assert {node["id"] for node in result["nodes"]} == set(node_ids)
+    assert len(result["edges"]) == len(node_ids) * (len(node_ids) - 1)
+
+
 def test_search_team(demo_db: tuple[GraphStore, str]) -> None:
     store, ns = demo_db
     hits = store.search_keyword(ns, "Payments")
