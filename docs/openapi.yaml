@@ -94,6 +94,10 @@ paths:
           in: query
           description: Optional positive byte cap for canonical compact UTF-8 JSON. Budgeted responses omit node embedding payloads and retain whole nodes and edges only.
           schema: { type: integer, minimum: 1 }
+        - name: include_omitted_node_ids
+          in: query
+          description: When true with max_context_bytes, include IDs for omitted nodes so clients can retrieve each full node from /v1/node. The IDs count toward the byte cap.
+          schema: { type: boolean, default: false }
         - name: at_ts
           in: query
           description: Optional timezone-aware ISO timestamp. Search historical node revisions and return the matching temporal graph, including edge revisions.

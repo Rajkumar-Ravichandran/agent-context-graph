@@ -23,6 +23,7 @@ def _mcp_context_payload(
     hybrid_embedding: bool,
     memory_scope: dict[str, str] | None = None,
     max_context_bytes: int | None = None,
+    include_omitted_node_ids: bool = False,
     task: str = "payments auth middleware",
     start_node_id: str | None = None,
 ) -> dict:
@@ -36,6 +37,7 @@ def _mcp_context_payload(
         use_embedding=hybrid_embedding,
         memory_scope=memory_scope,
         max_context_bytes=max_context_bytes,
+        include_omitted_node_ids=include_omitted_node_ids,
     )
     encoded = (
         canonical_context_json(payload)
@@ -156,6 +158,7 @@ def test_mcp_context_byte_budget_matches_build_context(tmp_path: Path) -> None:
         start_id="doc:root",
         max_depth=2,
         max_context_bytes=1000,
+        include_omitted_node_ids=True,
     )
     assert (
         len(canonical_context_json(expected).encode("utf-8"))
@@ -168,9 +171,11 @@ def test_mcp_context_byte_budget_matches_build_context(tmp_path: Path) -> None:
             task="",
             start_node_id="doc:root",
             max_context_bytes=1000,
+            include_omitted_node_ids=True,
         )
         == expected
     )
+    assert "doc:root" in expected["context_budget"]["omitted_node_ids"]
 
 
 def test_stdio_mcp_budgeted_context_returns_exact_compact_bytes(
@@ -216,7 +221,10 @@ def test_stdio_mcp_budgeted_context_returns_exact_compact_bytes(
     mcp_server.run_stdio(store, namespace="demo")
     tools = FakeFastMCP.last_instance.tools
     budgeted = tools["contextgraph_context"](
-        task="", start_node_id="doc:root", max_context_bytes=1000
+        task="",
+        start_node_id="doc:root",
+        max_context_bytes=1000,
+        include_omitted_node_ids=True,
     )
     created_at = store.get_node("demo", "doc:root")["created_at"]
     timed = json.loads(tools["contextgraph_context"](
@@ -230,6 +238,7 @@ def test_stdio_mcp_budgeted_context_returns_exact_compact_bytes(
     encoded_bytes = len(budgeted.encode("utf-8"))
     assert encoded_bytes == payload["context_budget"]["serialized_bytes"]
     assert payload["context_budget"]["serialized_bytes"] <= 1000
+    assert payload["context_budget"]["omitted_node_ids"] == []
     assert traverse_result["nodes"]
     assert timed["at_ts"] == created_at
     assert timed["nodes"][0]["node"]["id"] == "doc:root"

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 2027-01-02: Add opt-in recoverable context budgets. CLI, HTTP, and MCP can return omitted node IDs inside the exact byte cap so clients can fetch full nodes on demand.
 - 2027-01-02: Stop simple-path enumeration after the 48-path response cap, while preserving the complete reachable node and edge result. Add dense-graph regression coverage.
 - 2027-01-02: Add opt-in task-specific memory feedback ranking across CLI, HTTP context reads, and MCP. Store namespace-scoped ratings locally, preserve them in portable bundle v4, reject feedback on historical retrieval, and reject ratings for non-memory nodes.
 - 2027-01-01: Keep safely parsed literal import edges when another part of a JavaScript or TypeScript file has a syntax error. The scan still reports incomplete analysis.

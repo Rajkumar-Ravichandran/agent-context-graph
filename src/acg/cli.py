@@ -143,6 +143,11 @@ def main(argv: list[str] | None = None) -> int:
         help="maximum UTF-8 bytes in the canonical compact JSON context response",
     )
     ctx_p.add_argument(
+        "--include-omitted-node-ids",
+        action="store_true",
+        help="include node IDs for omitted context so you can fetch full nodes later",
+    )
+    ctx_p.add_argument(
         "--use-feedback",
         action="store_true",
         help="rank memory nodes with task-specific local feedback",
@@ -529,6 +534,7 @@ def main(argv: list[str] | None = None) -> int:
                 w_embedding=args.w_embedding,
                 memory_scope=memory_scope,
                 max_context_bytes=args.max_context_bytes,
+                include_omitted_node_ids=args.include_omitted_node_ids,
                 at_ts=args.at_ts,
                 deduplicate_exact=args.deduplicate_exact,
                 use_feedback=args.use_feedback,
