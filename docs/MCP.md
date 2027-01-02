@@ -10,7 +10,8 @@ acg mcp --db ./acg.db --namespace demo
 |------|---------|
 | `contextgraph_search` | FTS search (`schema_version` + `hits`; parity with `/v1/search`) |
 | `contextgraph_traverse` | BFS from a node; optional historical `at_ts` (same payload as `/v1/traverse`) |
-| `contextgraph_context` | Hybrid task context; optional `memory_scope`, `at_ts`, and `deduplicate_exact`; set `hybrid_embedding=true` for current-state `acg-hash-v1` fusion |
+| `contextgraph_context` | Hybrid task context; optional `memory_scope`, `at_ts`, `deduplicate_exact`, and `use_feedback`; set `hybrid_embedding=true` for current-state `acg-hash-v1` fusion |
+| `contextgraph_feedback` | Record or replace a task-specific helpful or unhelpful memory rating by `session_id` |
 | `contextgraph_get_node` | Node + incident edges |
 | `contextgraph_temporal_summary` | Recent what/when/why text |
 | `contextgraph_history` | Full events + revisions JSON (parity with CLI/HTTP) |

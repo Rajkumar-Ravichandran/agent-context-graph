@@ -45,6 +45,23 @@ acg context --db ./acg-demo.db --namespace demo \
   --task "payments retry timeout" --deduplicate-exact
 ```
 
+### Task-specific context feedback
+
+Record a helpful or unhelpful rating for a memory node and task. Use a stable session identifier
+so a repeated rating from the same session replaces the prior rating:
+
+```bash
+acg feedback --db context.db --namespace work --task "deploy service safely" \
+  --node-id memory:deploy-checklist --session-id run-42 --rating helpful
+acg context --db context.db --namespace work --task "deploy service safely" --use-feedback
+```
+
+Feedback ranking is opt-in. It applies only to memory nodes and the matching normalized task.
+It uses a smoothed helpful-rate multiplier, with a neutral value when there is no feedback.
+Raw task text is not stored in the feedback table. The stored SHA-256 task fingerprint is not
+anonymization and may be guessable for short or predictable tasks. Feedback is namespace-scoped,
+included in portable bundles, and unavailable for historical `--at-ts` queries.
+
 ### Reflect on a memory claim
 
 `acg reflect` summarizes explicit evidence edges for a `memory` or `knowledge` node. Add
