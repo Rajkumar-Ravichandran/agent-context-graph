@@ -107,7 +107,8 @@ Pass a positive `max_context_bytes` value to keep the response within a byte lim
 
 ```bash
 acg context --db ./acg-demo.db --namespace demo \
-  --task "payments retry timeout" --max-context-bytes 12000
+  --task "payments retry timeout" --max-context-bytes 12000 \
+  --include-omitted-node-ids
 ```
 
 The byte count is the UTF-8 size of canonical compact JSON with sorted keys. The CLI, HTTP, and
@@ -122,6 +123,15 @@ so score values do not change. It does not estimate model tokens. A limit too sm
 metadata returns an error. Without the option, the response is unchanged. HTTP uses the
 `max_context_bytes` query parameter. MCP accepts `max_context_bytes` as an optional integer
 argument.
+
+For an opt-in recoverable budget, add `--include-omitted-node-ids` to the CLI command or set
+`include_omitted_node_ids=true` on HTTP and MCP context requests. The report then lists IDs for
+nodes that did not fit. For current context, fetch a full node with `GET /v1/node?id=...` or
+`contextgraph_get_node`. For a request with `at_ts`, fetch the matching historical node with
+`GET /v1/as-of?id=...&at_ts=...` or `contextgraph_as_of`; the current node endpoint does not
+return the historical version. The ID list is part of the byte cap. If the list and required
+metadata do not fit, the request fails with an error. This preserves node content for on-demand
+retrieval; it does not compress or summarize node content.
 
 ### Point-in-time context
 

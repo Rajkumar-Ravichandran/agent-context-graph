@@ -59,6 +59,7 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
         at_ts: str | None = None,
         deduplicate_exact: bool = False,
         use_feedback: bool = False,
+        include_omitted_node_ids: bool = False,
     ) -> str:
         """Hybrid context with optional scope, time, and canonical JSON byte cap."""
         payload = build_context(
@@ -73,6 +74,7 @@ def run_stdio(store: GraphStore, *, namespace: str) -> None:
             at_ts=at_ts,
             deduplicate_exact=deduplicate_exact,
             use_feedback=use_feedback,
+            include_omitted_node_ids=include_omitted_node_ids,
         )
         if max_context_bytes is None:
             return json.dumps(payload, sort_keys=True)

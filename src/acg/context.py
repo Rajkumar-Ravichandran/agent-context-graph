@@ -48,6 +48,7 @@ def build_context(
     at_ts: str | None = None,
     deduplicate_exact: bool = False,
     use_feedback: bool = False,
+    include_omitted_node_ids: bool = False,
 ) -> dict[str, Any]:
     if not task.strip() and not start_id:
         raise ValueError("task or start_id is required")
@@ -76,6 +77,10 @@ def build_context(
         raise TypeError("deduplicate_exact must be a boolean")
     if not isinstance(use_feedback, bool):
         raise TypeError("use_feedback must be a boolean")
+    if not isinstance(include_omitted_node_ids, bool):
+        raise TypeError("include_omitted_node_ids must be a boolean")
+    if include_omitted_node_ids and max_context_bytes is None:
+        raise ValueError("include_omitted_node_ids requires max_context_bytes")
     if use_feedback and (not task.strip() or at_ts is not None):
         raise ValueError("feedback ranking requires a task and current context")
     feedback_counts = (
@@ -339,12 +344,23 @@ def build_context(
             out,
             total_ranked_nodes=len(merged_nodes) - len(deduplicated_node_ids),
             max_bytes=max_context_bytes,
+            include_omitted_node_ids=include_omitted_node_ids,
+            ranked_node_ids=[
+                row["node"]["id"]
+                for row in ranked_all
+                if row["node"]["id"] not in deduplicated_node_ids
+            ],
         )
     return out
 
 
 def _apply_context_byte_budget(
-    payload: dict[str, Any], *, total_ranked_nodes: int, max_bytes: int
+    payload: dict[str, Any],
+    *,
+    total_ranked_nodes: int,
+    max_bytes: int,
+    include_omitted_node_ids: bool = False,
+    ranked_node_ids: list[str] | None = None,
 ) -> dict[str, Any]:
     """Keep whole ranked nodes under a canonical compact-JSON UTF-8 byte cap."""
     candidates: list[tuple[dict[str, Any], bool]] = []
@@ -367,6 +383,10 @@ def _apply_context_byte_budget(
             "node_embedding_payloads_removed": 0,
         },
     }
+    if include_omitted_node_ids:
+        budgeted["context_budget"]["omitted_node_ids"] = []
+        if ranked_node_ids is None or len(ranked_node_ids) != total_ranked_nodes:
+            raise ValueError("omitted node IDs do not match the ranked node count")
 
     def update_counts(
         nodes: list[dict[str, Any]],
@@ -385,6 +405,10 @@ def _apply_context_byte_budget(
         budget["nodes_omitted"] = total_ranked_nodes - len(nodes)
         budget["edges_omitted"] = len(payload["edges"]) - len(budgeted["edges"])
         budget["node_embedding_payloads_removed"] = embedding_count
+        if include_omitted_node_ids:
+            budget["omitted_node_ids"] = [
+                node_id for node_id in ranked_node_ids if node_id not in node_ids
+            ]
         return _set_serialized_size(budgeted)
 
     if update_counts([], [], 0) > max_bytes:

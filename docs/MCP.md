@@ -10,7 +10,7 @@ acg mcp --db ./acg.db --namespace demo
 |------|---------|
 | `contextgraph_search` | FTS search (`schema_version` + `hits`; parity with `/v1/search`) |
 | `contextgraph_traverse` | BFS from a node; optional historical `at_ts` (same payload as `/v1/traverse`) |
-| `contextgraph_context` | Hybrid task context; optional `memory_scope`, `at_ts`, `deduplicate_exact`, and `use_feedback`; set `hybrid_embedding=true` for current-state `acg-hash-v1` fusion |
+| `contextgraph_context` | Hybrid task context; optional `memory_scope`, `at_ts`, `deduplicate_exact`, `use_feedback`, and recoverable budget node IDs; set `hybrid_embedding=true` for current-state `acg-hash-v1` fusion |
 | `contextgraph_feedback` | Record or replace a task-specific helpful or unhelpful memory rating by `session_id` |
 | `contextgraph_get_node` | Node + incident edges |
 | `contextgraph_temporal_summary` | Recent what/when/why text |
@@ -27,6 +27,9 @@ When set, the tool includes memory nodes only when `props.scope` is exactly equa
 kinds remain available. `max_context_bytes` is an optional positive integer that sets a byte cap
 for the returned canonical compact JSON and omits node embedding payloads after ranking. See
 [QUERY.md](QUERY.md#scope-reusable-memory) and [QUERY.md](QUERY.md#bound-context-size) for limits.
+Set `include_omitted_node_ids=true` with a byte cap to list IDs for nodes that did not fit. Fetch
+current content with `contextgraph_get_node`. When the context request uses `at_ts`, fetch the
+matching historical version with `contextgraph_as_of`. The ID list counts toward the cap.
 `at_ts` accepts a timezone-aware ISO timestamp and searches node revisions and edge revisions at that time.
 Historical search does not support embeddings. It stops when more than 1,000 node IDs match; use a
 more specific task. See

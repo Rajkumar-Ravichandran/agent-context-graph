@@ -104,6 +104,9 @@ def run_http(
                     hybrid = _query_flag(qs.get("hybrid_embedding"))
                     deduplicate_exact = _query_flag(qs.get("deduplicate_exact"))
                     use_feedback = _query_flag(qs.get("use_feedback"))
+                    include_omitted_node_ids = _query_flag(
+                        qs.get("include_omitted_node_ids")
+                    )
                     scope_raw = (qs.get("memory_scope") or [None])[0]
                     try:
                         memory_scope = (
@@ -127,6 +130,7 @@ def run_http(
                         use_embedding=hybrid,
                         memory_scope=memory_scope,
                         max_context_bytes=max_context_bytes,
+                        include_omitted_node_ids=include_omitted_node_ids,
                         at_ts=at_ts,
                         deduplicate_exact=deduplicate_exact,
                         use_feedback=use_feedback,

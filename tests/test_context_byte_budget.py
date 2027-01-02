@@ -102,6 +102,7 @@ def test_budget_is_exact_and_keeps_only_complete_graph_records(tmp_path):
     assert report["nodes_omitted"] == 3 - len(budgeted["nodes"])
     assert report["edges_omitted"] == 2 - len(budgeted["edges"])
     assert report["node_embedding_payloads_removed"] == len(budgeted["nodes"])
+    assert "omitted_node_ids" not in report
     assert "doc:large-root" not in ids
     assert "doc:small-middle" in ids
     assert [row["node"]["id"] for row in budgeted["nodes"]] == [
@@ -114,6 +115,84 @@ def test_budget_is_exact_and_keeps_only_complete_graph_records(tmp_path):
         edge["src_id"] in ids and edge["dst_id"] in ids for edge in budgeted["edges"]
     )
     assert all("embedding" not in row["node"] for row in budgeted["nodes"])
+
+
+def test_recoverable_budget_lists_omitted_ids_for_full_node_lookup(tmp_path):
+    store = _store(tmp_path / "recoverable-budget.db")
+    budgeted = build_context(
+        store,
+        namespace="demo",
+        task="payments incident retry",
+        start_id="doc:large-root",
+        max_depth=2,
+        max_context_bytes=1000,
+        include_omitted_node_ids=True,
+    )
+
+    report = budgeted["context_budget"]
+    assert "doc:large-root" in report["omitted_node_ids"]
+    assert report["nodes_omitted"] == len(report["omitted_node_ids"])
+    assert report["serialized_bytes"] == _canonical_size(budgeted)
+    assert report["serialized_bytes"] <= report["max_bytes"]
+    recovered = store.get_node("demo", "doc:large-root")
+    assert recovered is not None
+    assert recovered["props"]["details"] == "é" * 1400
+
+    assert main(
+        [
+            "context",
+            "--db",
+            str(tmp_path / "recoverable-budget.db"),
+            "--namespace",
+            "demo",
+            "--task",
+            "payments incident retry",
+            "--from",
+            "doc:large-root",
+            "--max-context-bytes",
+            "1000",
+            "--include-omitted-node-ids",
+        ]
+    ) == 0
+
+
+def test_recoverable_budget_requires_a_byte_cap(tmp_path):
+    store = _store(tmp_path / "recoverable-budget-validation.db")
+    with pytest.raises(ValueError, match="requires max_context_bytes"):
+        build_context(
+            store,
+            namespace="demo",
+            task="payments incident retry",
+            include_omitted_node_ids=True,
+        )
+
+
+def test_recoverable_budget_lists_nodes_beyond_the_normal_result_limit(tmp_path):
+    store = _store(tmp_path / "recoverable-limit.db")
+    full = build_context(
+        store,
+        namespace="demo",
+        task="payments incident retry",
+        start_id="doc:large-root",
+        max_depth=2,
+    )
+    budgeted = build_context(
+        store,
+        namespace="demo",
+        task="payments incident retry",
+        start_id="doc:large-root",
+        max_depth=2,
+        limit=1,
+        max_context_bytes=5000,
+        include_omitted_node_ids=True,
+    )
+
+    retained_ids = {row["node"]["id"] for row in budgeted["nodes"]}
+    full_ids = {row["node"]["id"] for row in full["nodes"]}
+    omitted_ids = budgeted["context_budget"]["omitted_node_ids"]
+    assert set(omitted_ids) == full_ids - retained_ids
+    assert budgeted["context_budget"]["nodes_omitted"] == len(omitted_ids)
+    assert budgeted["context_budget"]["serialized_bytes"] <= 5000
 
 
 def test_unbudgeted_output_is_unchanged_when_option_is_omitted_or_none(tmp_path):
@@ -219,12 +298,22 @@ def test_http_accepts_and_validates_context_byte_budget(tmp_path):
     )
     thread.start()
     time.sleep(0.15)
-    url = f"http://127.0.0.1:{port}/v1/context?from=doc%3Alarge-root&max_context_bytes=1000"
+    url = (
+        f"http://127.0.0.1:{port}/v1/context?from=doc%3Alarge-root"
+        "&max_context_bytes=1000&include_omitted_node_ids=true"
+    )
     with urllib.request.urlopen(url, timeout=3) as response:
         body = response.read()
         payload = json.loads(body)
     assert len(body) == payload["context_budget"]["serialized_bytes"]
     assert payload["context_budget"]["serialized_bytes"] <= 1000
+    assert "doc:large-root" in payload["context_budget"]["omitted_node_ids"]
+    with urllib.request.urlopen(
+        f"http://127.0.0.1:{port}/v1/node?namespace=demo&id=doc%3Alarge-root",
+        timeout=3,
+    ) as response:
+        recovered = json.loads(response.read())["node"]
+    assert recovered["props"]["details"] == "é" * 1400
 
     with pytest.raises(urllib.error.HTTPError) as error:
         urllib.request.urlopen(
